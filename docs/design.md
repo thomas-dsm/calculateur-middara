@@ -61,9 +61,17 @@ Depuis l'onglet Deck, « Calculer une attaque » charge les armes (dés, perce-a
 Liens avec le calcul : l'onglet Attaque reprend les dés de toutes les armes équipées (« Make an Attack using your equipped Weapon(s) Combat Dice »), la somme de leur perce-armure et, pour chaque symbole, la meilleure valeur des deux armes : un symbole ne se dépense qu'une fois (« Nightingale may only spend each Symbol rolled on the Combat Dice once », exemple d'attaque p. 45) ; l'onglet Sort reprend le dé d'incantation ; la cible peut prendre la Défense et l'Armure du personnage d'une autre page.
 Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `deck.js`). L'import crée une nouvelle page ; les disciplines sont retrouvées par id ou par nom, les autres sont gardées dans « Autres disciplines ».
 
+### Ennemis (onglet Ennemis)
+95 cartes des fichiers « Large Cards » du print and play V1.2, une catégorie par fichier : Combattants intelligents (38), Assemblage (6), Conduits (7), Cartes cachées (44, boss, versions Command et aventuriers déblocables). Relevé dans `tools/ennemis.txt` (lu sur chaque image, recoupé avec la couche de texte des PDF : aucun écart sur PV, Défense, Mouvement, Armure), généré en `enemies.js` par `tools/build_enemies.js` ; logique dans `foes.js` (testée par `foes.test.js`).
+- Prendre un ennemi comme cible d'une attaque remplit la Défense, l'Armure et les Résistances ; comme cible d'un sort, ses dés de Conviction (faces à choisir) et la Résistance magique.
+- Résistance (p. 93 : « reduce the Final Damage dealt by half (rounded up) ») : cochée seulement quand la carte la donne sans condition. Sous condition (Grotesque Effigy, Twin Sivani…) ou contre les attaques à distance (Gatekeeper, Blighted Brute) : signalée, à cocher par le joueur.
+- Une étoile (*) sur une carte Command, Esper ou Conduit vaut la valeur de l'aventurier invocateur (p. 72) : le champ n'est pas modifié et un avertissement le dit.
+- Les variations imprimées (Hive Mind des Cave Sickles, Défense ou Armure qui changent selon une condition) sont dans les notes de la carte : le joueur ajuste.
+- Sur les cartes, le dé sombre à contour blanc au-dessus des dés de combat est un dé noir.
+
 ## Écran
 - **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
-- Trois onglets, **Attaque**, **Sort** et **Deck**.
+- Quatre onglets, **Attaque**, **Sort**, **Deck** et **Ennemis**.
 - Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
 - **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
 - Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.

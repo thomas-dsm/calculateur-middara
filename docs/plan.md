@@ -25,7 +25,7 @@
 5. **Crâne sur un sort** : échec et 3 dégâts au lanceur.
 6. **Pages multiples** enregistrées dans localStorage (clé `middara-calc-v3`, reprise de la v2).
 7. **Disciplines de l'Acte 1** : 109 cartes, 38 avec un effet calculé.
-8. **Version locale** utilisable hors ligne (`LISEZMOI.md`).
+8. **Version locale** utilisable hors ligne (`README.md`).
 
 État au 2026-12-10 : 31 tests, tous OK.
 
