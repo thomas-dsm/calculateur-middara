@@ -17,5 +17,3 @@ Vos pages et réglages sont enregistrés dans le navigateur qui ouvre le fichier
 - `items.js`, `cards/` : catalogue et images des cartes d'objets (images du jeu : à ne pas diffuser publiquement)
 - `calc.test.js`, `deck.test.js`, `foes.test.js` : les tests, lancés avec `node --test` (nécessite Node.js)
 - `docs/` : la conception et le plan de départ
-
-Version en ligne : https://claude.ai/artifact/Mfb8Ss49PpGnDVcyDFqUib
