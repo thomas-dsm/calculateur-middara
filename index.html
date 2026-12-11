@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculateur Middara</title>
+<meta name="claude:search" content="Calculateur de dégâts pour le jeu de plateau Middara. On choisit les dés de combat et leurs faces, la valeur de chaque symbole (bouclier, éclat, livre), la défense, l'armure, le perce-armure et les bonus, et la page affiche en direct si l'attaque touche et les dégâts finaux, avec le détail du calcul. Un second onglet compare la Force d'un sort, avec son dé d'incantation, aux dés de Conviction de la cible. Plusieurs pages nommées gardent chacune leurs dés et réglages, et un sélecteur de cartes Discipline applique les passifs et les exhaust activés. Un onglet Deck tient la fiche du personnage (armes, armure, cœur, reliques, familier, disciplines…) : ses armes et son dé d'incantation alimentent le calcul, avec export et import JSON. Style parchemin et cuir, jeton de dégâts rouge.">
+<meta name="theme-color" content="#2a1810">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday table-side tool, quick to read between dice rolls
+   IDEA the rulebook's parchment page with the red stat circles of a combat card
+   PICTURE a large red Damage token showing the final damage, with the worked sum beside it
+   COLOUR parchment ground, leather-brown ink, crimson stat red, gold rule; leather at night
+   TYPE Cinzel for titles and numbers, Alegreya Sans for text
+   LAYOUT laptop: inputs left, result sticky right; phone: tabs, inputs, result in a sticky bottom bar */
+:root{color-scheme:light dark;--bg:light-dark(#f3e6c9,#22150e);--panel:light-dark(#fbf3e1,#2f1e14);--ink:light-dark(#2b1a10,#f2e3c4);--soft:light-dark(#6e5640,#bba585);--edge:light-dark(#d8c39b,#4a3322);--red:light-dark(#b0212b,#d2353f);--gold:light-dark(#a87a26,#d4a64a);--teal:#1b9c9c;--ok:light-dark(#2f6d2a,#7cc46f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.tok b{font-family:Cinzel,Georgia,serif}
+header{padding:20px max(4vw,16px) 0;max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 14px;font-size:16px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--gold)}
+.tabs button{font:600 17px Cinzel,serif;background:none;border:0;color:var(--soft);padding:10px 16px;min-height:44px;border-radius:8px 8px 0 0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);color:#22150e}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 150px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+.view[hidden]{display:none}
+fieldset{border:1px solid var(--edge);background:var(--panel);border-radius:12px;margin:0 0 14px;padding:6px 14px 10px}
+legend{font:700 15px Cinzel,serif;color:var(--red);padding:0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
+legend+.row{border-top:0}
+.row label{flex:1}
+.row small{display:block;color:var(--soft);font-size:14px;line-height:1.25}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:44px;height:44px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:700 22px/1 system-ui;cursor:pointer}
+.step button:first-child{border-radius:10px 0 0 10px}
+.step button:last-child{border-radius:0 10px 10px 0}
+.step button:active{background:var(--gold);color:#22150e}
+.step input{width:56px;height:44px;border:1px solid var(--edge);border-inline:0;background:var(--panel);color:var(--ink);text-align:center;font:700 20px Cinzel,serif;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--red)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.resw{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-x:hidden;overflow-y:auto;margin-right:-14px;padding-right:14px;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.resw::-webkit-scrollbar{width:8px}
+.resw::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
+.res{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:18px}
+.mods{margin-top:8px}
+.mods > summary{cursor:pointer;list-style:none;padding:6px 0;color:var(--ink);font-size:15px}
+.mods > summary::-webkit-details-marker{display:none}
+.mods > summary::before{content:'▸ ';color:var(--gold)}
+.mods[open] > summary::before{content:'▾ '}
+.mods > summary small{color:var(--soft)}
+.top{display:flex;align-items:center;gap:16px}
+.tok{flex:none;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#e65a5f,var(--red) 55%,#6d0f15);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 4px 0 color-mix(in srgb,var(--ink) 25%,transparent);transition:transform .2s}
+.tok b{font-size:52px;line-height:1}
+.tok.miss{background:radial-gradient(circle at 35% 30%,#8a7a68,#5b4c3e 60%,#3a2f25)}
+.tok.ok{background:radial-gradient(circle at 35% 30%,#4bc3c3,var(--teal) 55%,#0b5656)}
+.tok.deck{background:radial-gradient(circle at 35% 30%,#e3c27a,var(--gold) 55%,#6b4a12)}
+.tok.pop{transform:scale(1.06)}
+.verdict{font:700 24px/1.1 Cinzel,serif;margin:0}
+.note{margin:4px 0 0;color:var(--soft);font-size:15px}
+.sum{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--edge)}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dotted var(--edge);font-size:16px}
+.sum li span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum li.wrap span:last-child{white-space:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
+.sum li.wrap span:first-child{flex:none}
+.dsq{display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--dc);border:1px solid rgba(0,0,0,.45);vertical-align:-2px;margin:0 1px}
+.dsqs{white-space:nowrap}
+.sum li.tot{border-bottom:0;font-size:18px}
+.reset{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 17px Cinzel,serif;cursor:pointer}
+.src{color:var(--soft);font-size:14px;margin:10px 0 0}
+.pick-tg{display:block;width:100%;min-height:42px;margin:2px 0 8px;border-radius:22px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
+.pick-tg::before{content:"▾ ";color:var(--gold)}
+.pick-tg[aria-expanded=false]::before{content:"▸ "}
+.schools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.sch{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:22px;border:2px solid var(--sc);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
+.sch[aria-pressed=true]{background:var(--sc);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 6px}
+.card{position:relative;text-align:left;min-height:60px;padding:7px 10px 7px 12px;border-radius:10px;border:1px solid var(--edge);border-left:6px solid var(--sc);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
+.card b{font:700 15px/1.15 Cinzel,serif}
+.card small{font-size:13px;color:var(--soft);line-height:1.2}
+.card .lv{font:700 12px "Alegreya Sans",sans-serif;color:var(--sc)}
+.card.none{opacity:.6}
+.card[aria-pressed=true]{background:var(--sc);color:#fff;border-color:var(--sc);opacity:1}
+.card[aria-pressed=true] small,.card[aria-pressed=true] .lv{color:#fff}
+.card[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;font-weight:700}
+.lvh{grid-column:1/-1;font:700 13px Cinzel,serif;color:var(--soft);margin:4px 0 -2px}
+.dc{border:1px solid var(--edge);border-radius:12px;margin:8px 0;overflow:hidden;background:var(--bg)}
+.dc.off{opacity:.7}
+.dch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 12px;color:#fff;font:700 16px Cinzel,serif}
+.dch small{font:600 13px "Alegreya Sans",sans-serif;opacity:.9;margin-left:6px}
+.dch .x{color:#fff}
+.dcb{padding:6px 12px 10px;font-size:15px}
+.fx{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+.badge{display:inline-block;font:700 12px "Alegreya Sans",sans-serif;border-radius:6px;padding:1px 7px;margin-right:6px;background:var(--ink);color:var(--bg)}
+.tg{flex:none;min-width:92px;min-height:40px;border-radius:20px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.tg[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.dcb .row{padding:4px 0}
+.res-tg{display:flex;gap:6px;flex:none}
+.res-tg .tg{min-width:84px}
+.muted{color:var(--soft)}
+.pages{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.pg{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.pg[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+.pg.new{border-style:dashed;color:var(--soft)}
+.pedit{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.pedit label{font-size:15px;color:var(--soft)}
+.pedit input{flex:1 1 160px;height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 10px}
+.x.armed{color:#fff;background:var(--red);border-radius:10px}
+.pool{display:grid;gap:10px;padding:6px 0 4px}
+.die{border:1px solid var(--edge);border-radius:12px;padding:8px;background:var(--bg)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:700}
+.dh i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid rgba(0,0,0,.3)}
+.x{min-width:44px;min-height:36px;border:0;background:none;color:var(--soft);font:600 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.face{position:relative;aspect-ratio:1;max-height:58px;border-radius:9px;border:2px solid transparent;background:var(--dc);color:var(--dt);font:700 19px Cinzel,serif;cursor:pointer;padding:0;display:grid;place-items:center;opacity:.55}
+.face[aria-pressed=true]{opacity:1;border-color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+.face svg{position:absolute;width:12px;height:12px;fill:currentColor}
+.face .tr{top:4px;right:4px}.face .tl{top:4px;left:4px}.face .bl{bottom:4px;left:4px}.face .br{bottom:4px;right:4px}
+.face .sk{position:static;width:24px;height:24px}
+.face .sym4{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.face .sym4 svg{position:static;width:13px;height:13px}
+.add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 4px}
+.add span{width:100%;color:var(--soft);font-size:15px}
+.sw{width:44px;height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.35);background:var(--dc);cursor:pointer}
+.tally{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0;font-weight:700;border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
+.tally svg,.lab svg{width:16px;height:16px;fill:currentColor;vertical-align:-3px;margin-right:4px}
+.sel{height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 8px;margin-left:8px}
+.lab{display:flex;align-items:center;white-space:nowrap;flex:1 0 auto}
+.lab svg{flex:none}
+.symrow{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.dodge{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:4px 0 8px}
+.dodge .none{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:600 13px "Alegreya Sans",sans-serif;opacity:1}
+.dodge .none[aria-pressed=true]{border:2px solid var(--ink)}
+.more{display:none;background:none;border:0;color:var(--teal);font:600 15px "Alegreya Sans",sans-serif;padding:6px 0;min-height:32px;cursor:pointer}
+.it{border:1px solid var(--edge);border-radius:12px;padding:8px 10px;background:var(--bg);margin:8px 0}
+.it .dh{margin-bottom:4px}
+.ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 0}
+.tx{flex:1 1 150px;height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 10px}
+.ln .sel{margin-left:0;flex:0 1 auto}
+.ln .note-in{flex-basis:100%}
+.slot{font:700 13px Cinzel,serif;color:var(--soft);margin:10px 0 0}
+.btn2{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
+.btn2:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dchip{width:40px;height:40px;border-radius:9px;border:1px solid rgba(0,0,0,.35);background:var(--dc);color:var(--dt);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.sw.sm{width:36px;height:36px}
+.msg{margin:4px 0 0;font-size:15px}
+.msg.bad,.sum li.bad span{color:var(--red)}
+.link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.link span{flex:1 1 180px;font-size:15px;color:var(--soft)}
+.link b{color:var(--ink)}
+.sum li.bad span:last-child{white-space:normal}
+.bon{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.bst{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--soft)}
+.bst .step button{width:40px}
+.bst .step input{width:48px}
+.cbox{display:flex;gap:10px;align-items:flex-start;margin:4px 0 6px}
+.thumb{flex:none;width:86px;padding:0;border:1px solid var(--edge);border-radius:7px;background:none;cursor:zoom-in;overflow:hidden;line-height:0}
+.thumb img{width:100%;height:auto}
+.thumb.wide{width:130px}
+.ct.adv img{aspect-ratio:919/769}
+.ov.zoom img{max-width:min(900px,100%)}
+.ctext{flex:1;font-size:15px;line-height:1.3}
+.ctext b{font:700 15px Cinzel,serif;display:block}
+.ctext small{display:block;color:var(--soft);font-size:13px}
+.ctext details{margin-top:4px}
+.ctext summary{cursor:pointer;color:var(--soft);font-size:14px}
+.ctext summary::marker{color:var(--gold)}
+.ctext p{margin:4px 0 0;font-size:14px}
+.bars{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bar1{display:inline-flex;align-items:center;gap:2px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;font:700 12px "Alegreya Sans",sans-serif}
+.bar1 svg{width:12px;height:12px;fill:currentColor}
+.btn2.sm{min-height:40px;padding:0 12px;font-size:13px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(20,12,6,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.ov[hidden]{display:none}
+.ovb{background:var(--bg);border:2px solid var(--gold);border-radius:16px;width:min(1000px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ovh h2{margin:0;font-size:22px}
+.ovb .tx,.ovb .pages{flex:none}
+.ovb .pages{flex-wrap:wrap;overflow:visible}
+.ovb .pg{min-height:40px}
+.cgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:2px 2px 8px}
+.ct{display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.ct img{width:100%;aspect-ratio:360/558;object-fit:cover;border-radius:6px;background:var(--edge)}
+.ct span{font:700 14px/1.15 Cinzel,serif}
+.ct small{color:var(--soft);font-size:12px}
+.ct:hover,.ct:focus-visible{border-color:var(--gold)}
+.ct:disabled{opacity:.4;cursor:not-allowed}
+.foecats{flex-wrap:wrap;overflow:visible;margin:4px 0 8px}
+#foeQ{width:100%;margin-bottom:8px}
+.cgrid.foes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none;overflow:visible}
+.ct.foe img{aspect-ratio:1248/1048}
+.ct.foe[aria-pressed=true]{border:2px solid var(--gold)}
+.foesel{margin-left:0;max-width:100%}
+.foeinfo{display:block;font-size:13px;color:var(--soft)}
+.foeinfo b{color:var(--ink)}
+.thumb.foe{width:180px}
+.fst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center}
+.fst div{border:1px solid var(--edge);border-radius:8px;padding:2px 0;background:var(--panel)}
+.fst b{display:block;font:700 20px Cinzel,serif}
+.fst small{font-size:12px;color:var(--soft)}
+.fkv{margin:2px 0;font-size:15px}
+.fkv > span:first-child{color:var(--red);font:700 13px Cinzel,serif;margin-right:6px}
+@media (max-width:480px){.cbox.foe{flex-direction:column}.thumb.foe{width:100%}.tabs button{padding:10px 9px;font-size:16px}}
+.zoom img{max-width:min(480px,100%);max-height:100%;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+@media (max-width:760px){
+main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
+.resw{position:static;max-height:none;overflow:visible;margin:0;padding:0}
+.res{position:fixed;left:0;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;border-width:2px 0 0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+.tok{width:84px;height:84px}
+.tok b{font-size:38px}
+.verdict{font-size:20px}
+.sum{display:none}
+.res.open .sum{display:block;max-height:40vh;overflow:auto}
+.reset{margin-top:10px;min-height:44px}
+.src{display:none}
+.more{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){.tok{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Calculateur Middara</h1>
+  <p class="sub">Une page par personnage ou par attaque : chacune garde ses dés et ses réglages.</p>
+  <div class="pages" id="pages" aria-label="Pages de calcul"></div>
+  <div class="pedit"><label for="pname">Nom de la page</label><input id="pname" maxlength="30" autocomplete="off"><button type="button" id="pdel" class="x">Supprimer</button></div>
+  <div class="tabs" role="tablist">
+    <button id="tab-atk" role="tab" aria-selected="true" data-v="atk">Attaque</button>
+    <button id="tab-spl" role="tab" aria-selected="false" data-v="spl">Sort</button>
+    <button id="tab-deck" role="tab" aria-selected="false" data-v="deck">Deck</button>
+    <button id="tab-foe" role="tab" aria-selected="false" data-v="foe">Ennemis</button>
+  </div>
+</header>
+<main>
+  <form id="f" autocomplete="off">
+    <section class="view" id="v-atk">
+      <fieldset><legend>Dés de combat</legend>
+        <div class="link" id="atkLink" hidden></div>
+        <div class="pool" id="pool"></div>
+        <div class="add" id="add" data-p="pool"><span>Ajouter un dé : touchez sa couleur, puis la face obtenue</span></div>
+        <div class="tally" id="tally"></div>
+        <div class="row"><label for="rollMod">Bonus / malus permanent au jet<small>effets qui durent ; gardé d'une attaque à l'autre</small></label><span class="step" data-for="rollMod" data-neg="1"></span></div>
+        <div class="row"><label for="rollBonus">Bonus / malus de cette attaque<small>−1 par terrain gênant ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
+      </fieldset>
+      <fieldset><legend>Valeur des symboles</legend>
+        <p class="note" style="margin:0 0 4px">Dégâts ou bonus au jet pour chaque symbole obtenu. Réglez-les selon les capacités de votre arme.</p>
+        <div id="syms"></div>
+      </fieldset>
+      <fieldset><legend>Cible</legend>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></div>
+        <div class="link" id="tgtLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="tgtSel" aria-label="Prendre la Défense et l'Armure d'un personnage"></select></div>
+        <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
+        <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
+        <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
+        <div class="row"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
+      </fieldset>
+      <fieldset><legend>Autres dégâts</legend>
+        <div class="row"><label for="physBonus">Dégâts physiques en plus<small>capacités hors symboles</small></label><span class="step" data-for="physBonus"></span></div>
+        <div class="row"><label for="pierce">Perce-armure (Armor Piercing)<small>cumulez toutes les sources</small></label><span class="step" data-for="pierce"></span></div>
+        <div class="row"><label for="magic">Dégâts magiques en plus<small>ignorent l'armure</small></label><span class="step" data-for="magic"></span></div>
+        <div class="row"><label for="irr">Dégâts irréductibles en plus<small>ni l'armure ni la Résistance ne les réduisent</small></label><span class="step" data-for="irr"></span></div>
+      </fieldset>
+    </section>
+    <section class="view" id="v-spl" hidden>
+      <fieldset><legend>Force du sort</legend>
+        <div class="row"><label for="force">Force imprimée sur le sort</label><span class="step" data-for="force"></span></div>
+        <div class="link" id="castLink" hidden></div>
+        <div class="pool" id="castPool"></div>
+        <div class="add" id="addCast" data-p="castPool"><span>Dé d'incantation : touchez sa couleur, puis la face. Un seul dé : le violet, ou le dé de votre amélioration qui le remplace. Ajoutez le noir si vous renforcez (Empower) : chaque livre donne +1 Force.</span></div>
+        <div class="tally" id="castTally"></div>
+      </fieldset>
+      <fieldset><legend>Cible</legend>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></div>
+        <div class="link" id="convLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="convSel" aria-label="Prendre les dés de Conviction d'un personnage"></select></div>
+        <div class="pool" id="convPool"></div>
+        <div class="add" id="addConv" data-p="convPool"><span>Dés de Conviction de la cible : touchez leur couleur, puis la face</span></div>
+        <div class="tally" id="convTally"></div>
+      </fieldset>
+      <fieldset><legend>Effet</legend>
+        <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
+        <div class="row"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
+      </fieldset>
+    </section>
+    <section class="view" id="v-deck" hidden>
+      <fieldset><legend>Utiliser ce personnage</legend>
+        <p class="note" style="margin:0" id="dUseNote"></p>
+        <div class="bar"><button type="button" class="btn2" id="dAtk">Calculer une attaque</button><button type="button" class="btn2" id="dSpl">Calculer un sort</button></div>
+      </fieldset>
+      <fieldset><legend>Fichier de la fiche</legend>
+        <p class="note" style="margin:0">Le deck appartient à cette page : les onglets Attaque et Sort reprennent ses armes, son dé d'incantation et ses disciplines.</p>
+        <div class="bar"><button type="button" class="btn2" id="dExp">Exporter (JSON)</button><button type="button" class="btn2" id="dImpBtn">Importer (JSON)</button><button type="button" class="btn2" id="dCopy">Copier le JSON</button><input type="file" id="dImp" accept=".json,application/json" hidden></div>
+        <p class="msg" id="dMsg" role="status"></p>
+      </fieldset>
+      <div id="deckBody"></div>
+    </section>
+    <section class="view" id="v-foe" hidden>
+      <fieldset id="foeBox" hidden><legend>Carte choisie</legend><div id="foeBody"></div></fieldset>
+      <fieldset><legend>Ennemis</legend>
+        <p class="note" style="margin:0 0 6px">Une catégorie par fichier de cartes (Large Cards V1.2). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.</p>
+        <div class="pages foecats" id="foeCats" aria-label="Catégorie d'ennemis"></div>
+        <input class="tx" id="foeQ" placeholder="Chercher un nom, un type, un mot-clé…" aria-label="Chercher un ennemi" autocomplete="off">
+        <div class="cgrid foes" id="foeGrid"></div>
+      </fieldset>
+    </section>
+    <fieldset id="discs"><legend>Disciplines</legend>
+      <button type="button" class="pick-tg" id="pickTg" aria-expanded="true" aria-controls="picker">Replier le choix des cartes</button>
+      <div id="picker">
+      <p class="note" style="margin:0 0 6px">Choisissez le type, puis touchez une carte pour l'ajouter ou la retirer. Les passifs s'appliquent seuls ; activez les exhaust au moment où vous les utilisez.</p>
+      <div class="schools" id="schools" aria-label="Type de discipline"></div>
+      <div class="cards" id="cards"></div>
+      </div>
+      <p class="note" id="dlvl"></p>
+      <div id="dlist"></div>
+    </fieldset>
+  </form>
+  <div class="resw">
+  <aside class="res" id="res" aria-live="polite">
+    <div class="top">
+      <div class="tok" id="tok"><b id="big">0</b></div>
+      <div><p class="verdict" id="verdict"></p><p class="note" id="note"></p><button class="more" id="more" type="button">Voir le détail</button></div>
+    </div>
+    <ul class="sum" id="sum"></ul>
+    <button class="reset" id="reset" type="button">Nouvelle attaque</button>
+    <p class="src">Règles : livre de règles V1.2, p. 41-45 (attaque) et 52-55 (sorts).</p>
+  </aside>
+  </div>
+</main>
+<div class="ov" id="cardOv" hidden role="dialog" aria-modal="true" aria-labelledby="ovT"><div class="ovb">
+  <div class="ovh"><h2 id="ovT">Choisir une carte</h2><button type="button" class="x" id="ovX">Fermer</button></div>
+  <input class="tx" id="ovQ" placeholder="Chercher un nom, un tag, un mot du texte…" aria-label="Chercher une carte" autocomplete="off">
+  <div class="pages" id="ovTier" aria-label="Rang"></div>
+  <div class="cgrid" id="ovGrid"></div>
+</div></div>
+<div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
+<script src="calc.js"></script>
+<script src="items.js"></script>
+<script src="adventurers.js"></script>
+<script src="deck.js"></script>
+<script src="enemies.js"></script>
+<script src="foes.js"></script>
+<script>
+{
+  const M = MiddaraCalc;
+  const MD = MiddaraDeck;
+  const SAN = (d) => MD.sanitizeDeck(d, { gigas: true });
+  const KEY = 'middara-calc-v3';
+  const $ = (id) => document.getElementById(id);
+  const num = (id) => parseInt($(id).value, 10) || 0;
+  const COLORS = [
+    ['black', 'Noir', '#2c2a27', '#fff'], ['white', 'Blanc', '#ffffff', '#1d1a17'], ['teal', 'Sarcelle', '#17b0b0', '#0d2b2b'],
+    ['green', 'Vert', '#8cc63f', '#1f2d0c'], ['blue', 'Bleu', '#2f63b5', '#0d1a33'], ['purple', 'Violet', '#6f5fb0', '#fff'],
+    ['orange', 'Orange', '#f06a1c', '#fff'], ['red', 'Rouge', '#ae2050', '#fff'], ['grey', 'Gris', '#5d6e78', '#fff']];
+  const CI = Object.fromEntries(COLORS.map((c) => [c[0], c]));
+  const IC = {
+    shield: '<svg viewBox="0 0 16 16"><path d="M2 1h12v8c0 3-3 5-6 6.5C5 14 2 12 2 9z"/></svg>',
+    book: '<svg viewBox="0 0 16 16"><path d="M1 1h13v12H1z"/><path d="M2 14h13V2h1v13H2z" opacity=".55"/></svg>',
+    burst: '<svg viewBox="0 0 16 16"><path d="M8 0l1.6 5.2L15 3.5l-3.6 4.5L15 12.5l-5.4-1.7L8 16l-1.6-5.2L1 12.5l3.6-4.5L1 3.5l5.4 1.7z"/></svg>',
+    skull: '<svg class="sk" viewBox="0 0 24 24"><path d="M12 1C6.5 1 3 4.8 3 9.6c0 2.6 1.1 4.4 2.6 5.6V19h3v-2h2v2h3v-2h2v2h3v-3.8C20 14 21 12.2 21 9.6 21 4.8 17.5 1 12 1zM8.5 13a2.3 2.3 0 110-4.6 2.3 2.3 0 010 4.6zm7 0a2.3 2.3 0 110-4.6 2.3 2.3 0 010 4.6zM12 16l-1.4-2.4h2.8z"/></svg>'
+  };
+  const SYM = [['shield', 'Bouclier'], ['burst', 'Éclat'], ['book', 'Livre']];
+
+  const FIELDS = ['rollMod', 'rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg'];
+  const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv' };
+  const blank = (name) => ({
+    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [],
+    cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
+    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0
+  });
+  // Exemples du livre au premier lancement : attaque de Remi, sort de Zeke (livre V1.2 p. 54-55).
+  const sample = () => ({
+    ...blank('Remi'), pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }, { c: 'black', f: 0 }],
+    cfg: { shield: { val: 1, to: 'dmg' }, burst: { val: 1, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
+    defense: 10, armor: 2, force: 6, spellDmg: 2,
+    castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 1 }, { c: 'orange', f: 2 }]
+  });
+  const fix = (pg, i) => {
+    const b = blank('Page ' + (i + 1));
+    const o = { ...b, ...(pg || {}) };
+    o.cfg = { ...b.cfg, ...(o.cfg || {}) };
+    for (const k of Object.keys(POOLS).concat('disc')) if (!Array.isArray(o[k])) o[k] = [];
+    if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
+    o.deck = SAN(o.deck);
+    return o;
+  };
+
+  let db = null;
+  try {
+    db = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!db) {
+      const v2 = JSON.parse(localStorage.getItem('middara-calc-v2') || 'null');
+      if (v2) db = { cur: 0, pages: [{ ...sample(), ...v2, name: 'Page 1', castPool: sample().castPool, convPool: sample().convPool, spellDmg: 2 }] };
+    }
+  } catch (e) { db = null; }
+  if (!db || !Array.isArray(db.pages) || !db.pages.length) db = { cur: 0, pages: [sample()] };
+  db.pages = db.pages.map(fix);
+  delete db.tieMisses;
+  db.cur = Math.min(Math.max(0, db.cur | 0), db.pages.length - 1);
+  let pg = db.pages[db.cur];
+
+  for (const s of document.querySelectorAll('.step[data-for]')) {
+    const id = s.dataset.for, neg = !!s.dataset.neg;
+    s.innerHTML = '<button type="button" aria-label="moins" data-d="-1">−</button><input id="' + id + '" type="number" inputmode="numeric" value="0"' + (neg ? '' : ' min="0"') + '><button type="button" aria-label="plus" data-d="1">+</button>';
+    s.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const inp = s.querySelector('input');
+      let x = (parseInt(inp.value, 10) || 0) + Number(b.dataset.d);
+      if (!neg && x < 0) x = 0;
+      inp.value = x; update();
+    });
+  }
+
+  function faceHtml(c, f, i, pressed, attrs) {
+    const fc = M.FACES[c][i];
+    let inner;
+    if (fc.skull) inner = IC.skull;
+    else if (c === 'black') inner = '<span class="sym4">' + IC.shield.repeat(fc.shield) + IC.book.repeat(fc.book) + '</span>';
+    else {
+      const two = fc.shield + fc.book > 2 || (fc.book === 2);
+      inner = fc.v + (fc.burst ? IC.burst.replace('<svg', '<svg class="tl"') : '')
+        + (fc.shield ? IC.shield.replace('<svg', '<svg class="tr"') : '')
+        + (fc.book ? IC.book.replace('<svg', '<svg class="bl"') : '')
+        + (fc.shield === 2 ? IC.shield.replace('<svg', '<svg class="br"') : '')
+        + (fc.book === 2 ? IC.book.replace('<svg', '<svg class="br"') : '');
+    }
+    const lab = fc.skull ? 'crâne' : (c === 'black' ? '' : fc.v + ' ') + [fc.shield && fc.shield + ' bouclier', fc.book && fc.book + ' livre', fc.burst && 'éclat'].filter(Boolean).join(', ');
+    return '<button type="button" class="face" ' + attrs + ' aria-pressed="' + pressed + '" aria-label="' + lab + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">' + inner + '</button>';
+  }
+
+  function drawPool(name) {
+    $(name).innerHTML = pg[name].map((d, k) => !CI[d.c] ? '' :
+      '<div class="die"><div class="dh"><span><i style="background:' + CI[d.c][2] + '"></i>Dé ' + CI[d.c][1].toLowerCase() + '</span><button type="button" class="x" data-p="' + name + '" data-rm="' + k + '">Retirer</button></div><div class="faces">'
+      + M.FACES[d.c].map((_, i) => faceHtml(d.c, d.f, i, d.f === i, 'data-p="' + name + '" data-k="' + k + '" data-i="' + i + '"')).join('') + '</div></div>').join('')
+      || '<p class="note">Aucun dé pour l\'instant.</p>';
+  }
+  for (const [name, addId] of Object.entries(POOLS)) {
+    $(addId).insertAdjacentHTML('beforeend', COLORS.map((c) => '<button type="button" class="sw" data-add="' + c[0] + '" aria-label="Ajouter un dé ' + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join(''));
+    $(addId).addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; pg[name].push({ c: b.dataset.add, f: null }); drawPool(name); update(); });
+    $(name).addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-rm]');
+      if (rm) { pg[name].splice(+rm.dataset.rm, 1); drawPool(name); update(); return; }
+      const f = e.target.closest('.face'); if (!f) return;
+      const d = pg[name][+f.dataset.k]; const i = +f.dataset.i;
+      d.f = d.f === i ? null : i; drawPool(name); update();
+    });
+  }
+
+
+  const SCH = { subterfuge: ['Subterfuge', '#5b2c83'], sanctus: ['Sanctus', '#8a5a1c'], martial: ['Martial', '#1f4f8f'], cruor: ['Cruor', '#b3202a'], assemblage: ['Assemblage', '#1f7a3a'] };
+  const DD = Object.fromEntries(M.DISCIPLINES.map((d) => [d.id, d]));
+  const kind = (d) => !d.tab ? 'sans effet' : (d.tab === 'atk' ? 'Attaque' : 'Sort') + ' · ' + [d.p && 'passif', (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
+  let school = null;
+  try { school = localStorage.getItem(KEY + '-school'); } catch (e) {}
+  if (!SCH[school]) school = 'subterfuge';
+  function drawPicker() {
+    $('schools').innerHTML = Object.entries(SCH).map(([k, v]) => '<button type="button" class="sch" data-sch="' + k + '" aria-pressed="' + (k === school) + '" style="--sc:' + v[1] + '">' + v[0] + '</button>').join('');
+    let lv = 0;
+    $('cards').innerHTML = M.DISCIPLINES.filter((d) => d.school === school).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map((d) => {
+      const head = d.lvl !== lv ? '<div class="lvh">Niveau ' + (lv = d.lvl) + '</div>' : '';
+      const on = pg.disc.some((x) => x.id === d.id);
+      return head + '<button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + SCH[school][1] + '"><b>' + d.name + '</b><small>' + kind(d) + '</small></button>';
+    }).join('');
+  }
+  // Repli du choix des cartes : gardé dans le navigateur, la liste des cartes choisies reste visible.
+  function setPick(open) {
+    $('picker').hidden = !open;
+    $('pickTg').setAttribute('aria-expanded', String(open));
+    $('pickTg').textContent = open ? 'Replier le choix des cartes' : 'Choisir des cartes (' + pg.disc.length + ' choisie' + (pg.disc.length > 1 ? 's' : '') + ')';
+  }
+  let pickOpen = true;
+  try { pickOpen = localStorage.getItem(KEY + '-pick') !== '0'; } catch (err) {}
+  $('pickTg').addEventListener('click', () => {
+    pickOpen = !pickOpen; setPick(pickOpen);
+    try { localStorage.setItem(KEY + '-pick', pickOpen ? '1' : '0'); } catch (err) {}
+  });
+  $('schools').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sch]'); if (!b) return;
+    school = b.dataset.sch; try { localStorage.setItem(KEY + '-school', school); } catch (err) {}
+    drawPicker();
+  });
+  $('cards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-card]'); if (!b) return;
+    const id = b.dataset.card, k = pg.disc.findIndex((x) => x.id === id);
+    if (k >= 0) pg.disc.splice(k, 1); else pg.disc.push({ id, on: false, amt: DD[id].amt && DD[id].amt.def || 0, amt2: DD[id].amt2 && DD[id].amt2.def || 0 });
+    drawDisc(); update();
+  });
+  function drawDisc() {
+    drawPicker(); setPick(pickOpen);
+    const tab = pg.view;
+    const lv = M.schoolLevels(pg.disc);
+    $('dlvl').textContent = pg.disc.length ? 'Niveau le plus haut : ' + Object.entries(SCH).filter(([k]) => lv[k]).map(([k, v]) => v[0] + ' ' + lv[k]).join(' · ') : 'Aucune discipline : touchez les cartes de votre personnage.';
+    $('dlist').innerHTML = pg.disc.map((s, k) => {
+      const d = DD[s.id]; if (!d) return '';
+      const here = d.tab === tab || tab === 'deck';
+      let body = '';
+      if (!d.tab) body = '<div class="muted">Sans effet sur le calcul des dégâts.</div>';
+      else if (!here || tab === 'deck') body = '<div class="muted">Agit dans l\'onglet ' + (d.tab === 'atk' ? 'Attaque' : 'Sort') + '.</div>';
+      else {
+        if (d.x) body += '<div class="fx"><span><span class="badge">Exhaust</span>' + d.x.t + '</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? 'Activé' : 'Activer') + '</button></div>';
+        if (d.spell) body += '<div class="fx"><span><span class="badge">Exhaust</span>Lancer ce sort (Force 6)</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? 'Lancé' : 'Lancer') + '</button></div>';
+        if (d.p) body += '<div class="fx"><span><span class="badge">Passif</span>' + d.p.t + '</span><span class="muted">auto</span></div>';
+        for (const f of ['amt', 'amt2']) if (d[f]) { const id = 'da-' + f + '-' + k; body += '<div class="row"><label for="' + id + '">' + d[f].l + '</label><span class="step"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="-1" aria-label="moins">−</button><input id="' + id + '" data-dai="' + k + '" data-f="' + f + '" type="number" inputmode="numeric" min="0" value="' + (parseInt(s[f], 10) || 0) + '"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="1" aria-label="plus">+</button></span></div>'; }
+      }
+      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + SCH[d.school][1] + '"><span>' + d.name + '<small>' + SCH[d.school][0] + ' · niv. ' + d.lvl + '</small></span><button type="button" class="x" data-drm="' + k + '">Retirer</button></div><div class="dcb">' + body + '</div></div>';
+    }).join('');
+  }
+  $('dlist').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.drm !== undefined) { pg.disc.splice(+b.dataset.drm, 1); drawDisc(); update(); return; }
+    if (b.dataset.tg !== undefined) {
+      const s = pg.disc[+b.dataset.tg]; s.on = !s.on;
+      if (s.on && DD[s.id].spell) for (const o of pg.disc) if (o !== s && DD[o.id] && DD[o.id].spell) o.on = false;
+      drawDisc(); update(); return;
+    }
+    if (b.dataset.da !== undefined) {
+      const s = pg.disc[+b.dataset.da]; const d = DD[s.id]; const f = b.dataset.f || 'amt';
+      s[f] = Math.min(d[f].max, Math.max(0, (parseInt(s[f], 10) || 0) + Number(b.dataset.d)));
+      $('da-' + f + '-' + b.dataset.da).value = s[f]; update();
+    }
+  });
+  $('dlist').addEventListener('input', (e) => {
+    const i = e.target.dataset.dai; if (i === undefined) return;
+    const s = pg.disc[+i]; const d = DD[s.id]; const f = e.target.dataset.f || 'amt';
+    s[f] = Math.min(d[f].max, Math.max(0, parseInt(e.target.value, 10) || 0));
+  });
+
+  // ---- Deck : fiche du personnage de cette page (limites d'équipement p. 24) ----
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const TIER = { '': 'Rang (Tier) ?', mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
+  const PTYPE = { other: 'Autre', weapon: 'Arme (Weapon)', armor: 'Armure (Armor)', core: 'Cœur (Core)', accessory: 'Accessoire (Accessory)', relic: 'Relique (Relic)', consumable: 'Consommable (Consumable)', familiar: 'Familier (Familiar)' };
+  const SYMN = { shield: 'Bouclier', burst: 'Éclat', book: 'Livre' };
+  const getP = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), pg.deck);
+  const setP = (path, v) => { const ks = path.split('.'); const last = ks.pop(); const o = ks.reduce((x, k) => x[k], pg.deck); o[last] = v; };
+  const tx = (path, ph, max, cls) => '<input class="tx' + (cls ? ' ' + cls : '') + '" data-dk="' + path + '" maxlength="' + (max || 40) + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(getP(path) || '') + '">';
+  const selH = (path, map, lab) => '<select class="sel" data-dk="' + path + '" aria-label="' + lab + '">' + Object.entries(map).map(([k, v]) => '<option value="' + k + '"' + (getP(path) === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>';
+  const stepH = (path, label, small) => '<div class="row"><label>' + label + (small ? '<small>' + small + '</small>' : '') + '</label><span class="step"><button type="button" data-dkd="' + path + '" data-d="-1" aria-label="moins">−</button><input data-dk="' + path + '" type="number" inputmode="numeric" min="0" value="' + (getP(path) || 0) + '"><button type="button" data-dkd="' + path + '" data-d="1" aria-label="plus">+</button></span></div>';
+  const head = (title, rm) => '<div class="dh"><span>' + title + '</span>' + (rm ? '<button type="button" class="x" data-act="rm" data-list="' + rm[0] + '" data-i="' + rm[1] + '">Retirer</button>' : '') + '</div>';
+  const swatches = (act, extra) => COLORS.map((c) => '<button type="button" class="sw sm" data-act="' + act + '"' + extra + ' data-c="' + c[0] + '" aria-label="Ajouter un dé ' + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join('');
+  // Petit carré de la couleur d'un dé (récapitulatif).
+  const dsq = (c) => '<i class="dsq" style="--dc:' + CI[c][2] + '" title="' + CI[c][1] + '" role="img" aria-label="' + CI[c][1] + '"></i>';
+  const castMap = Object.fromEntries([['', 'Aucun']].concat(COLORS.filter((c) => c[0] !== 'black').map((c) => [c[0], c[1]])));
+  const add = (list, label, full) => '<button type="button" class="btn2" data-act="add" data-list="' + list + '"' + (full ? ' disabled' : '') + '>+ ' + label + ' (à la main)</button>';
+  // ---- Cartes d'objets (items.js) : visuel, choix, valeurs reprises dans la fiche ----
+  const IT = window.MiddaraItems || [];
+  // Gigas Grip (Martial niv. 3) choisie sur cette page ; SAN garde toujours les armes qu'il permet (rien n'est perdu si on l'enlève).
+  const GG = () => MD.hasGigas(pg.disc);
+  const ITD = Object.fromEntries(IT.map((c) => [c.id, c]));
+  const SLOT = { weapons: ['weapon', 'Arme'], armor: ['armor', 'Armure'], core: ['core', 'Cœur'], accessory: ['accessory', 'Accessoire'], relics: ['relic', 'Relique'], consumables: ['consumable', 'Consommable'], pack: [null, 'Objet du sac'] };
+  const TIERN = { mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
+  const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
+  const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
+  const barH = (c) => c.bars.map((b) => '<span class="bar1">' + Object.entries(b.cost).map(([k, n]) => SYMI[k].repeat(n)).join('') + ' ' + esc(b.gain) + '</span>').join('');
+  // Visuel de la carte (touchez pour l'agrandir) et son texte, repliable.
+  function cardBox(id) {
+    const c = ITD[id]; if (!c) return '';
+    const stats = [c.cost && c.cost + ' or', c.hands && c.hands + ' main' + (c.hands > 1 ? 's' : ''), c.range && 'portée ' + c.range, c.armor && 'Armure +' + c.armor, c.def && 'Défense +' + c.def, c.hp && 'PV +' + c.hp, c.mov && 'Mouvement +' + c.mov, c.ap && 'perce-armure ' + c.ap].filter(Boolean).join(' · ');
+    return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + '" aria-label="Agrandir la carte ' + esc(c.name) + '"><img src="' + c.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
+      + '<small>' + (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') + ' · ' : '') + esc(c.tags || c.kind || '') + '</small>' + (stats ? '<small>' + stats + '</small>' : '')
+      + (c.bars.length ? '<div class="bars">' + barH(c) + '</div>' : '') + '<details><summary>Texte de la carte</summary><p>' + esc(c.text) + '</p></details></div></div>';
+  }
+  // Bonus imprimés sur la carte (icônes casque, bouclier rouge, cœur, botte) : tous les objets équipés peuvent en donner.
+  const BON = [['armor', 'Armure (Armor)'], ['def', 'Défense (Defense)'], ['hp', 'PV (HP)'], ['mov', 'Mouvement (Movement)']];
+  // Repli des réglages ; l'état ouvert/fermé est gardé entre deux redessins de la fiche.
+  const openMods = new Set();
+  const modsH = (P, stats, inner) => '<details class="mods" data-mods="' + P + '"' + (openMods.has(P) ? ' open' : '') + '><summary>' + stats + ' <small>· modifier</small></summary>' + inner + '</details>';
+  const UPN = [['conv', 'Conviction (Conviction Upgrade)', 'convUp'], ['cast', 'Incantation (Casting Upgrade)', 'castUp']];
+  const upEff = (P, k, ck) => { const v = getP(P + '.bonus.' + k); if (v != null) return v; const c = ITD[getP(P + '.card')]; return (c && c[ck]) || ''; };
+  const bonusTxt = (P) => { const b = getP(P + '.bonus');
+    return BON.filter(([k]) => b && b[k]).map(([k, lab]) => lab.replace(/ [(].*/, '') + ' +' + b[k])
+      .concat(UPN.filter(([k, , ck]) => upEff(P, k, ck)).map(([k, lab, ck]) => lab.replace(/ [(].*/, '') + ' ' + dsq(upEff(P, k, ck)))).join(' · '); };
+  // Objet tiré d'une carte : bonus repliés ; objet saisi à la main : réglages visibles.
+  const bonusH = (P) => (getP(P + '.card') ? modsH(P, 'Bonus de la carte : ' + (bonusTxt(P) || 'aucun'), bonusRaw(P)) : bonusRaw(P));
+  // Stats d'une arme en une ligne : dés, perce-armure, bonus, valeur par symbole.
+  const wStats = (w, P) => [(w.dice.map(dsq).join('') || 'aucun dé'), w.pierce ? 'Perce-armure ' + w.pierce : '', bonusTxt(P),
+    Object.keys(SYMN).filter((k) => w.sym[k]).map((k) => SYMN[k] + ' +' + w.sym[k]).join(' · ')].filter(Boolean).join(' · ');
+  const wMods = (w, i, P) => '<div class="slot">Dés de combat</div><div class="dchips">' + (w.dice.map((c, k) => '<button type="button" class="dchip" data-act="rmdie" data-i="' + i + '" data-k="' + k + '" aria-label="Retirer le dé ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || '<span class="muted">aucun dé</span>') + '</div>'
+    + '<div class="dchips" style="margin-top:6px">' + swatches('adddie', ' data-i="' + i + '"') + '</div>'
+    + stepH(P + '.pierce', 'Perce-armure (Armor Piercing)') + bonusRaw(P)
+    + '<div class="slot">Par symbole · repris dans « Valeur des symboles »</div>' + Object.keys(SYMN).map((k) => stepH(P + '.sym.' + k, SYMN[k] + ' : dégâts physiques')).join('')
+    + Object.keys(SYMN).filter((k) => w.symRoll[k]).map((k) => stepH(P + '.symRoll.' + k, SYMN[k] + ' : bonus au jet')).join('');
+  const bonusRaw = (P) => '<div class="slot">Bonus de la carte</div><div class="bon">' + BON.map(([k, lab]) => { const p = P + '.bonus.' + k;
+    return '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + ' moins">−</button><input data-dk="' + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>'; }).join('') + '</div>' + upSel(P);
+  const upSel = (P) => UPN.map(([k, lab, ck]) => { const c = upEff(P, k, ck), p = P + '.bonus.' + k;
+    return '<div class="slot">Amélioration de ' + lab + '</div><div class="dchips">' + (c ? '<button type="button" class="dchip" data-act="rmbup" data-p="' + p + '" aria-label="Retirer l\'amélioration ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>' : '<span class="muted">aucune</span>') + '</div>'
+      + '<div class="dchips" style="margin-top:6px">' + swatches('setbup', ' data-p="' + p + '"').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'; }).join('');
+  const upgH = (path, label, kind) => '<div class="ln">' + tx(path, label) + '<button type="button" class="btn2 sm" data-act="pickup" data-path="' + path + '" data-kind="' + kind + '">Carte</button></div>' + (IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path) || '').trim().toLowerCase()) ? cardBox(IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path)).trim().toLowerCase()).id) : '');
+
+  // ---- Aventuriers de base (adventurers.js) : choix, stats affichées tout de suite ----
+  const ADV = window.MiddaraAdventurers || [];
+  const ADVD = Object.fromEntries(ADV.map((a) => [a.id, a]));
+  const SKN = { presence: 'Presence', lore: 'Lore', agility: 'Agility', perception: 'Perception', strength: 'Strength' };
+  const advStats = (a) => 'PV ' + a.hp + ' · Défense ' + a.def + ' · Mouvement ' + a.mov + ' · SP ' + a.sp + ' par tour, ' + a.spMax + ' max';
+  const advSkills = (s) => Object.keys(SKN).map((k) => SKN[k] + ' ' + s[k]).join(' · ');
+  const dieN = (c) => (c ? CI[c][1].toLowerCase() : 'aucun');
+  function advBox(h) {
+    const a = ADVD[h.adv]; if (!a) return '';
+    return '<div class="cbox"><button type="button" class="thumb wide" data-zoomsrc="' + a.img + '" aria-label="Agrandir la carte de ' + esc(a.name) + '"><img src="' + a.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(a.name) + '</b>'
+      + '<small>Carte V' + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + '</small><small>Conviction ' + a.conv.map(dieN).join(' + ') + ' · Incantation ' + dieN(a.cast) + '</small>'
+      + '<details><summary>Capacité</summary>' + a.ability.map(([n, c, t]) => '<p><b style="display:inline;font-size:14px">' + esc(n) + '</b>' + (c ? ' (' + c + ')' : '') + ' : ' + esc(t) + '</p>').join('') + '</details></div></div>';
+  }
+  // Compétences et SP : petites cases modifiables (valeurs de la carte d'aventurier).
+  const miniH = (rows) => '<div class="bon">' + rows.map(([p, lab]) => '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + ' moins">−</button><input data-dk="' + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>').join('') + '</div>';
+
+  function drawDeck() {
+    const d = pg.deck, L = MD.LIMITS, gg = GG(), hands = MD.handsUsed(d, gg);
+    let h = '<fieldset><legend>Personnage (Adventurer)</legend>' + advBox(d.hero) + '<div class="ln">' + tx('hero.name', 'Nom du personnage') + '<button type="button" class="btn2" data-act="pickadv">' + (d.hero.adv ? 'Changer d\'aventurier' : 'Choisir un aventurier') + '</button></div>'
+      + stepH('hero.hp', 'Points de vie (HP)', 'valeur de base de la carte') + stepH('hero.def', 'Défense de base (Defense)') + stepH('hero.mov', 'Mouvement (Movement)')
+      + '<div class="slot">Stamina (SP) · points rouges et total de la barre (p. 25)</div>' + miniH([['hero.sp', 'SP par tour'], ['hero.spMax', 'SP maximum']])
+      + '<div class="slot">Compétences (Skills)</div>' + miniH(Object.keys(SKN).map((k) => ['hero.skills.' + k, SKN[k]]))
+      + '<div class="slot">Dé d\'incantation (Casting) · imprimé sur la carte, 1 violet en général (p. 33) ; repris par l\'onglet Sort</div><div class="dchips">' + (d.hero.cast ? '<button type="button" class="dchip" data-act="rmcast" aria-label="Retirer le dé ' + CI[d.hero.cast][1].toLowerCase() + '" style="--dc:' + CI[d.hero.cast][2] + ';--dt:' + CI[d.hero.cast][3] + '">✕</button>' : '<span class="muted">aucun dé</span>') + '</div>'
+      + '<div class="dchips" style="margin-top:6px">' + swatches('setcast', '').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'
+      + '<div class="slot">Dés de Conviction (Conviction) · imprimés sur la carte, 2 violets en général (p. 33)</div><div class="dchips">' + (d.hero.conv.map((c, k) => '<button type="button" class="dchip" data-act="rmconv" data-k="' + k + '" aria-label="Retirer le dé ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || '<span class="muted">aucun dé</span>') + '</div>'
+      + '<div class="dchips" style="margin-top:6px">' + swatches('addconv', '').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'
+      + '<div class="ln">' + tx('hero.note', 'Capacité, notes…', 200, 'note-in') + '</div><p class="note" id="heroTot" style="margin:6px 0 0"></p></fieldset>';
+    h += '<fieldset><legend>Armes (Weapons) · ' + hands + ' / 2 mains' + (gg ? ' · Gigas Grip' : '') + '</legend>' + (gg ? '<p class="note" style="margin:0 0 6px">Gigas Grip : une arme à 2 mains de mêlée ou « * » compte pour 1 main ; pour attaquer, 2 dés au choix parmi les deux armes (p. 75).</p>' : '');
+    d.weapons.forEach((w, i) => {
+      const P = 'weapons.' + i;
+      h += '<div class="it">' + head('Arme ' + (i + 1) + ' · ' + w.hands + ' main' + (w.hands > 1 ? 's' : ''), ['weapons', i]) + cardBox(w.card)
+        + '<div class="ln">' + tx(P + '.name', 'Nom de l\'arme') + selH(P + '.tier', TIER, 'Rang') + pickBtn('weapons', i, w.card ? 'Changer de carte' : 'Choisir une carte') + '</div>'
+        + (w.card ? modsH(P, wStats(w, P), wMods(w, i, P)) : wMods(w, i, P))
+        + w.upg.map((u, k) => upgH(P + '.upg.' + k, 'Amélioration ' + (k + 1) + ' (Weapon Upgrade)', 'weapon')).join('')
+        + '<div class="ln">' + tx(P + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
+    });
+    h += '<div class="bar">' + pickBtn('weapons', null, '+ Arme (carte)').replace('>+', (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+') + '<button type="button" class="btn2" data-act="addw" data-h="1"' + (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+ 1 main (à la main)</button><button type="button" class="btn2" data-act="addw" data-h="2"' + ((gg ? hands > 1 || d.weapons.length > 1 : hands) ? ' disabled' : '') + '>+ 2 mains (à la main)</button></div></fieldset>';
+    const single = (slot, title, ph, fields) => '<div class="it">' + head(title) + cardBox(d[slot].card) + '<div class="ln">' + tx(slot + '.name', ph) + selH(slot + '.tier', TIER, 'Rang') + pickBtn(slot, null, d[slot].card ? 'Changer de carte' : 'Choisir une carte') + (d[slot].name ? '<button type="button" class="x" data-act="clear" data-slot="' + slot + '">Vider</button>' : '') + '</div>' + fields + '<div class="ln">' + tx(slot + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
+    h += '<fieldset><legend>Armure et cœur (Armor, Core)</legend>'
+      + single('armor', 'Armure', 'Nom de l\'armure', bonusH('armor') + upgH('armor.upg', 'Amélioration (Armor Upgrade)', 'armor'))
+      + single('core', 'Cœur', 'Nom du cœur', bonusH('core') + upgH('core.upg', 'Amélioration (Core Upgrade)', 'core')) + '</fieldset>';
+    h += '<fieldset><legend>Accessoire, familier, compagnon</legend>' + single('accessory', 'Accessoire (Accessory)', 'Nom de l\'accessoire', bonusH('accessory'))
+      + '<div class="it">' + head('Familier (Familiar)') + '<div class="ln">' + tx('familiar.name', 'Nom du familier') + tx('familiar.note', 'Capacités, notes…', 200, 'note-in') + '</div></div>'
+      + '<div class="it">' + head('Compagnon (Companion)') + '<div class="ln">' + tx('companion.name', 'Nom du compagnon') + tx('companion.note', 'Capacités, notes…', 200, 'note-in') + '</div></div></fieldset>';
+    const list = (slot, legend, label, max, extra) => '<fieldset><legend>' + legend + ' · ' + d[slot].length + ' / ' + max + '</legend>' + (extra || '')
+      + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', 'Nom') + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, 'Rang') : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, 'Type') : '') + pickBtn(slot, i, r.card ? 'Changer de carte' : 'Choisir une carte') + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>').join('')
+      + '<div class="bar">' + pickBtn(slot, null, '+ ' + label + ' (carte)').replace('>+', (d[slot].length >= max ? ' disabled' : '') + '>+') + add(slot, label, d[slot].length >= max) + '</div></fieldset>';
+    h += list('relics', 'Reliques (Relics)', 'Relique', L.relics);
+    h += list('consumables', 'Consommables (Consumables)', 'Consommable', MD.consumableLimit(d));
+    h += list('pack', 'Sac (Pack)', 'Objet', L.pack, '<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>');
+    h += '<fieldset><legend>Or et expérience</legend>' + stepH('gold', 'Or (Gold)') + stepH('xp', 'Expérience (XP)') + '</fieldset>';
+    h += '<fieldset><legend>Autres disciplines</legend><p class="note" style="margin:0">Cartes pas encore dans le calculateur : gardées dans la fiche, sans effet sur les calculs.</p>' + d.otherDisc.map((n, i) => '<div class="it">' + head('Discipline', ['otherDisc', i]) + '<div class="ln">' + tx('otherDisc.' + i, 'Nom de la carte') + '</div></div>').join('') + '<div class="bar">' + add('otherDisc', 'Autre discipline', d.otherDisc.length >= 40) + '</div></fieldset>';
+    $('deckBody').innerHTML = h;
+    drawUse();
+  }
+  // Bloc « Utiliser ce personnage » : ce qui sera chargé dans les onglets Attaque et Sort.
+  function drawUse() {
+    const lo = MD.weaponLoadout(pg.deck, GG()), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
+    $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast;
+    $('dUseNote').textContent = (lo.dice.length ? 'Attaque : ' + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? ', perce-armure ' + lo.pierce : '') + ')' : 'Attaque : équipez une arme avec des dés')
+      + ' · Sort : ' + (cast ? 'dé ' + CI[cast][1].toLowerCase() : "choisissez un dé d'incantation") + ' · ' + nd + ' discipline' + (nd > 1 ? 's' : '') + ' appliquée' + (nd > 1 ? 's' : '') + '.';
+  }
+
+  // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
+  let picking = null, ovTier = 'all';
+  function openPicker(p) {
+    picking = p; ovTier = p.adv ? '1.2' : 'all'; $('ovQ').value = '';
+    $('ovQ').placeholder = p.adv ? 'Chercher un nom ou une capacité…' : 'Chercher un nom, un tag, un mot du texte…';
+    $('ovT').textContent = p.adv ? 'Choisir un aventurier' : p.kind ? 'Choisir une amélioration' : 'Choisir : ' + SLOT[p.slot][1].toLowerCase();
+    drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
+  }
+  function closeOv() { $('cardOv').hidden = true; $('zoomOv').hidden = true; document.body.style.overflow = ''; picking = null; }
+  function drawPicker2() {
+    const p = picking; if (!p) return;
+    const q = $('ovQ').value.trim().toLowerCase();
+    if (p.adv) {
+      // Version des cartes d'aventurier : V1.2 (actuelle) ou V1.1.
+      $('ovTier').innerHTML = [['1.2', 'V1.2 (actuelle)'], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
+      $('ovGrid').innerHTML = ADV.filter((a) => a.ver === ovTier).filter((a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q)).map((a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + '</span><small>Carte V' + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + '</small><small>Capacité : ' + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>').join('');
+      return;
+    }
+    // Mains libres ; une arme à 2 mains de mêlée ou « * » ne prend qu'une main avec Gigas Grip (p. 75).
+    const gg = GG(), cost = (w) => MD.handsUsed({ weapons: [w] }, gg);
+    const room = p.slot === 'weapons' ? 2 - MD.handsUsed({ weapons: pg.deck.weapons.filter((w, i) => i !== p.i) }, gg) - (p.i === undefined && pg.deck.weapons.length >= 2 ? 9 : 0) : 9;
+    let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0]));
+    const tiers = [['all', 'Tous'], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', 'Unique']] : [])];
+    $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
+    cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
+    const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
+    cards.sort((a, b) => order[a.tier] - order[b.tier] || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
+    $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
+      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? ' disabled title="Pas assez de mains libres"' : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') + ' · ' + c.cost + ' or' : esc(c.tags)) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
+      || '<p class="note">Aucune carte ne correspond.</p>';
+  }
+  $('ovQ').addEventListener('input', drawPicker2);
+  $('ovTier').addEventListener('click', (e) => { const b = e.target.closest('[data-tier]'); if (!b) return; ovTier = b.dataset.tier; drawPicker2(); });
+  $('ovX').addEventListener('click', closeOv);
+  $('cardOv').addEventListener('click', (e) => { if (e.target === $('cardOv')) closeOv(); });
+  $('zoomOv').addEventListener('click', () => { $('zoomOv').hidden = true; if ($('cardOv').hidden) document.body.style.overflow = ''; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (!$('cardOv').hidden || !$('zoomOv').hidden)) closeOv(); });
+  $('ovGrid').addEventListener('click', (e) => {
+    const ab = e.target.closest('[data-adv]');
+    if (ab && picking && picking.adv) {
+      // Remplace la carte d'aventurier (stats, dés, compétences) ; l'équipement reste.
+      pg.deck.hero = MD.adventurerToHero(ADVD[ab.dataset.adv]); pg.deck = SAN(pg.deck); closeOv(); drawDeck(); update(); return;
+    }
+    const b = e.target.closest('[data-card]'); if (!b || b.disabled || !picking) return;
+    const c = ITD[b.dataset.card], p = picking, d = pg.deck;
+    if (p.kind) setP(p.path, c.name);
+    else {
+      const o = MD.cardToItem(c, p.slot);
+      if (['armor', 'core', 'accessory'].includes(p.slot)) d[p.slot] = o;
+      else if (p.i !== undefined) d[p.slot][p.i] = o;
+      else d[p.slot].push(o);
+    }
+    pg.deck = SAN(d); closeOv(); drawDeck(); update();
+  });
+
+  const NEW = { relics: () => ({ name: '', tier: '', note: '' }), consumables: () => ({ name: '', note: '' }), pack: () => ({ name: '', type: 'other', note: '' }), otherDisc: () => '' };
+  $('deckBody').addEventListener('click', (e) => {
+    const z = e.target.closest('[data-zoom],[data-zoomsrc]');
+    if (z) { const c = z.dataset.zoomsrc ? { img: z.dataset.zoomsrc, name: '' } : ITD[z.dataset.zoom]; $('zoomImg').src = c.img; $('zoomImg').alt = c.name; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden'; return; }
+    const b = e.target.closest('button'); if (!b) return;
+    const d = pg.deck;
+    if (b.dataset.dkd) {
+      const v = Math.max(0, (parseInt(getP(b.dataset.dkd), 10) || 0) + Number(b.dataset.d));
+      setP(b.dataset.dkd, v); b.parentNode.querySelector('input').value = v; modsSum(b); update(); return;
+    }
+    const a = b.dataset.act; if (!a) return;
+    if (a === 'pick') { openPicker(b.dataset.i === undefined ? { slot: b.dataset.slot } : { slot: b.dataset.slot, i: +b.dataset.i }); return; }
+    if (a === 'pickadv') { openPicker({ adv: true }); return; }
+    if (a === 'pickup') { openPicker({ path: b.dataset.path, kind: b.dataset.kind }); return; }
+    if (a === 'addw') d.weapons.push({ name: '', tier: '', note: '', hands: +b.dataset.h, dice: [], upg: Array(+b.dataset.h).fill(''), pierce: 0, sym: { shield: 0, burst: 0, book: 0 } });
+    else if (a === 'add') d[b.dataset.list].push(NEW[b.dataset.list]());
+    else if (a === 'rm') d[b.dataset.list].splice(+b.dataset.i, 1);
+    else if (a === 'clear') d[b.dataset.slot] = {};
+    else if (a === 'setbup') setP(b.dataset.p, b.dataset.c);
+    else if (a === 'rmbup') setP(b.dataset.p, '');
+    else if (a === 'setcast') d.hero.cast = b.dataset.c;
+    else if (a === 'rmcast') d.hero.cast = '';
+    else if (a === 'addconv') { if (d.hero.conv.length < 4) d.hero.conv.push(b.dataset.c); }
+    else if (a === 'rmconv') d.hero.conv.splice(+b.dataset.k, 1);
+    else if (a === 'adddie') d.weapons[+b.dataset.i].dice.push(b.dataset.c);
+    else if (a === 'rmdie') d.weapons[+b.dataset.i].dice.splice(+b.dataset.k, 1);
+    pg.deck = SAN(d);
+    drawDeck(); update();
+  });
+  $('deckBody').addEventListener('toggle', (e) => { const m = e.target.dataset && e.target.dataset.mods; if (m) { if (e.target.open) openMods.add(m); else openMods.delete(m); } }, true);
+  $('deckBody').addEventListener('input', (e) => {
+    const t = e.target, path = t.dataset.dk; if (!path) return;
+    setP(path, t.type === 'number' ? Math.max(0, parseInt(t.value, 10) || 0) : t.value); modsSum(t);
+  });
+  // Met à jour la ligne de stats d'un bloc replié quand on change un réglage dedans.
+  function modsSum(el) {
+    const m = el.closest('details.mods'); if (!m) return; const P = m.dataset.mods;
+    m.querySelector('summary').innerHTML = (/^weapons[.]/.test(P) ? wStats(SAN(pg.deck).weapons[+P.split('.')[1]], P) : 'Bonus de la carte : ' + (bonusTxt(P) || 'aucun')) + ' <small>· modifier</small>';
+  }
+
+  // Résumé de la fiche dans le panneau de droite.
+  function deckView() {
+    const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES);
+    const nm = (o, empty) => (o.name ? esc(o.name) : '<span class="muted">' + (empty || 'vide') + '</span>');
+    const list = (a) => a.length ? a.map((o) => esc(o.name || 'sans nom')).join(', ') : '<span class="muted">aucun</span>';
+    // Chaque stat avec ses sources : carte d'aventurier, puis chaque objet ou amélioration qui la donne.
+    const src = MD.statSources(d, IT, pg.disc), SN = { hp: 'Points de vie (HP)', def: 'Défense (Defense)', armor: 'Armure (Armor)', mov: 'Mouvement (Movement)' };
+    const why = (k) => src[k].length ? src[k].map(([n, v]) => esc(n) + ' ' + v).join(' + ') : 'aucune source';
+    const dd = MD.deckDice(d, IT), sqs = (a) => (a.length ? a.map(dsq).join('') : '<span class="muted">aucun</span>');
+    $('heroTot').innerHTML = 'Avec les objets : PV ' + st.hp + ' · Défense ' + st.def + ' · Armure ' + st.armor + ' · Mouvement ' + st.mov + ' · Conviction ' + sqs(dd.conv) + ' · Incantation ' + sqs(dd.cast ? [dd.cast] : []);
+    const upW = (s) => s.length ? s.map(([n, c]) => esc(n) + ' ' + dsq(c)).join(', ') : 'dés de la carte';
+    const rows = Object.keys(SN).map((k) => '<li><span>' + SN[k] + ' <small class="muted">' + why(k) + '</small></span><b>' + st[k] + '</b></li>').join('')
+      + '<li><span>Conviction <small class="muted">' + upW(dd.convSrc) + '</small></span><b class="dsqs">' + sqs(dd.conv) + '</b></li>'
+      + '<li><span>Incantation (Casting) <small class="muted">' + upW(dd.castSrc) + '</small></span><b class="dsqs">' + sqs(dd.cast ? [dd.cast] : []) + '</b></li>' + li('Mains utilisées', MD.handsUsed(d, GG()) + ' / 2' + (GG() ? ' (Gigas Grip)' : '')) + li('Armes', list(d.weapons), 'wrap') + li('Armure', nm(d.armor), 'wrap') + li('Cœur', nm(d.core), 'wrap') + li('Accessoire', nm(d.accessory), 'wrap')
+      + li('Reliques', list(d.relics), 'wrap') + li('Consommables', list(d.consumables), 'wrap') + li('Familier', nm(d.familiar), 'wrap') + li('Compagnon', nm(d.companion), 'wrap') + li('Sac', list(d.pack), 'wrap')
+      + li('Disciplines', pg.disc.length + d.otherDisc.length) + li('Or · XP', d.gold + ' · ' + d.xp)
+      + issues.map((t) => '<li class="bad"><span>⚠ ' + esc(t) + '</span><span></span></li>').join('');
+    return { big: st.def, cls: 'deck', verdict: d.hero.name || 'Personnage sans nom', note: 'PV ' + st.hp + ' · Défense ' + st.def + ' · Armure ' + st.armor + ' · Mouvement ' + st.mov + (issues.length ? ' · ' + pl(issues.length, 'règle') + ' à vérifier' : ''), rows };
+  }
+
+  // ---- Export / import JSON ----
+  const deckFile = () => (pg.deck.hero.name || pg.name || 'fiche').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') + '.middara.json';
+  const deckJson = () => MD.exportDeck(pg.name, SAN(pg.deck), pg.disc, M.DISCIPLINES);
+  const dmsg = (t, bad) => { $('dMsg').textContent = t; $('dMsg').className = 'msg' + (bad ? ' bad' : ''); };
+  let dl = null;
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then((x) => { dl = x; }).catch(() => {});
+  async function exportDeck() {
+    const name = deckFile(), txt = deckJson();
+    const inClaude = window.claude && typeof window.claude.use === 'function';
+    if (!dl && inClaude) { try { dl = await window.claude.use('downloads'); } catch (err) { dl = null; } }
+    if (!dl && inClaude) { dmsg('Enregistrement indisponible ici : utilisez « Copier le JSON ».', true); return; }
+    if (dl) {
+      try { await dl.save({ filename: name, data: txt }); dmsg('Fiche enregistrée : ' + name); }
+      catch (err) { dmsg(err && err.code === 'declined' ? 'Enregistrement annulé.' : 'Enregistrement impossible ici : utilisez « Copier le JSON ».', err && err.code !== 'declined'); }
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      dmsg('Fiche exportée : ' + name);
+    } catch (err) { dmsg('Export impossible ici : utilisez « Copier le JSON ».', true); }
+  }
+  function importText(txt) {
+    try {
+      const r = MD.importDeck(txt, M.DISCIPLINES);
+      const page = { ...blank(r.name || 'Personnage'), view: 'deck', deck: r.deck, disc: r.disc.map((x) => ({ id: x.id, on: false, amt: DD[x.id].amt && DD[x.id].amt.def || 0, amt2: DD[x.id].amt2 && DD[x.id].amt2.def || 0 })) };
+      db.pages.push(page); db.cur = db.pages.length - 1; load();
+      dmsg('Fiche importée dans une nouvelle page : ' + page.name + ' (' + pl(r.disc.length, 'discipline') + (r.unknown.length ? ' ; pas dans le calculateur : ' + r.unknown.join(', ') : '') + ').');
+    } catch (err) { dmsg(err.message, true); }
+  }
+  $('dExp').addEventListener('click', exportDeck);
+  $('dImpBtn').addEventListener('click', () => $('dImp').click());
+  $('dImp').addEventListener('change', () => {
+    const f = $('dImp').files[0]; if (!f) return;
+    f.text().then(importText, () => dmsg('Lecture du fichier impossible.', true));
+    $('dImp').value = '';
+  });
+  $('dCopy').addEventListener('click', () => {
+    const txt = deckJson();
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => dmsg('JSON copié dans le presse-papiers.'), () => dmsg('Copie refusée par le navigateur.', true));
+  });
+
+  // ---- Ennemis : cartes Large Cards V1.2, une catégorie par fichier (foes.js, enemies.js) ----
+  const FO = MiddaraFoes, EN = MIDDARA_ENEMIES, END = Object.fromEntries(EN.map((e) => [e.id, e]));
+  let foeCat = 'ic';
+  try { foeCat = localStorage.getItem(KEY + '-foecat') || 'ic'; } catch (e) {}
+  if (foeCat !== 'all' && !FO.CATS.some((c) => c[0] === foeCat)) foeCat = 'ic';
+  const dsqs = (a) => a.map((c) => (c === '*' ? '<i class="dsq" style="--dc:var(--panel)" title="Dé de l\'invocateur" role="img" aria-label="dé de l\'invocateur">*</i>' : dsq(c))).join('') || '<span class="muted">aucun</span>';
+  const stv = (v) => (v === '' || v === undefined ? '–' : esc(v));
+  // Ligne d'info sous le sélecteur de cible : ce qui a été repris et ce qu'il faut régler à la main.
+  function foeInfo(e, spell) {
+    if (!e) return '';
+    const t = FO.target(e), w = [];
+    if (t.vary.length) w.push(t.vary.join(', ') + ' : valeur de l\'aventurier invocateur, à régler (p. 72)');
+    if (t.resCond) w.push('Résistance ' + esc(e.resist.replace(/\s*\(cond\)/i, '')) + ' sous condition : voir la carte');
+    if (t.resOther) w.push('Résistance aux attaques à distance : cochez Physique et Magique si l\'attaque est à distance (p. 93)');
+    const base = spell ? 'Conviction ' + (t.conv.length ? t.conv.map(dsq).join('') : '?') + (t.resMagic ? ' · Résistance magique' : '')
+      : 'Défense ' + (t.defense ?? '?') + ' · Armure ' + (t.armor ?? '?') + (t.resPhys ? ' · Résistance physique' : '') + (t.resMagic ? ' · Résistance magique' : '');
+    return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
+  }
+  const foeOpts = () => '<option value="">Choisir…</option>' + FO.CATS.map(([k, n]) => '<optgroup label="' + n + '">' + EN.filter((e) => e.cat === k).map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>').join('');
+  $('foeSelA').innerHTML = foeOpts(); $('foeSelS').innerHTML = foeOpts();
+  // Cible d'une attaque : Défense, Armure, Résistances sans condition (p. 93). Une valeur étoile laisse le champ tel quel.
+  function foeToAtk(id) {
+    const e = END[id]; if (!e) return; const t = FO.target(e);
+    if (t.defense !== null) $('defense').value = t.defense;
+    if (t.armor !== null) $('armor').value = t.armor;
+    pg.resPhys = t.resPhys; pg.resMagic = t.resMagic; pg.foeA = id; drawRes(); drawLinks(); update();
+  }
+  // Cible d'un sort : dés de Conviction (faces à choisir) et Résistance magique.
+  function foeToSpl(id) {
+    const e = END[id]; if (!e) return; const t = FO.target(e);
+    if (t.conv.length) { pg.convPool = t.conv.map((c) => ({ c, f: null })); drawPool('convPool'); }
+    pg.resMagic = t.resMagic; pg.foeS = id; drawRes(); drawLinks(); update();
+  }
+  $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
+  $('foeSelS').addEventListener('change', () => { foeToSpl($('foeSelS').value); $('foeSelS').value = ''; });
+
+  function drawFoes() {
+    const q = $('foeQ').value;
+    $('foeCats').innerHTML = FO.CATS.concat([['all', 'Toutes']]).map(([k, n]) => '<button type="button" class="pg" data-fcat="' + k + '" aria-current="' + (foeCat === k) + '">' + n + ' <small>' + (k === 'all' ? EN.length : EN.filter((e) => e.cat === k).length) + '</small></button>').join('');
+    const list = FO.filter(EN, foeCat, q);
+    $('foeGrid').innerHTML = list.map((e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + '</small><small>PV ' + stv(e.hp) + ' · Déf ' + stv(e.def) + ' · Arm ' + stv(e.armor) + '</small></button>').join('')
+      || '<p class="note">Aucune carte ne correspond.</p>';
+    const e = END[pg.foe];
+    $('foeBox').hidden = !e;
+    if (!e) { $('foeBody').innerHTML = ''; return; }
+    const t = FO.target(e), kv = (k, v) => (v ? '<p class="fkv"><span>' + k + '</span>' + v + '</p>' : '');
+    const cast = String(e.cast || '').replace(/^-/, '');
+    $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + '" aria-label="Agrandir la carte"><img src="' + e.img + '" alt="' + esc(e.name) + '"></button><div class="ctext">'
+      + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && 'Type : ' + e.type, e.loot && 'Butin : ' + e.loot, FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
+      + '<div class="fst"><div><small>PV</small><b>' + stv(e.hp) + '</b></div><div><small>Défense</small><b>' + stv(e.def) + '</b></div><div><small>Mouvement</small><b>' + stv(e.mov) + '</b></div><div><small>Armure</small><b>' + stv(e.armor) + '</b></div></div>'
+      + kv('Dés de combat', '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + kv('Conviction', '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
+      + kv('Incantation', cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : 'aucune (ne lance pas de sort)')
+      + kv('Résistance', esc(e.resist)) + kv('Immunité', esc(e.immune)) + kv('Mots-clés', esc(e.kw)) + kv('Symboles', esc(e.bar)) + kv('Notes', esc(e.notes))
+      + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + ' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>' : '')
+      + '</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button></div>';
+  }
+  function foeView() {
+    const e = END[pg.foe];
+    if (!e) return { big: '–', cls: 'deck', verdict: 'Aucun ennemi choisi', note: 'Touchez une carte pour voir ses valeurs.', rows: '' };
+    const t = FO.target(e);
+    return { big: t.defense ?? '*', cls: 'deck', verdict: e.name, note: 'Défense ' + stv(e.def) + ' · Armure ' + stv(e.armor) + ' · PV ' + stv(e.hp),
+      rows: li('Catégorie', FO.CATS.find((c) => c[0] === e.cat)[1]) + (e.loot ? li('Butin (Loot)', esc(e.loot)) : '') + li('Points de vie (HP)', stv(e.hp)) + li('Défense (Defense)', stv(e.def)) + li('Armure (Armor)', stv(e.armor)) + li('Mouvement (Movement)', stv(e.mov))
+        + li('Dés de combat', '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + li('Conviction', '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
+        + li('Résistance', e.resist ? esc(e.resist) : 'aucune', 'wrap') + (e.immune ? li('Immunité', esc(e.immune), 'wrap') : '') };
+  }
+  $('foeCats').addEventListener('click', (e) => { const b = e.target.closest('[data-fcat]'); if (!b) return; foeCat = b.dataset.fcat; try { localStorage.setItem(KEY + '-foecat', foeCat); } catch (err) {} drawFoes(); });
+  $('foeQ').addEventListener('input', drawFoes);
+  $('foeGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-foe]'); if (!b) return;
+    pg.foe = b.dataset.foe; drawFoes(); update(); $('foeBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('foeBody').addEventListener('click', (e) => {
+    const z = e.target.closest('[data-zoomsrc]');
+    if (z) { $('zoomImg').src = z.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden'; return; }
+    if (e.target.closest('#foeAtk')) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); }
+    if (e.target.closest('#foeSpl')) { foeToSpl(pg.foe); show('spl'); window.scrollTo(0, 0); }
+  });
+
+  // ---- Liens du deck avec les onglets Attaque et Sort ----
+  function drawLinks() {
+    const d = pg.deck, lo = MD.weaponLoadout(d, GG()), who = esc(d.hero.name || pg.name);
+    $('atkLink').hidden = !lo.dice.length;
+    $('atkLink').innerHTML = lo.dice.length ? '<span>Armes de <b>' + who + '</b> : ' + lo.names.map(esc).join(' + ') + (lo.choice ? '<small style="display:block">Gigas Grip : 2 dés au choix parmi ' + lo.choice.map((c) => CI[c][1].toLowerCase()).join(', ') + ' (p. 75). Les 2 plus forts sont pris ; changez-les dans le sélecteur si besoin.</small>' : '') + '</span><button type="button" class="btn2" id="useW">Prendre ces armes</button>' : '';
+    const cd = MD.deckDice(SAN(d), IT).cast;
+    $('castLink').hidden = !cd;
+    $('castLink').innerHTML = cd ? '<span>Dé d\'incantation de <b>' + who + '</b> : ' + CI[cd][1].toLowerCase() + '</span><button type="button" class="btn2" id="useC">Prendre ce dé</button>' : '';
+    $('foeInfoA').innerHTML = foeInfo(END[pg.foeA], false); $('foeInfoS').innerHTML = foeInfo(END[pg.foeS], true);
+    const others = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && (p.deck.hero.name || p.deck.hero.def || MD.deckStats(SAN(p.deck), IT, p.disc).armor));
+    $('tgtLink').hidden = !others.length;
+    const conv = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && p.deck.hero.name);
+    $('convLink').hidden = !conv.length;
+    $('convSel').innerHTML = '<option value="">Choisir…</option>' + conv.map(([p, i]) => '<option value="' + i + '">' + esc(p.deck.hero.name) + ' · Conviction ' + MD.deckDice(SAN(p.deck), IT).conv.map((c) => CI[c][1].toLowerCase()).join(' + ') + '</option>').join('');
+    $('tgtSel').innerHTML = '<option value="">Choisir…</option>' + others.map(([p, i]) => { const st = MD.deckStats(SAN(p.deck), IT, p.disc); return '<option value="' + i + '">' + esc(p.deck.hero.name || p.name) + ' · Défense ' + st.def + ' · Armure ' + st.armor + '</option>'; }).join('');
+  }
+  // Charge les armes de la fiche dans l'onglet Attaque : dés, perce-armure, valeur des symboles.
+  function useWeapons() {
+    const lo = MD.weaponLoadout(pg.deck, GG());
+    // Les dés noirs ajoutés à la main (Empower) restent ; les autres sont remplacés par ceux des armes
+    // (un seul dé noir si une arme en a déjà un).
+    const keep = pg.pool.filter((x) => x.c === 'black');
+    pg.pool = keep.concat(lo.dice.filter((c) => c !== 'black' || !keep.length).map((c) => ({ c, f: null })));
+    // Dégâts physiques si l'arme en donne pour ce symbole, sinon bonus au jet (ex. Espelancer : éclat = +1 au jet).
+    for (const k of Object.keys(SYMN)) { const roll = !lo.sym[k] && lo.symRoll[k]; pg.cfg[k] = { val: roll ? lo.symRoll[k] : lo.sym[k], to: roll ? 'roll' : 'dmg' }; $('sv-' + k).value = pg.cfg[k].val; $('st-' + k).value = pg.cfg[k].to; }
+    $('pierce').value = lo.pierce;
+    drawPool('pool'); update();
+  }
+  // Charge le dé d'incantation (avec son amélioration) dans l'onglet Sort ; le dé noir d'Empower reste.
+  function useCast() {
+    pg.castPool = [{ c: MD.deckDice(SAN(pg.deck), IT).cast, f: null }].concat(pg.castPool.filter((x) => x.c === 'black'));
+    drawPool('castPool'); update();
+  }
+  $('atkLink').addEventListener('click', (e) => { if (e.target.closest('#useW')) useWeapons(); });
+  $('castLink').addEventListener('click', (e) => { if (e.target.closest('#useC')) useCast(); });
+  // Depuis l'onglet Deck : charger le personnage puis ouvrir le calculateur.
+  $('dAtk').addEventListener('click', () => { useWeapons(); show('atk'); window.scrollTo(0, 0); });
+  $('dSpl').addEventListener('click', () => { useCast(); show('spl'); window.scrollTo(0, 0); });
+  // Dés de Conviction (avec améliorations) d'un personnage d'une autre page, pour la cible d'un sort.
+  $('convSel').addEventListener('change', () => {
+    const p = db.pages[+$('convSel').value]; if (!p) return;
+    pg.convPool = MD.deckDice(SAN(p.deck), IT).conv.map((c) => ({ c, f: null }));
+    $('convSel').value = ''; drawPool('convPool'); update();
+  });
+  $('tgtSel').addEventListener('change', () => {
+    const p = db.pages[+$('tgtSel').value]; if (!p) return;
+    const st = MD.deckStats(SAN(p.deck), IT, p.disc);
+    $('defense').value = st.def; $('armor').value = st.armor; $('tgtSel').value = ''; update();
+  });
+
+  function drawDodge() {
+    $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + '">Aucune</button>'
+      + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
+  }
+  function drawRes() {
+    for (const b of document.querySelectorAll('[data-res]')) {
+      const on = !!pg[b.dataset.res];
+      b.setAttribute('aria-pressed', String(on));
+      if (!b.closest('.res-tg')) b.textContent = on ? 'Oui' : 'Non';
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-res]'); if (!b) return;
+    pg[b.dataset.res] = !pg[b.dataset.res]; drawRes(); update();
+  });
+  $('dodge').addEventListener('click', (e) => { const b = e.target.closest('[data-dg]'); if (!b) return; pg.dodge = b.dataset.dg === '' ? null : +b.dataset.dg; drawDodge(); update(); });
+
+  $('syms').innerHTML = SYM.map(([k, name]) => '<div class="row"><label class="lab" for="sv-' + k + '">' + IC[k] + name + '</label><span class="symrow"><span class="step" data-sym="' + k + '"><button type="button" data-d="-1" aria-label="moins">−</button><input id="sv-' + k + '" type="number" inputmode="numeric" min="0" value="0"><button type="button" data-d="1" aria-label="plus">+</button></span><select class="sel" id="st-' + k + '" aria-label="' + name + ' ajoute au"><option value="dmg">dégâts</option><option value="roll">jet</option></select></span></div>').join('');
+  for (const [k] of SYM) {
+    document.querySelector('[data-sym="' + k + '"]').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      const inp = $('sv-' + k); inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + Number(b.dataset.d)); update();
+    });
+  }
+
+  function drawPages() {
+    $('pages').innerHTML = db.pages.map((p, i) => '<button type="button" class="pg" data-pg="' + i + '" aria-current="' + (i === db.cur) + '"></button>').join('')
+      + '<button type="button" class="pg new" id="padd">+ Nouvelle page</button>';
+    $('pages').querySelectorAll('[data-pg]').forEach((b) => { b.textContent = db.pages[+b.dataset.pg].name; });
+    $('pname').value = pg.name;
+    $('pdel').hidden = db.pages.length < 2;
+    disarm();
+  }
+  function load() {
+    pg = db.pages[db.cur];
+    for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
+    for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
+    for (const name of Object.keys(POOLS)) drawPool(name);
+    drawDodge(); drawPages(); drawRes();
+    drawDeck();
+    show(['spl', 'deck', 'foe'].includes(pg.view) ? pg.view : 'atk');
+  }
+  $('pages').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'padd') { db.pages.push(blank('Page ' + (db.pages.length + 1))); db.cur = db.pages.length - 1; load(); $('pname').select(); return; }
+    db.cur = +b.dataset.pg; load();
+  });
+  $('pname').addEventListener('input', () => {
+    pg.name = $('pname').value.trim() || 'Page ' + (db.cur + 1);
+    const b = $('pages').querySelector('[data-pg="' + db.cur + '"]'); if (b) b.textContent = pg.name;
+    save();
+  });
+  let armT = 0;
+  function disarm() { clearTimeout(armT); $('pdel').classList.remove('armed'); $('pdel').textContent = 'Supprimer'; }
+  $('pdel').addEventListener('click', () => {
+    const b = $('pdel');
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmer'; armT = setTimeout(disarm, 3000); return; }
+    db.pages.splice(db.cur, 1); db.cur = Math.max(0, db.cur - 1); load();
+  });
+
+  function save() {
+    for (const id of FIELDS) pg[id] = num(id);
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  const li = (a, b, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + a + '</span><span>' + b + '</span></li>';
+  const sg = (x) => (x < 0 ? '− ' + (-x) : '+ ' + x);
+  const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const unset = (name) => pg[name].filter((d) => d.f === null || d.f === undefined).length;
+  const warn = (n) => n ? '<span style="color:var(--red)">' + pl(n, 'dé') + ' sans face</span>' : '';
+  let last = '';
+
+  function update() {
+    for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
+    const tok = $('tok');
+    let big, verdict, note, rows, cls;
+    if (pg.view === 'atk') {
+      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic }, pg.disc);
+      const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
+      const missing = unset('pool');
+      $('tally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
+      big = r.final;
+      cls = r.hit && pg.pool.length ? '' : 'miss';
+      verdict = !pg.pool.length ? 'Aucun dé' : r.autoMiss ? 'Raté (crâne)' : r.hit ? 'Touché — ' + pl(r.final, 'dégât') : 'Raté';
+      note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
+      if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
+      if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
+      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + (num('rollMod') ? li('Bonus / malus permanent', sg(num('rollMod'))) : '') + (num('rollBonus') ? li('Bonus / malus de l\'attaque', sg(num('rollBonus'))) : '') + li('Jet', r.total, 'tot')
+        + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : ''), r.def);
+      if (r.hit) {
+        rows += li('Écart', '+ ' + r.margin) + (sb.dmg ? li('Symboles aux dégâts', '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li('Dégâts physiques en plus', sg(num('physBonus'))) : '')
+          + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (r.armorEff !== num('armor') ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
+          + (r.magic ? li('Magiques', '+ ' + r.magic) : '') + (r.resist ? li('Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
+          + li('Dégâts finaux', r.final, 'tot');
+      }
+      if (m.used.length) rows += li('Disciplines appliquées', m.used.join(', '));
+      $('reset').textContent = 'Nouvelle attaque';
+    } else if (pg.view === 'foe') {
+      ({ big, cls, verdict, note, rows } = foeView());
+      $('reset').textContent = 'Cible d\'une attaque';
+    } else if (pg.view === 'deck') {
+      ({ big, cls, verdict, note, rows } = deckView());
+      $('reset').textContent = 'Exporter la fiche (JSON)';
+    } else {
+      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic }, pg.disc);
+      const r = R.spell, dmg = R.damage;
+      const mc = unset('castPool'), mv = unset('convPool');
+      $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
+      $('castTally').innerHTML = 'Dé d\'incantation : ' + R.cv.best + (R.cv.books ? ' + ' + R.cv.books + ' livre' + (R.cv.books > 1 ? 's' : '') + ' du noir' : '') + (R.cv.skull ? ' <span style="color:var(--red)">crâne</span>' : '') + (R.cv.extra ? ' <span style="color:var(--red)">un seul dé d\'incantation compte : retirez ' + (R.cv.extra > 1 ? 'les autres' : 'l\'autre') + '</span>' : '') + warn(mc);
+      $('convTally').innerHTML = 'Conviction : ' + R.convRoll + (R.conviction !== R.convRoll ? ' → ' + R.conviction + ' (Ineptitude)' : '') + warn(mv);
+      big = r.success && dmg ? dmg : r.power;
+      cls = r.success ? (dmg ? '' : 'ok') : 'miss';
+      const nm = R.spellName ? R.spellName + ' : ' : '';
+      verdict = r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + ' magique' + (dmg > 1 ? 's' : '') : 'le sort agit') : nm + 'le sort échoue';
+      note = mc + mv ? 'Choisissez la face de chaque dé.'
+        : r.autoFail ? 'Le lanceur subit 3 dégâts irréductibles.'
+        : r.success ? 'Conviction ' + R.conviction + ' sous la Force ' + r.power + ' : appliquez l\'effet du sort.' + (dmg ? ' L\'armure ne réduit pas les dégâts magiques.' : '')
+        : 'La cible a obtenu ' + R.conviction + ', au moins la Force ' + r.power + '.';
+      if (R.m.self) note += ' Vous subissez ' + R.m.self + ' dégâts irréductibles.';
+      rows = li('Force imprimée' + (R.spellName ? ' (' + R.spellName + ')' : ''), R.force) + R.m.by.force.map((e) => li(e.name, sg(e.v))).join('') + li('Dé d\'incantation', sg(R.cv.best)) + (R.cv.books ? li('Livres du dé noir (Empower)', sg(R.cv.books)) : '') + li('Force finale', r.power, 'tot') + li('Conviction de la cible', R.conviction)
+        + (r.success && R.resisted ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + R.resisted) : '') + (r.success && dmg ? li('Dégâts magiques', dmg, 'tot') : '') + (r.autoFail ? li('Dégâts irréductibles au lanceur', r.selfDamage, 'tot') : '');
+      if (R.m.used.length) rows += li('Disciplines appliquées', R.m.used.join(', '));
+      $('reset').textContent = 'Nouveau sort';
+    }
+    $('big').textContent = big;
+    tok.className = 'tok ' + cls;
+    $('verdict').textContent = verdict;
+    $('note').textContent = note;
+    $('sum').innerHTML = rows;
+    const key = big + cls;
+    if (key !== last) { tok.classList.add('pop'); setTimeout(() => tok.classList.remove('pop'), 180); last = key; }
+    save();
+  }
+
+  function show(v) {
+    pg.view = v;
+    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.v === v));
+    $('v-atk').hidden = v !== 'atk';
+    $('v-spl').hidden = v !== 'spl';
+    $('v-deck').hidden = v !== 'deck';
+    $('v-foe').hidden = v !== 'foe';
+    $('discs').hidden = v === 'foe';
+    if (v === 'foe') drawFoes();
+    drawLinks();
+    drawDisc();
+    update();
+  }
+  document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+  $('f').addEventListener('input', update);
+  $('f').addEventListener('change', update);
+  $('f').addEventListener('submit', (e) => e.preventDefault());
+  $('more').addEventListener('click', () => { const o = $('res').classList.toggle('open'); $('more').textContent = o ? 'Masquer le détail' : 'Voir le détail'; });
+  $('reset').addEventListener('click', () => {
+    if (pg.view === 'deck') { exportDeck(); return; }
+    if (pg.view === 'foe') { if (END[pg.foe]) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); } return; }
+    if (pg.view === 'atk') {
+      for (const d of pg.pool) d.f = null;
+      pg.dodge = null;
+      for (const id of ['rollBonus', 'physBonus', 'magic', 'irr']) $(id).value = 0;
+      drawPool('pool'); drawDodge();
+      for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'atk') d.on = false;
+      drawDisc();
+    } else {
+      for (const d of pg.castPool.concat(pg.convPool)) d.f = null;
+      drawPool('castPool'); drawPool('convPool');
+      for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'spl') d.on = false;
+      drawDisc();
+    }
+    update();
+  });
+  load();
+}
+</script>
+</body>
+</html>

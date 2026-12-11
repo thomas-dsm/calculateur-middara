@@ -1,0 +1,317 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { DISCIPLINES } = require('./calc.js');
+const D = require('./deck.js');
+
+test('fiche vide : aucune arme, aucun objet, 0 main utilisée', () => {
+  const d = D.blankDeck();
+  assert.deepEqual(d.weapons, []);
+  assert.deepEqual(d.relics, []);
+  assert.equal(D.handsUsed(d), 0);
+  assert.deepEqual(D.deckIssues(d, [], DISCIPLINES), []);
+});
+
+test('limites du livre p. 24 : 2 mains, 3 reliques, 3 consommables, sac de 3', () => {
+  const raw = {
+    weapons: [{ name: 'A', hands: 2 }, { name: 'B', hands: 1 }, { name: 'C', hands: 1 }],
+    relics: [{ name: 'r1' }, { name: 'r2' }, { name: 'r3' }, { name: 'r4' }],
+    consumables: [{ name: 'c1' }, { name: 'c2' }, { name: 'c3' }, { name: 'c4' }],
+    pack: [{ name: 'p1' }, { name: 'p2' }, { name: 'p3' }, { name: 'p4' }]
+  };
+  const d = D.sanitizeDeck(raw);
+  assert.equal(d.relics.length, 3);
+  assert.equal(d.consumables.length, 3);
+  assert.equal(d.pack.length, 3);
+  // On garde les armes tant que les 2 mains ne sont pas dépassées.
+  assert.deepEqual(d.weapons.map((w) => w.name), ['A']);
+});
+
+test('une arme à 1 main porte 1 amélioration, à 2 mains 2 (p. 26)', () => {
+  const d = D.sanitizeDeck({ weapons: [{ name: 'Dague', hands: 1, upg: ['x', 'y', 'z'] }, { name: 'Épée', hands: 1, upg: [] }] });
+  assert.deepEqual(d.weapons[0].upg, ['x']);
+  const d2 = D.sanitizeDeck({ weapons: [{ name: 'Bâton', hands: 2, upg: ['x', 'y', 'z'] }] });
+  assert.deepEqual(d2.weapons[0].upg, ['x', 'y']);
+});
+
+test('dés de combat : couleurs connues seulement', () => {
+  const d = D.sanitizeDeck({ weapons: [{ name: 'Arc', hands: 2, dice: ['white', 'teal', 'licorne', 3] }] });
+  assert.deepEqual(d.weapons[0].dice, ['white', 'teal']);
+});
+
+test('nettoyage : textes coupés, nombres bornés, champs inconnus ignorés', () => {
+  const d = D.sanitizeDeck({ hero: { name: 'x'.repeat(200), hp: -4, def: '9', mov: 'abc' }, gold: 12.7, pirate: true });
+  assert.equal(d.hero.name.length, 40);
+  assert.equal(d.hero.hp, 0);
+  assert.equal(d.hero.def, 9);
+  assert.equal(d.hero.mov, 0);
+  assert.equal(d.gold, 12);
+  assert.equal(d.pirate, undefined);
+});
+
+test('relique en double (équipée ou dans le sac) signalée (p. 24)', () => {
+  const d = D.sanitizeDeck({ relics: [{ name: 'Lucky Coin' }], pack: [{ name: 'lucky coin ', type: 'relic' }] });
+  const issues = D.deckIssues(d, [], DISCIPLINES);
+  assert.ok(issues.some((t) => t.includes('Lucky Coin')));
+});
+
+test("discipline de niveau 2 sans niveau 1 du même arbre signalée (p. 24)", () => {
+  const issues = D.deckIssues(D.blankDeck(), [{ id: 'quick_blow' }], DISCIPLINES);
+  assert.equal(issues.length, 1);
+  assert.match(issues[0], /Quick Blow/);
+  assert.deepEqual(D.deckIssues(D.blankDeck(), [{ id: 'quick_blow' }, { id: 'speed_injustice' }], DISCIPLINES), []);
+});
+
+test('Défense totale = base + cœur + armure ; Armure = valeur de l\'armure', () => {
+  const d = D.sanitizeDeck({ hero: { def: 7, hp: 12 }, armor: { name: 'Cuir', armor: 2, def: 1 }, core: { name: 'Cœur', def: 2 } });
+  assert.deepEqual(D.deckStats(d), { hp: 12, def: 10, armor: 2, mov: 0 });
+});
+
+test('export puis import : même fiche, disciplines retrouvées par id ou par nom', () => {
+  const deck = D.sanitizeDeck({ hero: { name: 'Remi', hp: 12, def: 7, mov: 6 }, weapons: [{ name: 'Long Sword', hands: 2, dice: ['white', 'white'], tier: 'common' }], gold: 30 });
+  const txt = D.exportDeck('Remi', deck, [{ id: 'speed_injustice', on: true }], DISCIPLINES);
+  const o = JSON.parse(txt);
+  assert.equal(o.format, 'middara-deck');
+  assert.equal(o.version, 1);
+  assert.deepEqual(o.disciplines.map((x) => x.name), ['Speed Injustice']);
+  const back = D.importDeck(txt, DISCIPLINES);
+  assert.equal(back.name, 'Remi');
+  assert.deepEqual(back.deck, deck);
+  assert.deepEqual(back.disc.map((x) => x.id), ['speed_injustice']);
+  // Par nom, sans id : retrouvée aussi.
+  o.disciplines = [{ name: 'quick blow' }, { name: 'Carte Inconnue' }];
+  const b2 = D.importDeck(JSON.stringify(o), DISCIPLINES);
+  assert.deepEqual(b2.disc.map((x) => x.id), ['quick_blow']);
+  assert.deepEqual(b2.unknown, ['Carte Inconnue']);
+  assert.deepEqual(b2.deck.otherDisc, ['Carte Inconnue']);
+});
+
+test('import refusé : pas du JSON, ou pas une fiche Middara', () => {
+  assert.throws(() => D.importDeck('{pas du json', DISCIPLINES), /JSON/);
+  assert.throws(() => D.importDeck('{"format":"autre"}', DISCIPLINES), /fiche/);
+});
+
+test("l'onglet Attaque reprend les dés, le perce-armure et les symboles des armes équipées", () => {
+  const d = D.sanitizeDeck({ weapons: [{ name: 'Dague', hands: 1, dice: ['white'], pierce: 1, sym: { burst: 2 } }, { name: 'Épée', hands: 1, dice: ['white', 'teal'], sym: { shield: 1, burst: 1 } }] });
+  // Chaque symbole ne se dépense qu'une fois (exemple de Nightingale, livre V1.2) : on garde la meilleure valeur.
+  assert.deepEqual(D.weaponLoadout(d), { dice: ['white', 'white', 'teal'], pierce: 1, sym: { shield: 1, burst: 2, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: ['Dague', 'Épée'], choice: null });
+});
+
+test("dé d'incantation du personnage : couleur connue ou aucun", () => {
+  assert.equal(D.sanitizeDeck({ hero: { cast: 'purple' } }).hero.cast, 'purple');
+  assert.equal(D.sanitizeDeck({ hero: { cast: 'rose' } }).hero.cast, '');
+});
+
+const ITEMS = require('./items.js');
+const card = (name) => ITEMS.find((i) => i.name === name);
+
+test('catalogue : chaque carte a un nom, un type, un rang et une image', () => {
+  assert.ok(ITEMS.length > 150);
+  for (const i of ITEMS) {
+    assert.ok(i.name && i.type && i.img, i.id);
+    if (i.type !== 'upgrade') assert.ok(['mundane', 'common', 'uncommon', 'rare'].includes(i.tier), i.id);
+    if (i.type === 'weapon') assert.ok(i.hands === 1 || i.hands === 2, i.id);
+  }
+  assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
+});
+
+test('Long Sword : 1 main, dé blanc, 2 boucliers = +2 et 1 éclat = +1 → 1 par symbole', () => {
+  const w = D.sanitizeDeck({ weapons: [D.cardToItem(card('Long Sword'), 'weapons')] }).weapons[0];
+  assert.equal(w.hands, 1);
+  assert.deepEqual(w.dice, ['white']);
+  assert.deepEqual(w.sym, { shield: 1, burst: 1, book: 0 });
+  assert.equal(w.card, 'mundane-001');
+  assert.equal(w.tier, 'mundane');
+});
+
+test('Katar : +2 perce-armure passif repris ; Espelancer : éclat = +1 au jet', () => {
+  const k = D.sanitizeDeck({ weapons: [D.cardToItem(card('Katar'), 'weapons')] }).weapons[0];
+  assert.equal(k.pierce, 2);
+  const e = D.sanitizeDeck({ weapons: [D.cardToItem(card('Espelancer'), 'weapons')] });
+  assert.deepEqual(D.weaponLoadout(e).symRoll, { shield: 0, burst: 1, book: 0 });
+});
+
+test('stats : armure, cœur, bouclier, relique et amélioration ajoutent leurs bonus', () => {
+  const d = D.sanitizeDeck({
+    hero: { hp: 10, def: 7, mov: 5 },
+    weapons: [D.cardToItem(card('Buckler'), 'weapons')], // Armure +1
+    armor: { ...D.cardToItem(card('Cuirass'), 'armor'), upg: 'Bulky' }, // Armure 2, PV +2 ; Bulky Armure +1
+    core: D.cardToItem(card('Defensive Core'), 'core'), // Défense +1, PV +2
+    relics: [D.cardToItem(card('Markings of Strength'), 'relics')] // PV +4
+  });
+  assert.deepEqual(D.deckStats(d, ITEMS), { hp: 18, def: 8, armor: 4, mov: 5 });
+  // Sans catalogue, l'amélioration écrite à la main ne compte pas.
+  assert.equal(D.deckStats(d).armor, 3);
+});
+
+test('une carte du sac garde son type', () => {
+  assert.equal(D.cardToItem(card('Cloak'), 'pack').type, 'accessory');
+});
+
+test('chaque objet équipé porte Armure, Défense, PV et Mouvement (icônes p. 26-27)', () => {
+  const b = (armor, def, hp, mov) => ({ bonus: { armor, def, hp, mov } });
+  const d = D.sanitizeDeck({
+    hero: { hp: 10, def: 6, mov: 5 },
+    weapons: [{ name: 'Bouclier', ...b(1, 0, 0, 0) }],
+    armor: { name: 'Armure', ...b(2, 1, 4, 1) },
+    core: { name: 'Cœur', ...b(0, 2, 2, 0) },
+    accessory: { name: 'Bottes', ...b(0, 0, 0, 1) },
+    relics: [{ name: 'Marques', ...b(0, 1, 4, 0) }],
+    pack: [{ name: 'Rangé', type: 'armor' }]
+  });
+  assert.deepEqual(D.deckStats(d), { hp: 20, def: 10, armor: 3, mov: 7 });
+});
+
+test('ancienne fiche : Armure et Défense de l\'armure et du cœur passent dans leurs bonus', () => {
+  const d = D.sanitizeDeck({ armor: { name: 'Cuir', armor: 2, def: 1 }, core: { name: 'Cœur', def: 2 } });
+  assert.deepEqual(d.armor.bonus, { armor: 2, def: 1, hp: 0, mov: 0, conv: null, cast: null });
+  assert.deepEqual(d.core.bonus, { armor: 0, def: 2, hp: 0, mov: 0, conv: null, cast: null });
+  assert.deepEqual(D.sanitizeDeck(d), d);
+});
+
+test('une carte du catalogue met toutes ses icônes dans les bonus de la case', () => {
+  assert.deepEqual(D.cardToItem(card('Cuirass'), 'armor').bonus, { armor: 2, def: 0, hp: 2, mov: 0, conv: '', cast: '' });
+  assert.deepEqual(D.cardToItem(card('Defensive Core'), 'core').bonus, { armor: 0, def: 1, hp: 2, mov: 0, conv: '', cast: '' });
+});
+
+test('statSources nomme chaque source (récapitulatif)', () => {
+  const d = D.sanitizeDeck({ hero: { def: 6 }, armor: { ...D.cardToItem(card('Cuirass'), 'armor'), upg: 'Bulky' } });
+  const s = D.statSources(d, ITEMS);
+  assert.deepEqual(s.armor, [['Cuirass', 2], ['Bulky', 1]]);
+  assert.deepEqual(s.def, [["Carte d'aventurier", 6]]);
+});
+
+// Gigas Grip (livre V1.2 p. 75) : 2 armes à 2 mains de mêlée ou mixtes, équipées comme si elles étaient à 1 main.
+const GG = [{ id: 'gigas_grip' }];
+test('Gigas Grip : deux armes de mêlée à 2 mains tiennent dans les 2 mains', () => {
+  const raw = { weapons: [D.cardToItem(card('Scythe'), 'weapons'), D.cardToItem(card('Zanbato'), 'weapons')] };
+  assert.equal(D.sanitizeDeck(raw).weapons.length, 1);
+  const d = D.sanitizeDeck(raw, { gigas: true });
+  assert.equal(d.weapons.length, 2);
+  assert.equal(D.handsUsed(d, true), 2);
+  assert.equal(D.handsUsed(d), 4);
+  assert.ok(!D.deckIssues(d, GG, DISCIPLINES).some((x) => /mains/.test(x)));
+  assert.match(D.deckIssues(d, [], DISCIPLINES).join(), /Gigas Grip/);
+});
+
+test('Gigas Grip ne vaut pas pour une arme à 2 mains à distance seule', () => {
+  assert.equal(card('Longbow').atk, 'ranged');
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Longbow'), 'weapons'), D.cardToItem(card('Scythe'), 'weapons')] }, { gigas: true });
+  assert.deepEqual(d.weapons.map((w) => w.name), ['Longbow']);
+});
+
+test('Gigas Grip : 2 dés non noirs au choix parmi les deux armes, + 1 noir si une arme en a', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Scythe'), 'weapons'), D.cardToItem(card('The BFS'), 'weapons')] }, { gigas: true });
+  const lo = D.weaponLoadout(d, true);
+  assert.deepEqual(lo.dice, ['green', 'orange', 'black']);
+  assert.deepEqual(lo.choice.sort(), ['green', 'orange', 'teal', 'teal']);
+});
+
+test('icônes p. 89 : arme de mêlée et arme à distance seule ne vont pas ensemble ; « * » prend le type de l\'autre', () => {
+  const sw = D.cardToItem(card('Long Sword'), 'weapons'), hc = D.cardToItem(card('Hand Crossbow'), 'weapons'), sh = D.cardToItem(card('Buckler'), 'weapons');
+  assert.equal(card('Buckler').atk, 'any');
+  assert.match(D.deckIssues(D.sanitizeDeck({ weapons: [sw, hc] }), [], DISCIPLINES).join(), /distance/);
+  assert.deepEqual(D.deckIssues(D.sanitizeDeck({ weapons: [hc, sh] }), [], DISCIPLINES), []);
+});
+
+// Dés de base de la carte d'aventurier (p. 25) et améliorations (p. 33) : 2 au plus pour la Conviction, 1 pour l'incantation.
+test('Conviction : 2 violets par défaut, les améliorations des objets équipés remplacent les dés', () => {
+  const d0 = D.blankDeck();
+  assert.deepEqual(d0.hero.conv, ['purple', 'purple']);
+  assert.deepEqual(D.deckDice(d0, ITEMS).conv, ['purple', 'purple']);
+  const d = D.sanitizeDeck({
+    hero: { cast: 'purple' },
+    weapons: [D.cardToItem(card('Magic Staff'), 'weapons')], // Casting Upgrade: WHITE
+    core: D.cardToItem(card('Deflection Core'), 'core'), // Conviction Upgrade: WHITE
+    relics: [D.cardToItem(card('Valorous Chalice'), 'relics'), D.cardToItem(card('Radiant Septum Ring'), 'relics')] // TEAL, GREEN
+  });
+  const x = D.deckDice(d, ITEMS);
+  assert.deepEqual(x.conv, ['green', 'teal']); // les 2 meilleures, la 3e ne sert pas
+  assert.equal(x.cast, 'white');
+  assert.deepEqual(x.convSrc.map((s) => s[0]), ['Radiant Septum Ring', 'Valorous Chalice']);
+});
+
+test('passifs : +1 Armure sans HEAVY, perdue avec une arme HEAVY', () => {
+  const coll = D.cardToItem(card('Collar of Ebon Rule'), 'accessory');
+  assert.equal(D.deckStats(D.sanitizeDeck({ accessory: coll }), ITEMS).armor, 1);
+  const heavy = D.sanitizeDeck({ accessory: coll, weapons: [D.cardToItem(card('Zanbato'), 'weapons')] });
+  assert.ok(!D.statSources(heavy, ITEMS).armor.some(([n]) => /passif/.test(n)));
+  assert.deepEqual(D.statSources(D.sanitizeDeck({ accessory: coll }), ITEMS).armor, [['Collar of Ebon Rule (passif)', 1]]);
+});
+
+test('passifs : Arrie\'s Lost Greaves +1 Armure si les armes ne donnent pas d\'Armure', () => {
+  const g = D.cardToItem(card("Arrie's Lost Greaves"), 'armor');
+  assert.equal(D.deckStats(D.sanitizeDeck({ armor: g }), ITEMS).armor, g.bonus.armor + 1);
+  assert.equal(D.deckStats(D.sanitizeDeck({ armor: g, weapons: [D.cardToItem(card('Buckler'), 'weapons')] }), ITEMS).armor, g.bonus.armor + 1);
+});
+
+test('COMBO : WARHAMMER, SHIELD → +1 Armure avec un bouclier équipé (p. 89)', () => {
+  const wh = D.cardToItem(card('Warhammer'), 'weapons'), sh = D.cardToItem(card('Medium Shield'), 'weapons');
+  const solo = D.deckStats(D.sanitizeDeck({ weapons: [wh] }), ITEMS).armor;
+  const both = D.deckStats(D.sanitizeDeck({ weapons: [wh, sh] }), ITEMS).armor;
+  assert.equal(both, solo + sh.bonus.armor + 1);
+});
+
+test('Organic Clothes : +1 PV par discipline', () => {
+  const d = D.sanitizeDeck({ armor: D.cardToItem(card('Organic Clothes'), 'armor'), otherDisc: ['A'] });
+  const base = D.deckStats(d, ITEMS, []).hp;
+  assert.equal(D.deckStats(d, ITEMS, [{ id: 'x' }, { id: 'y' }]).hp, base + 2);
+});
+
+const ADV = require('./adventurers.js');
+test('aventuriers de base : choisir Rook remplit la carte d\'aventurier', () => {
+  assert.deepEqual(ADV.map((a) => a.id), ['remi', 'nightingale', 'rook', 'zeke', 'remi-v11', 'nightingale-v11', 'rook-v11', 'zeke-v11']);
+  const d = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook')) });
+  assert.equal(d.hero.adv, 'rook');
+  assert.equal(d.hero.name, 'Rook Lars');
+  assert.deepEqual([d.hero.hp, d.hero.def, d.hero.mov, d.hero.sp, d.hero.spMax], [14, 7, 6, 3, 5]);
+  assert.deepEqual(d.hero.skills, { presence: 4, lore: 5, agility: 1, perception: 2, strength: 6 });
+  assert.deepEqual(d.hero.conv, ['purple', 'purple']);
+  assert.equal(d.hero.cast, 'purple');
+  assert.deepEqual(D.deckStats(d, ITEMS), { hp: 14, def: 7, armor: 0, mov: 6 });
+});
+
+test('Rook : « may equip an additional Consumable » → 4 consommables', () => {
+  const four = [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }, { name: 'e' }];
+  assert.equal(D.sanitizeDeck({ consumables: four }).consumables.length, 3);
+  const r = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook')), consumables: four });
+  assert.equal(r.consumables.length, 4);
+  assert.equal(D.consumableLimit(r), 4);
+});
+
+test('ancienne fiche sans compétences : tout à 0, SP à 0', () => {
+  const d = D.sanitizeDeck({ hero: { name: 'X', hp: 10 } });
+  assert.deepEqual(d.hero.skills, { presence: 0, lore: 0, agility: 0, perception: 0, strength: 0 });
+  assert.equal(d.hero.adv, '');
+  assert.equal(d.hero.sp, 0);
+});
+
+test('V1.2 et V1.1 : seule la Défense change (7 contre 9), et Rook V1.1 garde ses 4 consommables', () => {
+  for (const id of ['remi', 'nightingale', 'rook', 'zeke']) {
+    const a = ADV.find((x) => x.id === id), b = ADV.find((x) => x.id === id + '-v11');
+    assert.equal(a.ver, '1.2'); assert.equal(b.ver, '1.1');
+    assert.deepEqual([a.def, b.def], [7, 9]);
+    assert.deepEqual([a.hp, a.mov, a.sp, a.spMax, a.skills], [b.hp, b.mov, b.sp, b.spMax, b.skills]);
+  }
+  const r = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook-v11')) });
+  assert.equal(D.consumableLimit(r), 4);
+});
+
+// Améliorations de Conviction et d'incantation : dans les bonus de la carte, modifiables sur l'objet.
+test('bonus de carte : conv et cast repris de la carte, modifiables, et sur un objet saisi à la main', () => {
+  const st = D.cardToItem(card('Magic Staff'), 'weapons'), co = D.cardToItem(card('Deflection Core'), 'core');
+  assert.equal(st.bonus.cast, 'white'); assert.equal(co.bonus.conv, 'white'); assert.equal(co.bonus.cast, '');
+  // Retirer l'amélioration sur l'objet : elle ne compte plus, même si la carte l'imprime.
+  const d = D.sanitizeDeck({ hero: { cast: 'purple' }, weapons: [{ ...st, bonus: { ...st.bonus, cast: '' } }], core: { ...co, bonus: { ...co.bonus, conv: 'blue' } } });
+  const x = D.deckDice(d, ITEMS);
+  assert.equal(x.cast, 'purple');
+  assert.deepEqual(x.conv, ['blue', 'purple']);
+  // Objet sans carte : l'amélioration saisie compte.
+  const m = D.sanitizeDeck({ accessory: { name: 'Bague maison', bonus: { conv: 'orange' } } });
+  assert.deepEqual(D.deckDice(m, ITEMS).convSrc, [['Bague maison', 'orange']]);
+  // Ancienne fiche sans ces champs : la carte du catalogue décide toujours.
+  const old = D.sanitizeDeck({ weapons: [{ ...st, bonus: { armor: 0 } }] });
+  assert.equal(old.weapons[0].bonus.cast, null);
+  assert.equal(D.deckDice(old, ITEMS).cast, 'white');
+  // Couleur inconnue ou noir : ignorée.
+  assert.equal(D.sanitizeDeck({ accessory: { name: 'x', bonus: { conv: 'black' } } }).accessory.bonus.conv, '');
+});

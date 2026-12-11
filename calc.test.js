@@ -1,0 +1,298 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { computeAttack, computeSpell } = require('./calc.js');
+
+test("Exemple de Remi (V1.2 p. 55) : 13 contre 9, +7, armure 3 → 8", () => {
+  const r = computeAttack({ roll: 13, defense: 9, physBonus: 7, armor: 3 });
+  assert.equal(r.hit, true);
+  assert.equal(r.margin, 4);
+  assert.equal(r.physical, 11);
+  assert.equal(r.blocked, 3);
+  assert.equal(r.final, 8);
+  assert.equal(r.counter, false);
+});
+
+test("Exemple de Nightingale (V1.2 p. 45) : 13 contre 9, +3, perce-armure 2 annule l'armure 2 → 7", () => {
+  const r = computeAttack({ roll: 13, defense: 9, physBonus: 3, armor: 2, pierce: 2 });
+  assert.equal(r.armorEff, 0);
+  assert.equal(r.final, 7);
+});
+
+test("Sort de Zeke (V1.2 p. 54) : Force 6 + dé 7 = 13, Conviction 7 → réussi", () => {
+  assert.deepEqual(computeSpell({ force: 6, castDie: 7, conviction: 7 }), { power: 13, success: true, autoFail: false, selfDamage: 0 });
+  assert.equal(computeSpell({ force: 6, castDie: 7, conviction: 13 }).success, false);
+});
+
+test("Perce-armure supérieur à l'armure : armure effective 0", () => {
+  const r = computeAttack({ roll: 10, defense: 10, armor: 1, pierce: 3 });
+  assert.equal(r.armorEff, 0);
+  assert.equal(r.final, 0);
+});
+
+test("Résistance physique : dégâts physiques après armure divisés par 2, arrondi au-dessus (p. 93, p. 71)", () => {
+  assert.equal(computeAttack({ roll: 15, defense: 10, resPhys: true }).final, 3);            // 5 → 3
+  assert.equal(computeAttack({ roll: 14, defense: 10, resPhys: true }).final, 2);            // 4 → 2
+  assert.equal(computeAttack({ roll: 11, defense: 10, resPhys: true }).final, 1);            // 1 → 1
+  assert.equal(computeAttack({ roll: 15, defense: 10, armor: 2, resPhys: true }).final, 2);  // 5 − 2 = 3 → 2
+  const z = computeAttack({ roll: 10, defense: 10, resPhys: true });
+  assert.equal(z.final, 0); assert.equal(z.counter, true);
+  assert.equal(computeAttack({ roll: 15, defense: 10, resMagic: true }).final, 5);           // mauvais type : rien
+});
+
+test("Jet égal à la défense : touché, écart 0", () => {
+  const r = computeAttack({ roll: 9, defense: 9, physBonus: 1 });
+  assert.equal(r.hit, true);
+  assert.equal(r.margin, 0);
+  assert.equal(r.final, 1);
+});
+
+test("Crâne sur le dé noir : raté malgré un gros jet", () => {
+  const r = computeAttack({ roll: 20, defense: 5, skull: true, physBonus: 4 });
+  assert.equal(r.hit, false);
+  assert.equal(r.autoMiss, true);
+  assert.equal(r.final, 0);
+  assert.equal(r.counter, true);
+});
+
+test("Boucliers d'esquive ajoutés à la défense", () => {
+  const r = computeAttack({ roll: 11, defense: 9, dodgeShields: 3 });
+  assert.equal(r.def, 12);
+  assert.equal(r.hit, false);
+});
+
+test("Dégâts magiques ignorent l'armure ; Résistance magique les divise par 2 ; irréductibles jamais réduits", () => {
+  const r = computeAttack({ roll: 10, defense: 10, armor: 5, magic: 3 });
+  assert.equal(r.blocked, 0);
+  assert.equal(r.final, 3);
+  assert.equal(computeAttack({ roll: 10, defense: 10, magic: 3, resMagic: true }).final, 2);
+  const all = computeAttack({ roll: 15, defense: 10, magic: 3, irreducible: 4, resPhys: true, resMagic: true });
+  assert.equal(all.final, 3 + 2 + 4);
+  assert.equal(all.resist, 2 + 1);
+});
+
+test("Valeurs vides ou invalides traitées comme 0", () => {
+  const r = computeAttack({ roll: '', defense: 'abc', armor: undefined });
+  assert.equal(r.hit, true);
+  assert.equal(r.final, 0);
+  assert.deepEqual(computeSpell({}), { power: 0, success: false, autoFail: false, selfDamage: 0 });
+});
+
+const { FACES, readPool, symbolBonus } = require('./calc.js');
+
+test("Faces des dés : dé blanc et dé violet conformes au tableau V1.2 p. 102", () => {
+  assert.deepEqual(FACES.white.map(f => f.v), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(FACES.white[5], { v: 7, shield: 2, book: 1, burst: 1, skull: false });
+  assert.deepEqual(FACES.purple.map(f => f.v), [1, 2, 3, 5, 6, 7]);
+  assert.deepEqual(FACES.purple[4], { v: 6, shield: 1, book: 2, burst: 0, skull: false });
+  assert.deepEqual(FACES.grey.map(f => f.v), [4, 5, 6, 8, 9, 10]);
+  assert.equal(FACES.black[5].skull, true);
+  assert.equal(Object.keys(FACES).length, 9);
+});
+
+test("Lecture du jet de Remi : blanc 6, blanc 7, noir 2 boucliers 2 livres", () => {
+  const p = readPool([{ c: 'white', f: 4 }, { c: 'white', f: 5 }, { c: 'black', f: 0 }]);
+  assert.deepEqual(p, { sum: 13, shield: 6, book: 4, burst: 1, skull: false });
+});
+
+test("Dé sans face choisie ignoré ; crâne détecté", () => {
+  const p = readPool([{ c: 'orange', f: null }, { c: 'black', f: 5 }, { c: 'nope', f: 1 }]);
+  assert.deepEqual(p, { sum: 0, shield: 0, book: 0, burst: 0, skull: true });
+});
+
+test("Valeur des symboles : vers les dégâts ou vers le jet", () => {
+  const cfg = { shield: { val: 1, to: 'dmg' }, burst: { val: 2, to: 'roll' }, book: { val: 0, to: 'dmg' } };
+  assert.deepEqual(symbolBonus({ shield: 6, book: 4, burst: 1 }, cfg), { dmg: 6, roll: 2 });
+  assert.deepEqual(symbolBonus({ shield: 3 }, {}), { dmg: 0, roll: 0 });
+});
+
+const { castValue } = require('./calc.js');
+
+test("Dé d'incantation : un seul dé compte, l'amélioration remplace le violet (V1.2 p. 33)", () => {
+  assert.deepEqual(castValue([{ c: 'white', f: 5 }]), { best: 7, skull: false, books: 0, extra: 0 });
+  // Deux dés non noirs : seul le premier compte, l'autre est signalé en trop.
+  assert.deepEqual(castValue([{ c: 'purple', f: 0 }, { c: 'white', f: 5 }]), { best: 1, skull: false, books: 0, extra: 1 });
+  assert.deepEqual(castValue([]), { best: 0, skull: false, books: 0, extra: 0 });
+});
+
+test("Sort Empower : chaque livre du dé noir ajoute +1 à la Force (V1.2 p. 52)", () => {
+  const cv = castValue([{ c: 'purple', f: 3 }, { c: 'black', f: 1 }]); // violet 5, noir 1 bouclier + 3 livres
+  assert.deepEqual(cv, { best: 5, skull: false, books: 3, extra: 0 });
+  assert.equal(computeSpell({ force: 6, castDie: cv.best, books: cv.books, conviction: 0 }).power, 14);
+});
+
+test("Dé noir de renforcement sur un sort : crâne détecté, sans chiffre ni livre", () => {
+  assert.deepEqual(castValue([{ c: 'purple', f: 3 }, { c: 'black', f: 5 }]), { best: 5, skull: true, books: 0, extra: 0 });
+});
+
+test("Sort de Zeke avec les dés : Force 6 + dé 7 contre Conviction blanc 3 + orange 4", () => {
+  const conv = readPool([{ c: 'white', f: 1 }, { c: 'orange', f: 2 }]).sum;
+  assert.equal(conv, 7);
+  const r = computeSpell({ force: 6, castDie: castValue([{ c: 'white', f: 5 }]).best, conviction: conv });
+  assert.equal(r.power, 13);
+  assert.equal(r.success, true);
+});
+
+test("Crâne sur un sort : échec automatique, 3 dégâts irréductibles au lanceur (V1.2 p. 52)", () => {
+  const r = computeSpell({ force: 6, castDie: 7, conviction: 0, skull: true });
+  assert.equal(r.success, false);
+  assert.equal(r.autoFail, true);
+  assert.equal(r.selfDamage, 3);
+});
+
+const { DISCIPLINES, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines } = require('./calc.js');
+
+test("Liste des disciplines : 5 écoles, identifiants uniques", () => {
+  const ids = DISCIPLINES.map(d => d.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual([...new Set(DISCIPLINES.map(d => d.school))].sort(), ['assemblage', 'cruor', 'martial', 'sanctus', 'subterfuge']);
+  assert.ok(DISCIPLINES.length >= 100);
+});
+
+test("Niveau max par école calculé depuis les disciplines choisies", () => {
+  assert.deepEqual(schoolLevels([{ id: 'hammer_helm' }, { id: 'dead_end' }, { id: 'gore_shot' }]).martial, 2);
+});
+
+test("Passif appliqué sans activation : Hammer Helm +1 dégât physique", () => {
+  const r = attackWithDisciplines({ pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 10, armor: 2 }, [{ id: 'hammer_helm' }]);
+  assert.equal(r.atk.final, 2); // écart 3 + 1 − armure 2
+});
+
+test("Exhaust seulement si activé : Trick Shot −1 au jet, +3 dégâts", () => {
+  const base = { pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 10 };
+  assert.equal(attackWithDisciplines(base, [{ id: 'trick_shot' }]).atk.final, 3);
+  assert.equal(attackWithDisciplines(base, [{ id: 'trick_shot', on: true }]).atk.final, 2 + 3);
+});
+
+test("Precise Strike : +5 irréductibles si le jet dépasse la défense de 4", () => {
+  const pool = [{ c: 'white', f: 5 }, { c: 'white', f: 5 }]; // 14
+  assert.equal(attackWithDisciplines({ pool, defense: 10, armor: 9 }, [{ id: 'precise_strike', on: true }]).atk.final, 5);
+  assert.equal(attackWithDisciplines({ pool, defense: 11, armor: 9 }, [{ id: 'precise_strike', on: true }]).atk.final, 0);
+});
+
+test("Kill the Messenger : le dé le plus bas passe à sa face la plus haute", () => {
+  const r = attackWithDisciplines({ pool: [{ c: 'white', f: 0 }, { c: 'orange', f: 5 }], defense: 0 }, [{ id: 'kill_messenger', on: true }]);
+  assert.equal(r.pool.sum, 7 + 8);
+});
+
+test("Dead End : +X boucliers, X = niveau Martial le plus haut", () => {
+  const r = attackWithDisciplines({ pool: [], defense: 0 }, [{ id: 'dead_end', on: true }, { id: 'challenge_supreme' }]);
+  assert.equal(r.pool.shield, 4);
+});
+
+test("Follow Through : +2 par PA (passif) et armure ignorée (exhaust)", () => {
+  const r = attackWithDisciplines({ pool: [{ c: 'white', f: 1 }], defense: 3, armor: 5 }, [{ id: 'follow_through', on: true, amt: 2 }]);
+  assert.equal(r.atk.final, 0 + 4);
+});
+
+test("Blade Distortion : l'esquive de la cible est ignorée", () => {
+  const r = attackWithDisciplines({ pool: [{ c: 'white', f: 1 }], defense: 3, dodge: 3 }, [{ id: 'blade_distortion', on: true }]);
+  assert.equal(r.atk.hit, true);
+});
+
+test("Gore Shot : Force 6, 2 dégâts magiques, +2× niv. Cruor en s'infligeant 2", () => {
+  const sel = [{ id: 'gore_shot', on: true, amt: 1 }, { id: 'soul_steal' }];
+  const r = spellWithDisciplines({ castPool: [{ c: 'white', f: 0 }], convPool: [{ c: 'purple', f: 0 }] }, sel);
+  assert.equal(r.spell.power, 8);
+  assert.equal(r.spell.success, true);
+  assert.equal(r.damage, 2 + 4);
+  assert.equal(r.selfDamage, 2);
+});
+
+test("Life Grasp : dégâts = écart avec la Conviction ratée, +6 en option", () => {
+  const r = spellWithDisciplines({ castPool: [{ c: 'white', f: 0 }], convPool: [{ c: 'white', f: 1 }] }, [{ id: 'life_grasp', on: true, amt: 1 }]);
+  assert.equal(r.spell.power, 14);
+  assert.equal(r.damage, 11);
+  assert.equal(r.selfDamage, 6);
+});
+
+test("Ineptitude : −3 au jet de Conviction de la cible ; sort raté = 0 dégât", () => {
+  const r = spellWithDisciplines({ force: 5, castPool: [], convPool: [{ c: 'grey', f: 1 }], spellDmg: 4 }, [{ id: 'ineptitude', on: true }]);
+  assert.equal(r.conviction, 2);
+  assert.equal(r.spell.success, true);
+  assert.equal(r.damage, 4);
+  const r2 = spellWithDisciplines({ force: 1, castPool: [], convPool: [{ c: 'grey', f: 5 }], spellDmg: 4 }, []);
+  assert.equal(r2.damage, 0);
+});
+
+
+test("Challenge Supreme : exhaust +1 au jet ; passif +1 par SP supplémentaire, 0 SP = +0", () => {
+  const pool = [{ c: 'white', f: 1 }];
+  assert.equal(attackWithDisciplines({ pool, defense: 0 }, [{ id: 'challenge_supreme' }]).atk.total, 3);
+  assert.equal(attackWithDisciplines({ pool, defense: 0 }, [{ id: 'challenge_supreme', on: true }]).atk.total, 4);
+  assert.equal(attackWithDisciplines({ pool, defense: 0 }, [{ id: 'challenge_supreme', on: true, amt: 2 }]).atk.total, 6);
+  assert.equal(attackWithDisciplines({ pool, defense: 0 }, [{ id: 'challenge_supreme', amt: 2 }]).atk.total, 5);
+});
+
+test("Kill the Messenger puis Morbid Envy : X lit le dé après changement", () => {
+  // Orange sur sa face basse (2) → face haute (8). Blanc 4. Jet 12, X = 8.
+  const pool = [{ c: 'orange', f: 0 }, { c: 'white', f: 2 }];
+  const r = attackWithDisciplines({ pool, defense: 0 }, [{ id: 'kill_messenger', on: true }, { id: 'morbid_envy', on: true }]);
+  assert.equal(r.pool.sum, 12);
+  assert.equal(r.atk.final, 12 + 8);
+});
+
+test("Kill the Messenger : rien si aucun dé n'est sur sa face la plus basse", () => {
+  const pool = [{ c: 'white', f: 2 }, { c: 'orange', f: 3 }]; // 4 + 6
+  const r = attackWithDisciplines({ pool, defense: 0 }, [{ id: 'kill_messenger', on: true }]);
+  assert.equal(r.pool.sum, 10);
+});
+
+// ---------- Sanctus (texte des cartes, Acte 1) ----------
+const castOk = { castPool: [{ c: 'white', f: 5 }], convPool: [] }; // Force 6 + 7 = 13, Conviction 0
+
+test("Zealous Reprisal : dégâts = dés de combat − cases au-delà de l'adjacence", () => {
+  const z = (on, amt, amt2) => spellWithDisciplines(castOk, [{ id: 'zealous_reprisal', on, amt, amt2 }]).damage;
+  assert.equal(z(false, 9, 0), 0);          // choisie mais pas lancée
+  assert.equal(z(true, 9, undefined), 9);   // compteur de distance par défaut : 0
+  assert.equal(z(true, 9, 0), 9);           // cible adjacente
+  assert.equal(z(true, 9, 3), 6);           // 3 cases au-delà : −3
+  assert.equal(z(true, 2, 5), 0);           // jamais négatif
+  assert.equal(z(true, 0, 0), 0);
+});
+
+test("Courage Stifle : 2× armure totale ; Fervor : armure totale", () => {
+  assert.equal(spellWithDisciplines(castOk, [{ id: 'courage_stifle', on: true, amt: 0 }]).damage, 0);
+  assert.equal(spellWithDisciplines(castOk, [{ id: 'courage_stifle', on: true, amt: 4 }]).damage, 8);
+  assert.equal(spellWithDisciplines(castOk, [{ id: 'courage_stifle', amt: 4 }]).damage, 0);
+  assert.equal(spellWithDisciplines(castOk, [{ id: 'fervor', on: true, amt: 4 }]).damage, 4);
+});
+
+test("Dimension Shift : dégâts = résultat d'un dé de combat ; sort résisté = 0", () => {
+  assert.equal(spellWithDisciplines(castOk, [{ id: 'dimension_shift', on: true, amt: 6 }]).damage, 6);
+  const fort = { castPool: [{ c: 'white', f: 0 }], convPool: [{ c: 'grey', f: 5 }] }; // Force 8, Conviction 10
+  assert.equal(spellWithDisciplines(fort, [{ id: 'dimension_shift', on: true, amt: 6 }]).damage, 0);
+});
+
+test("Cartes Sanctus sans effet chiffré : pas d'onglet", () => {
+  const sans = DISCIPLINES.filter(d => d.school === 'sanctus' && !d.tab).map(d => d.id).sort();
+  assert.equal(sans.length, 18);
+  assert.equal(DISCIPLINES.filter(d => d.school === 'sanctus').length, 22);
+});
+
+test("Détail par discipline : chaque carte garde sa part du jet, des dégâts et de la Force", () => {
+  const m = disciplineMods([{ id: 'challenge_supreme', on: true, amt: 2 }, { id: 'trick_shot', on: true }, { id: 'hammer_helm' }], 'atk', { maxDie: 7 });
+  assert.deepEqual(m.by.roll, [{ name: 'Challenge Supreme', v: 3 }, { name: 'Trick Shot', v: -1 }]);
+  assert.deepEqual(m.by.phys, [{ name: 'Trick Shot', v: 3 }, { name: 'Hammer Helm', v: 1 }]);
+  assert.equal(m.roll, 2); assert.equal(m.phys, 4);
+  const s = disciplineMods([{ id: 'felled_afterlife', amt: 2 }], 'spl', {});
+  assert.deepEqual(s.by.force, [{ name: 'Felled Afterlife', v: 1 }]);
+  assert.deepEqual(disciplineMods([{ id: 'challenge_supreme', amt: 0 }], 'atk', {}).by.roll, []);
+});
+
+test("Disciplines appliquées : une carte n'apparaît qu'une fois (passif + exhaust)", () => {
+  assert.deepEqual(disciplineMods([{ id: 'challenge_supreme', on: true, amt: 1 }], 'atk', {}).used, ['Challenge Supreme']);
+});
+
+test("Résistance magique sur un sort : dégâts divisés par 2, arrondi au-dessus", () => {
+  const cast = { castPool: [{ c: 'white', f: 5 }], convPool: [] };
+  assert.equal(spellWithDisciplines({ ...cast, spellDmg: 5 }, []).damage, 5);
+  const r = spellWithDisciplines({ ...cast, spellDmg: 5, resMagic: true }, []);
+  assert.equal(r.damage, 3); assert.equal(r.resisted, 2);
+  assert.equal(spellWithDisciplines({ ...cast, resMagic: true }, [{ id: 'courage_stifle', on: true, amt: 3 }]).damage, 3); // 6 → 3
+});
+
+test("Precise Strike s'ajoute aux irréductibles saisis, sans être réduit par la Résistance", () => {
+  const pool = [{ c: 'white', f: 5 }, { c: 'white', f: 5 }]; // 14
+  const r = attackWithDisciplines({ pool, defense: 10, armor: 9, irr: 2, resPhys: true }, [{ id: 'precise_strike', on: true }]);
+  assert.equal(r.atk.final, 5 + 2);
+});

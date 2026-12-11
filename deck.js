@@ -1,0 +1,232 @@
+// Fiche de personnage Middara (deck) : limites d'équipement du livre V1.2 p. 24 et 26. Fonctions pures.
+(function (root) {
+  const FORMAT = 'middara-deck';
+  const VERSION = 1;
+  const TIERS = ['', 'mundane', 'common', 'uncommon', 'rare'];
+  const PACK_TYPES = ['other', 'weapon', 'armor', 'core', 'accessory', 'relic', 'consumable', 'familiar'];
+  // Type d'attaque de l'arme (icônes p. 89) : mêlée, distance, ou « * » qui prend le type de l'arme associée.
+  const ATK = ['melee', 'ranged', 'any'];
+  const COLORS = ['black', 'white', 'teal', 'green', 'blue', 'purple', 'orange', 'red', 'grey'];
+  // ITEM LIMITS (p. 24) : 2 mains d'armes, 3 reliques, 3 consommables, 1 familier, 1 compagnon,
+  // 1 armure, 1 cœur, 1 accessoire ; un sac (Pack) de 3 objets en plus.
+  const LIMITS = { hands: 2, relics: 3, consumables: 3, pack: 3 };
+
+  const int = (v, max) => { const x = Math.trunc(Number(v)); return Number.isFinite(x) ? Math.min(max || 999, Math.max(0, x)) : 0; };
+  const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max || 40) : '');
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const pick = (v, list) => (list.includes(v) ? v : list[0]);
+  const note = (v) => str(v, 200);
+
+  // card : id de la carte du catalogue (items.js) ; bonus : Armure, Défense, PV, Mouvement imprimés sur la carte.
+  // extra : anciennes fiches où l'Armure et la Défense de l'armure et du cœur étaient à part.
+  // conv / cast : amélioration de Conviction / d'incantation (p. 33) ; null = celle de la carte du catalogue (anciennes fiches).
+  const upc = (v) => (v === undefined || v === null ? null : COLORS.includes(v) && v !== 'black' ? v : '');
+  const bonusOf = (o, extra) => { const b = obj(o.bonus), x = extra || {}; return { armor: int(b.armor) + int(x.armor), def: int(b.def) + int(x.def), hp: int(b.hp), mov: int(b.mov), conv: upc(b.conv), cast: upc(b.cast) }; };
+  const item = (o) => ({ name: str(o.name), tier: pick(o.tier, TIERS), note: note(o.note), card: str(o.card), bonus: bonusOf(o) });
+  const syms = (o) => { const y = obj(o); return { shield: int(y.shield), burst: int(y.burst), book: int(y.book) }; };
+  // Dés de Conviction de la carte d'aventurier : « 2 PURPLE when making a Conviction Check » par défaut (p. 33).
+  const convBase = (v) => (Array.isArray(v) ? v.filter((c) => COLORS.includes(c) && c !== 'black').slice(0, 4) : ['purple', 'purple']);
+  const SKILLS = ['presence', 'lore', 'agility', 'perception', 'strength'];
+  const skillsOf = (v) => { const o = obj(v); return Object.fromEntries(SKILLS.map((k) => [k, int(o[k], 20)])); };
+  const clean = {
+    // cast : couleur du dé d'incantation imprimé sur la carte d'aventurier (p. 53), '' si aucun.
+    // adv : id de l'aventurier de base (adventurers.js) ; sp / spMax : Stamina Recovery Bar (p. 25) ; skills : compétences.
+    hero: (o) => ({ adv: str(o.adv), sp: int(o.sp, 9), spMax: int(o.spMax, 9), skills: skillsOf(o.skills), name: str(o.name), hp: int(o.hp), def: int(o.def), mov: int(o.mov), cast: pick(o.cast, [''].concat(COLORS)), conv: convBase(o.conv), note: note(o.note) }),
+    armor: (o) => ({ ...item(o), bonus: bonusOf(o, { armor: o.armor, def: o.def }), upg: str(o.upg) }),
+    core: (o) => ({ ...item(o), bonus: bonusOf(o, { def: o.def }), upg: str(o.upg) }),
+    accessory: item,
+    familiar: (o) => ({ name: str(o.name), note: note(o.note) }),
+    companion: (o) => ({ name: str(o.name), note: note(o.note) })
+  };
+
+  // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
+  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0);
+  // Carte d'aventurier de base → valeurs de la fiche (la capacité reste lisible sur la carte).
+  function adventurerToHero(a) {
+    return { adv: a.id, name: a.name, hp: a.hp, def: a.def, mov: a.mov, sp: a.sp, spMax: a.spMax, skills: { ...a.skills }, conv: a.conv.slice(), cast: a.cast, note: '' };
+  }
+  function blankDeck() { return sanitizeDeck({}); }
+
+  // opts.gigas : le personnage a Gigas Grip (p. 75) ; sans opts, les 2 mains du livre s'appliquent (p. 24).
+  function sanitizeDeck(raw, opts) {
+    const gigas = !!(opts && opts.gigas);
+    const r = obj(raw);
+    const d = {};
+    for (const k of Object.keys(clean)) d[k] = clean[k](obj(r[k]));
+    // Armes : 1 ou 2 mains, 1 amélioration par main (p. 24, 26), dans la limite de 2 mains.
+    d.weapons = [];
+    let used = 0;
+    for (const w of arr(r.weapons).map(obj)) {
+      const hands = Number(w.hands) === 2 ? 2 : 1, atk = pick(w.atk, ATK);
+      const cost = handCost({ hands, atk }, gigas);
+      if (d.weapons.length >= 2 || used + cost > LIMITS.hands) continue;
+      used += cost;
+      // pierce : perce-armure ; sym / symRoll : dégâts physiques / bonus au jet par symbole. Repris par l'onglet Attaque.
+      d.weapons.push({ ...item(w), hands, dice: arr(w.dice).filter((c) => COLORS.includes(c)).slice(0, 8), upg: arr(w.upg).map((u) => str(u)).slice(0, hands), atk, pierce: int(w.pierce), sym: syms(w.sym), symRoll: syms(w.symRoll) });
+    }
+    d.relics = arr(r.relics).map(obj).map(item).slice(0, LIMITS.relics);
+    d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: str(c.card) })).slice(0, consumableLimit(d));
+    d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: str(p.card) })).slice(0, LIMITS.pack);
+    d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
+    d.gold = int(r.gold, 99999);
+    d.xp = int(r.xp, 99999);
+    return d;
+  }
+
+  // Gigas Grip (p. 75) : « may equip 2 (2-Handed) (Melee) or (Melee/Ranged) Weapons as if they were
+  // 1 (1-Handed) Weapons » ; jamais une arme à 2 mains à distance seule.
+  const gripped = (w, gigas) => gigas && w.hands === 2 && w.atk !== 'ranged';
+  const handCost = (w, gigas) => (w.hands === 2 && !gripped(w, gigas) ? 2 : 1);
+  // Les fiches gardent les armes tenues grâce à Gigas Grip même sans la discipline : deckIssues le signale.
+  const LENIENT = { gigas: true };
+  const handsUsed = (d, gigas) => arr(d.weapons).reduce((s, w) => s + handCost(w, gigas), 0);
+  const hasGigas = (sel) => arr(sel).some((s) => s && s.id === 'gigas_grip');
+
+  // Valeurs de la carte d'aventurier + icônes des objets équipés (p. 25-27) : chaque objet équipé
+  // (armes, armure, cœur, accessoire, reliques) peut donner Armure, Défense, PV et Mouvement. Le sac et les consommables
+  // ne comptent pas (« Items in an Adventurer's Pack do not affect », p. 24). Avec le catalogue, les
+  // améliorations nommées ajoutent aussi leurs icônes (Bulky, Etherium, Sentient).
+  // statSources : pour chaque stat, la liste [source, valeur] (« Carte d'aventurier » puis chaque objet).
+  // Objets équipés avec leur carte du catalogue (le sac ne compte pas, p. 24).
+  function equipped(d, items) {
+    const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
+    return d.weapons.concat([d.armor, d.core, d.accessory], d.relics).map((o) => ({ o, c: C[o.card] })).filter((x) => x.o.name || x.c);
+  }
+  // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
+  function statSources(d, items, sel) {
+    const src = { hp: [], def: [], armor: [], mov: [] };
+    const put = (name, v) => { for (const k of Object.keys(src)) if (v[k]) src[k].push([name, v[k]]); };
+    put("Carte d'aventurier", { hp: d.hero.hp, def: d.hero.def, mov: d.hero.mov });
+    const named = (o, def) => o.name || def;
+    d.weapons.forEach((w, i) => put(named(w, 'Arme ' + (i + 1)), w.bonus));
+    put(named(d.armor, 'Armure'), d.armor.bonus); put(named(d.core, 'Cœur'), d.core.bonus); put(named(d.accessory, 'Accessoire'), d.accessory.bonus);
+    d.relics.forEach((r, i) => put(named(r, 'Relique ' + (i + 1)), r.bonus));
+    const UP = Object.fromEntries(arr(items).filter((i) => i.type === 'upgrade').map((i) => [i.name.toLowerCase(), i]));
+    for (const u of d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg)) { const c = UP[u.trim().toLowerCase()]; if (c) put(c.name, c); }
+    // Passifs des cartes équipées qui donnent une stat permanente.
+    const eq = equipped(d, items), tags = (x) => (x.c ? x.c.tags.split(' • ') : []);
+    // COMBO : « If another Item with (Tag) is also equipped, the listed Ability may be used » (p. 89) ;
+    // « does not stack with another WARHAMMER » : un seul de ces bonus.
+    let comboDone = false;
+    const combo = eq.filter((x) => x.c && x.c.pass && x.c.pass.some((p) => p.if === 'combo')).filter((x) => {
+      const p = x.c.pass.find((q) => q.if === 'combo');
+      const ok = !comboDone && eq.some((y) => y !== x && tags(y).some((t) => p.tags.includes(t)));
+      if (ok) comboDone = true; return ok;
+    });
+    const heavy = eq.some((x) => tags(x).includes('HEAVY')) || combo.length > 0;
+    const weaponArmor = d.weapons.reduce((t, w) => t + w.bonus.armor, 0);
+    const nDisc = arr(sel).length + d.otherDisc.length;
+    for (const x of eq) for (const p of (x.c && x.c.pass) || []) {
+      const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : true;
+      if (on) put(x.c.name + ' (passif)', { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp || 0 });
+    }
+    return src;
+  }
+  function deckStats(d, items, sel) {
+    const src = statSources(d, items, sel), st = {};
+    for (const k of ['hp', 'def', 'armor', 'mov']) st[k] = src[k].reduce((t, x) => t + x[1], 0);
+    return st;
+  }
+
+  // Objet d'une case de la fiche à partir d'une carte du catalogue (items.js).
+  function cardToItem(c, slot) {
+    const base = { name: c.name, tier: c.tier || '', note: '', card: c.id };
+    const b = { armor: c.armor, def: c.def, hp: c.hp, mov: c.mov, conv: c.convUp || '', cast: c.castUp || '' };
+    if (slot === 'weapons') return { ...base, hands: c.hands, atk: c.atk || 'melee', dice: c.dice.slice(), upg: Array(c.hands).fill(''), pierce: c.ap, sym: { ...c.sym }, symRoll: { ...c.symRoll }, bonus: b };
+    if (slot === 'armor' || slot === 'core') return { ...base, upg: '', bonus: b };
+    if (slot === 'pack') return { name: c.name, type: PACK_TYPES.includes(c.type) ? c.type : 'other', note: '', card: c.id };
+    if (slot === 'consumables') return { name: c.name, note: '', card: c.id };
+    return { ...base, bonus: b };
+  }
+
+  // Ce que l'onglet Attaque reprend des armes équipées : tous leurs dés (« Make an Attack using your
+  // equipped Weapon(s) Combat Dice »), la somme du perce-armure (toutes sources), et pour chaque symbole
+  // la meilleure valeur des deux armes : « she may only spend each Symbol rolled on the Combat Dice once ».
+  // Avec Gigas Grip et une arme tenue ainsi : « choose ... any combination of 2 (non-black) Combat Dice
+  // printed across either of your equipped Weapons », + 1 BLACK si une arme en a (p. 75). On propose les
+  // 2 dés du plus haut rang (p. 26) ; choice garde tous les dés possibles.
+  function weaponLoadout(d, gigas) {
+    const out = { dice: [], pierce: 0, sym: { shield: 0, burst: 0, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: [], choice: null };
+    if (d.weapons.some((w) => gripped(w, gigas))) {
+      const all = d.weapons.flatMap((w) => w.dice);
+      out.choice = all.filter((c) => c !== 'black');
+      out.dice = out.choice.slice().sort((a, b) => RANK[b] - RANK[a]).slice(0, 2).concat(all.includes('black') ? ['black'] : []);
+    }
+    for (const w of d.weapons) {
+      if (!out.choice) out.dice.push(...w.dice); out.pierce += w.pierce; out.names.push(w.name || 'Arme sans nom');
+      for (const k of ['shield', 'burst', 'book']) { out.sym[k] = Math.max(out.sym[k], w.sym[k]); out.symRoll[k] = Math.max(out.symRoll[k], w.symRoll[k]); }
+    }
+    return out;
+  }
+
+  // Dés de Conviction et d'incantation (p. 25, 33) : « Conviction and Casting Upgrades will replace the dice
+  // used to make these rolls » ; au plus 2 améliorations de Conviction et 1 d'incantation. On garde les meilleures.
+  function deckDice(d, items) {
+    // L'amélioration notée sur l'objet compte ; sinon (null, ancienne fiche) celle de sa carte.
+    const up = (x, k, ck) => (x.o.bonus && x.o.bonus[k] != null ? x.o.bonus[k] : (x.c && x.c[ck]) || '');
+    const eq = equipped(d, items);
+    const best = (k) => eq.map((x) => [x.o.name || x.c.name, up(x, k === 'convUp' ? 'conv' : 'cast', k)]).filter((x) => x[1]).sort((a, b) => (UPR[b[1]] || 0) - (UPR[a[1]] || 0));
+    const cu = best('convUp').slice(0, 2), ca = best('castUp').slice(0, 1);
+    const conv = d.hero.conv.slice();
+    for (const [, c] of cu) { const i = conv.reduce((m, x, j) => ((UPR[x] || 0) < (UPR[conv[m]] || 0) ? j : m), 0); if (conv.length) conv[i] = c; else conv.push(c); }
+    conv.sort((a, b) => (UPR[b] || 0) - (UPR[a] || 0));
+    return { conv, cast: ca.length ? ca[0][1] : d.hero.cast, convSrc: cu, castSrc: ca };
+  }
+  const UPR = { purple: 1, white: 2, orange: 3, teal: 3, green: 4, red: 4, grey: 4, blue: 5 };
+  const RANK = { white: 1, purple: 1, grey: 1, orange: 2, teal: 2, green: 3, red: 3, blue: 4, black: 0 };
+  const SCHOOL = { subterfuge: 'Subterfuge', sanctus: 'Sanctus', martial: 'Martial', cruor: 'Cruor', assemblage: 'Assemblage' };
+
+  function deckIssues(d, sel, catalog) {
+    const out = [];
+    const gigas = hasGigas(sel), hands = handsUsed(d, gigas);
+    if (hands > LIMITS.hands) out.push('Armes : ' + hands + ' mains sur 2' + (handsUsed(d, true) <= LIMITS.hands ? ' — deux armes à 2 mains demandent Gigas Grip (Martial, p. 75)' : ' (p. 24)'));
+    // « Weapons with the Melee Icon may not be paired with Weapons with the Ranged Icon » (p. 89)
+    if (d.weapons.some((w) => w.atk === 'melee') && d.weapons.some((w) => w.atk === 'ranged')) out.push('Une arme de mêlée et une arme à distance ne peuvent pas être équipées ensemble (p. 89)');
+    // « limited to 1 copy of any given Relic either equipped or in their Pack » (p. 24)
+    const seen = new Map();
+    for (const r of d.relics.concat(d.pack.filter((p) => p.type === 'relic'))) {
+      const k = r.name.trim().toLowerCase(); if (!k) continue;
+      if (seen.has(k)) { if (seen.get(k)) { out.push('Relique en double : ' + seen.get(k) + ' (une seule copie, équipée ou dans le sac, p. 24)'); seen.set(k, ''); } }
+      else seen.set(k, r.name.trim());
+    }
+    // « to learn a Discipline of a higher Level (LVL) in a Tree, you must already have learned
+    //   a Discipline of the previous LVL in the same Tree » (p. 24)
+    const DI = Object.fromEntries(arr(catalog).map((c) => [c.id, c]));
+    const have = arr(sel).map((s) => DI[s && s.id]).filter(Boolean);
+    for (const c of have) {
+      if (c.lvl > 1 && !have.some((o) => o.school === c.school && o.lvl === c.lvl - 1)) {
+        out.push(c.name + ' (' + SCHOOL[c.school] + ' niv. ' + c.lvl + ') demande une discipline ' + SCHOOL[c.school] + ' de niveau ' + (c.lvl - 1) + ' (p. 24)');
+      }
+    }
+    return out;
+  }
+
+  function exportDeck(name, deck, sel, catalog) {
+    const DI = Object.fromEntries(arr(catalog).map((c) => [c.id, c]));
+    const disciplines = arr(sel).map((s) => DI[s && s.id]).filter(Boolean).map((c) => ({ id: c.id, name: c.name, school: c.school, lvl: c.lvl }));
+    return JSON.stringify({ format: FORMAT, version: VERSION, name: str(name) || deck.hero.name, deck: sanitizeDeck(deck, LENIENT), disciplines }, null, 2);
+  }
+
+  function importDeck(text, catalog) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { throw new Error('Ce fichier n\'est pas du JSON valide.'); }
+    o = obj(o);
+    if (o.format !== FORMAT) throw new Error('Ce JSON n\'est pas une fiche Middara (format « ' + FORMAT + ' » attendu).');
+    const deck = sanitizeDeck(o.deck, LENIENT);
+    const byId = Object.fromEntries(arr(catalog).map((c) => [c.id, c]));
+    const byName = Object.fromEntries(arr(catalog).map((c) => [c.name.toLowerCase(), c]));
+    const disc = [], unknown = [];
+    for (const x of arr(o.disciplines).map(obj)) {
+      const c = byId[x.id] || byName[str(x.name).toLowerCase()];
+      if (c) { if (!disc.some((s) => s.id === c.id)) disc.push({ id: c.id }); }
+      else if (str(x.name)) unknown.push(str(x.name));
+    }
+    deck.otherDisc = [...new Set(deck.otherDisc.concat(unknown))].slice(0, 40);
+    return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
+  }
+
+  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, deckIssues, exportDeck, importDeck };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MiddaraDeck = api;
+})(this);

@@ -1,0 +1,74 @@
+# Calculateur de dégâts Middara — conception
+
+## Pourquoi
+Pendant une partie, additionner les dés, les symboles, l'armure, le perce-armure et les effets des disciplines prend du temps et provoque des erreurs. L'appli fait cette addition à partir des faces de dés réellement obtenues.
+
+## Approche retenue
+Une page web unique (`index.html` + `calc.js`), sans dépendance :
+- en ligne, comme artifact claude.ai (https://claude.ai/artifact/Mfb8Ss49PpGnDVcyDFqUib), épinglable sur l'écran d'accueil Android depuis Chrome ;
+- en local, en double-cliquant sur `index.html` : elle fonctionne sans connexion (seules les polices décoratives changent).
+
+L'APK Android natif a été écarté : même résultat pour un simple écran, avec une réinstallation à chaque correction. Le mode hors ligne par service worker n'est pas possible dans un artifact ; la version locale le remplace.
+
+## Règles appliquées (livre de règles V1.2, p. 33, 41-55, 93 et 102)
+**Dés**
+Chaque dé est saisi par sa couleur puis sa face. Les faces viennent du tableau p. 102 : blanc, sarcelle, vert, bleu, violet, orange, rouge, gris, et le dé noir (symboles seulement, ou crâne). Le jet = somme des chiffres ; les boucliers, livres et éclats sont comptés à part.
+
+**Valeur des symboles**
+Pour chaque symbole (bouclier, éclat, livre), le joueur règle combien il vaut et s'il s'ajoute aux dégâts ou au jet, selon les capacités de son arme.
+
+**Attaque**
+1. Jet = somme des dés + bonus permanent + bonus de cette attaque + symboles convertis en jet + disciplines.
+2. Défense = Défense de la cible + boucliers de son dé noir d'esquive (crâne : +0).
+3. Crâne sur un dé noir de l'attaquant : échec automatique.
+4. Touché si jet ≥ défense ; sinon échec (contre-attaque possible).
+5. Dégâts physiques = (jet − défense) + dégâts physiques en plus + symboles convertis en dégâts + disciplines.
+6. Armure effective = max(0, armure − perce-armure). Elle retire au plus les dégâts physiques.
+7. On ajoute les dégâts magiques, qui ignorent l'armure.
+8. Résistance (p. 93) : la cible peut résister aux dégâts physiques et/ou magiques. Les dégâts de ce type (après armure pour les physiques) sont divisés par deux, arrondi au-dessus (p. 71 : « round up »).
+9. Dégâts irréductibles (saisis, ou de discipline comme Precise Strike) ajoutés à la fin : ni l'armure ni la Résistance ne les réduisent (p. 43). Sort : Résistance magique = dégâts du sort divisés par deux, arrondi au-dessus. À 0 ou en cas d'échec, l'appli signale la contre-attaque possible.
+
+**Sort**
+- Dé d'incantation (p. 33) : un seul dé, le violet imprimé ou le dé de l'amélioration qui le remplace. Si plusieurs dés non noirs sont saisis, seul le premier compte et l'appli le signale.
+- Force (p. 53) = Force du sort + ce dé + 1 par livre du dé noir si le sort est renforcé (Empower, p. 52).
+- Conviction de la cible = somme de ses dés de Conviction.
+- Le sort réussit si Conviction < Force. Sinon, 0 dégât.
+- Crâne du dé noir de renforcement : échec automatique et 3 dégâts irréductibles au lanceur (p. 52).
+- Les dégâts magiques ne sont pas réduits par l'armure.
+
+**Disciplines (Acte 1)**
+Les 109 cartes Discipline de l'Acte 1 sont listées par école (Subterfuge, Sanctus, Martial, Cruor, Assemblage). 38 ont un effet calculé ; les autres sont sélectionnables mais « sans effet » sur le calcul (déplacement, soin, condition…). Pour chaque carte :
+- le passif s'applique dès que la carte est choisie ;
+- l'exhaust s'applique seulement quand le joueur l'active ;
+- une valeur variable (SP, PA, portée, X…) se saisit dans un compteur ;
+- une carte qui lance un sort utilise Force 6 et calcule ses dégâts magiques.
+Le niveau d'une école est celui de la carte la plus haute choisie dans cette école. Les effets sont codés à partir du texte exact des cartes (voir le skill `middara-disciplines`).
+
+**Deck (fiche de personnage)**
+Chaque page porte la fiche d'un personnage : carte d'aventurier (PV, Défense, Mouvement, dé d'incantation), armes, armure, cœur, accessoire, reliques, consommables, familier, compagnon, sac, or, XP et disciplines (les mêmes que celles de la page). Limites du livre p. 24 (ITEM LIMITS) :
+- 2 mains d'armes, 1 amélioration par main (une arme à 2 mains en porte 2, p. 26) ; 1 armure, 1 cœur, 1 accessoire ; 3 reliques ; 3 consommables ; 1 familier ; 1 compagnon ; un sac de 3 objets.
+- Passifs qui donnent une stat permanente (relevés dans `items.js`, champ `pass`) : « If you do not have the HEAVY tag, Gain +1 Armor » (aucun objet équipé avec le tag HEAVY), « If your equipped Weapons do not provide an Armor Value, Gain +1 Armor », « COMBO: WARHAMMER, SHIELD — Gain +1 Armor and HEAVY » (COMBO : un autre objet équipé a le tag, p. 89 ; un seul de ces bonus), Organic Clothes (+1 PV par discipline). Les bonus temporaires (EXHAUST, « until end of turn », terrain) restent dans le texte de la carte.
+- Dés de Conviction et d'incantation (p. 25, 33) : dés de la carte d'aventurier (Conviction : 2 violets par défaut), remplacés par les « Conviction Upgrade » (2 au plus) et « Casting Upgrade » (1 au plus) des objets équipés ; on garde les meilleures. L'onglet Sort reprend le dé d'incantation et peut prendre les dés de Conviction d'un personnage d'une autre page comme cible.
+- Gigas Grip (Martial niv. 3, p. 75) : deux armes à 2 mains de mêlée ou « * » (Melee/Ranged) s'équipent comme des armes à 1 main ; jamais une arme à 2 mains à distance seule. Pour attaquer, 2 dés non noirs au choix parmi les deux armes, + 1 noir si une arme en a (le calculateur prend les 2 plus forts). Les fiches gardent ces armes même sans la discipline : c'est signalé.
+- Une arme de mêlée et une arme à distance seule ne s'équipent pas ensemble (icônes p. 89) ; les armes « * » prennent le type de l'autre.
+- Une seule copie d'une relique, équipée ou dans le sac : un doublon est signalé.
+- Une discipline de niveau N demande une discipline de niveau N−1 du même arbre : sinon c'est signalé.
+- Aventuriers de base (`adventurers.js`, images dans `adventurers/`, relevés depuis Adventurers 1p2 optimized.pdf pour la V1.2 et Adventurers.pdf pour la V1.1) : Remi, Nightingale, Rook, Zeke, au choix dans les deux versions (V1.2 par défaut). La V1.2 change la Défense (9 → 7) et la capacité de Zeke (relance d'esquive seulement sans crâne). Choisir un aventurier remplit la carte d'aventurier de la fiche : PV, Défense, Mouvement, SP par tour et maximum (Stamina Recovery Bar, p. 25), compétences, dés de Conviction et d'incantation ; l'équipement reste. Rook (Grand Physique) peut équiper 4 consommables.
+- Chaque objet équipé (armes, armure, cœur, accessoire, reliques) a ses bonus Armure, Défense, PV et Mouvement (icônes casque, bouclier rouge, cœur, botte, p. 26-27), modifiables. Stats affichées = carte d'aventurier + bonus de ces objets + améliorations nommées (Bulky, Etherium, Sentient) ; le sac ne compte pas. Le récapitulatif nomme chaque source (`statSources`). Les anciennes fiches (Armure et Défense à part sur l'armure et le cœur) sont converties à l'import.
+Cartes d'objets : `items.js` (183 cartes de l'Acte 1, V1.2, généré depuis les PDF de cartes) et `cards/` (images). Rang = celui du PDF (Mundane, Common, Uncommon) ; les cartes Unique sont classées Mundane à Rare d'après leurs dés et leur prix, avec un filtre « Unique ». Les anciennes impressions remplacées par une version V1.2 sont écartées. Choisir une carte remplit la case : mains, dés, perce-armure, symboles, Armure, Défense, PV, Mouvement ; le texte reste lisible sous l'image.
+Valeur par symbole reprise d'une carte : « +N PHYSICAL DMG » pour k symboles d'un seul type = N/k par symbole ; « +N TO THE ATK ROLL » = bonus au jet. Les capacités à plusieurs symboles différents, aux dégâts magiques ou FU restent dans le texte de la carte.
+Depuis l'onglet Deck, « Calculer une attaque » charge les armes (dés, perce-armure, symboles) et ouvre l'onglet Attaque ; « Calculer un sort » charge le dé d'incantation amélioré et ouvre l'onglet Sort. Les disciplines de la page s'appliquent dans les deux.
+Liens avec le calcul : l'onglet Attaque reprend les dés de toutes les armes équipées (« Make an Attack using your equipped Weapon(s) Combat Dice »), la somme de leur perce-armure et, pour chaque symbole, la meilleure valeur des deux armes : un symbole ne se dépense qu'une fois (« Nightingale may only spend each Symbol rolled on the Combat Dice once », exemple d'attaque p. 45) ; l'onglet Sort reprend le dé d'incantation ; la cible peut prendre la Défense et l'Armure du personnage d'une autre page.
+Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `deck.js`). L'import crée une nouvelle page ; les disciplines sont retrouvées par id ou par nom, les autres sont gardées dans « Autres disciplines ».
+
+## Écran
+- **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
+- Trois onglets, **Attaque**, **Sort** et **Deck**.
+- Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
+- **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
+- Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.
+
+## Hors périmètre
+Tirage aléatoire des dés, catalogue des cartes d'objets (les objets se saisissent à la main), disciplines des actes suivants (à ajouter carte par carte).
+- Objet tiré d'une carte : ses réglages (dés, perce-armure, bonus, valeur des symboles) sont repliés sous une ligne de stats ; « modifier » les ouvre. Objet saisi à la main : réglages visibles. Le panneau du récapitulatif défile en entier, avec une barre dorée à droite hors du cadre, au lieu de sortir de l’écran.
+- Bonus de la carte : en plus d'Armure, Défense, PV et Mouvement, chaque objet porte son amélioration de Conviction et d'incantation (`bonus.conv`, `bonus.cast`, couleur ou vide ; `null` sur une ancienne fiche = celle de la carte du catalogue). Modifiable sur l'objet, même saisi à la main ; `deckDice` garde les 2 meilleures pour la Conviction et la meilleure pour l'incantation (p. 33).

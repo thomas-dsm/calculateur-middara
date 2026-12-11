@@ -1,0 +1,254 @@
+// Moteur de calcul Middara (livre de règles V1.2, p. 41-55). Fonctions pures.
+(function (root) {
+  const n = (v) => { const x = Number(v); return Number.isFinite(x) ? Math.trunc(x) : 0; };
+  const half = (x) => Math.ceil(x / 2); // « cut a number in half, you always round up » (p. 71)
+
+  function computeAttack(i) {
+    const total = n(i.roll) + n(i.rollBonus);
+    const def = n(i.defense) + n(i.dodgeShields);
+    const autoMiss = !!i.skull;
+    const hit = !autoMiss && total >= def;
+    const margin = hit ? total - def : 0;
+    const physical = hit ? margin + n(i.physBonus) : 0;
+    const armorEff = Math.max(0, n(i.armor) - n(i.pierce));
+    const blocked = Math.min(Math.max(physical, 0), armorEff);
+    const magic = hit ? Math.max(0, n(i.magic)) : 0;
+    const irreducible = hit ? Math.max(0, n(i.irreducible)) : 0;
+    // RESISTANCE : (TYPE) (p. 93) : les dégâts de ce type sont divisés par deux, arrondi au-dessus (p. 71).
+    // Les dégâts irréductibles ne sont jamais réduits (p. 43).
+    const physLeft = Math.max(0, physical - blocked);
+    const physFinal = i.resPhys ? half(physLeft) : physLeft;
+    const magicFinal = i.resMagic ? half(magic) : magic;
+    const resist = physLeft - physFinal + magic - magicFinal;
+    const final = hit ? physFinal + magicFinal + irreducible : 0;
+    return { hit, autoMiss, total, def, margin, physical, armorEff, blocked, magic, resist, irreducible, final, counter: final === 0 };
+  }
+
+  // Sort (p. 53) : Force = X imprimé + dé d'incantation + 1 par livre du dé noir si le sort est Empower (p. 52).
+  // La cible résiste si sa Conviction est ≥ à la Force.
+  function computeSpell(i) {
+    const power = n(i.force) + n(i.castDie) + Math.max(0, n(i.books));
+    const autoFail = !!i.skull;
+    // Crâne du dé noir sur un sort : échec et 3 IRREDUCIBLE DMG au lanceur (p. 52, tableau 2 p. 38).
+    return { power, success: !autoFail && power > 0 && n(i.conviction) < power, autoFail, selfDamage: autoFail ? 3 : 0 };
+  }
+
+
+  // Faces des dés (livre de règles V1.2, p. 102, « Dice Breakdown »). v = chiffre, puis symboles.
+  const F = (v, shield = 0, book = 0, burst = 0, skull = false) => ({ v, shield, book, burst, skull });
+  // Blanc, sarcelle, vert, bleu : bouclier en haut, puis livre, 2e bouclier, éclat.
+  const famA = (b) => [F(b), F(b + 1), F(b + 2, 1), F(b + 3, 1, 1), F(b + 4, 2, 1), F(b + 5, 2, 1, 1)];
+  // Violet, orange, rouge, gris : livre d'abord, saut d'un chiffre, puis 2e livre, éclat.
+  const famB = (b) => [F(b), F(b + 1), F(b + 2, 0, 1), F(b + 4, 1, 1), F(b + 5, 1, 2), F(b + 6, 1, 2, 1)];
+  const FACES = {
+    black: [F(0, 2, 2), F(0, 1, 3), F(0, 3, 1), F(0, 4, 0), F(0, 0, 4), F(0, 0, 0, 0, true)],
+    white: famA(2), teal: famA(3), green: famA(4), blue: famA(5),
+    purple: famB(1), orange: famB(2), red: famB(3), grey: famB(4)
+  };
+
+  function readPool(pool) {
+    const r = { sum: 0, shield: 0, book: 0, burst: 0, skull: false };
+    for (const d of pool || []) {
+      const face = FACES[d && d.c] && FACES[d.c][d.f];
+      if (!face) continue;
+      r.sum += face.v; r.shield += face.shield; r.book += face.book; r.burst += face.burst;
+      if (face.skull) r.skull = true;
+    }
+    return r;
+  }
+
+  function symbolBonus(counts, cfg) {
+    const out = { dmg: 0, roll: 0 };
+    for (const k of ['shield', 'book', 'burst']) {
+      const c = (cfg || {})[k]; if (!c) continue;
+      out[c.to === 'roll' ? 'roll' : 'dmg'] += n(counts[k]) * n(c.val);
+    }
+    return out;
+  }
+
+  // Réserve d'incantation (p. 33, 52-53) : UN seul dé d'incantation, le dé imprimé ou son amélioration
+  // (l'amélioration remplace le dé, elle ne s'ajoute pas), plus le dé noir si le sort est Empower.
+  // best = chiffre du dé d'incantation (le premier dé non noir), books = livres du dé noir (+1 Force chacun),
+  // extra = dés non noirs en trop (à signaler au joueur, ils ne comptent pas).
+  function castValue(pool) {
+    let best = 0, skull = false, books = 0, dice = 0;
+    for (const d of pool || []) {
+      if (d && d.c === 'black') {
+        const face = FACES.black[d.f];
+        if (!face) continue;
+        if (face.skull) skull = true;
+        books += face.book;
+        continue;
+      }
+      if (!FACES[d && d.c]) continue;
+      dice++;
+      const face = FACES[d.c][d.f];
+      if (dice === 1 && face) best = face.v;
+    }
+    return { best, skull, books: skull ? 0 : books, extra: Math.max(0, dice - 1) };
+  }
+
+
+  // ---------- Disciplines (cartes Discipline, Acte 1) ----------
+  // Chaque carte : école, niveau, et ses effets sur le calcul.
+  //   p  : passif, appliqué automatiquement (onglet 'atk' ou 'spl')
+  //   x  : exhaust, appliqué seulement si activé
+  //   amt: valeur à saisir sur la carte {l: libellé, max}
+  //   amt2: second compteur, même format (passé en 4e argument b)
+  //   spell: la carte lance un sort de Force 6 ; dmg(ctx) = dégâts magiques
+  const L = (school, list) => list.map(([id, name, lvl, fx]) => ({ id, name, school, lvl, ...(fx || {}) }));
+  const DISCIPLINES = [
+    ...L('subterfuge', [
+      ['speed_injustice', 'Speed Injustice', 1], ['quick_blow', 'Quick Blow', 2],
+      ['cqc', 'C.Q.C.', 2, { tab: 'atk', amt: { l: 'Portée de l\'attaque (1 à 4)', max: 4, def: 1 }, x: { t: '+4 / +3 / +2 / +1 dégâts physiques selon la portée 1 à 4', f: (m, c, a) => { m.phys += [0, 4, 3, 2, 1][Math.min(4, Math.max(0, a))]; } } }],
+      ['jack_all_blades', 'Jack of All Blades', 3], ['blade_distortion', 'Blade Distortion', 2, { tab: 'atk', x: { t: 'L\'attaque ne peut pas être esquivée', f: (m) => { m.ignoreDodge = true; } } }],
+      ['overwatch', 'Overwatch', 2], ['friend_over_foe', 'Friend over Foe', 2],
+      ['precise_strike', 'Precise Strike', 3, { tab: 'atk', x: { t: '+5 dégâts irréductibles si le jet dépasse la Défense de 4 ou plus', f: (m) => { m.margin4 += 5; } } }],
+      ['profound_intuition', 'Profound Intuition', 3], ['ninjutsu', 'Ninjutsu', 3], ['fist_of_polaris', 'Fist of Polaris', 4],
+      ['false_idol', 'False Idol', 2, { tab: 'atk', x: { t: '−1 au jet d\'attaque', f: (m) => { m.roll -= 1; } } }],
+      ['down_the_masses', 'Down the Masses', 2], ['rapid_reload', 'Rapid Reload', 3],
+      ['brutal_slaughter', 'Brutal Slaughter', 4, { tab: 'atk', amt: { l: 'X : touches réussies ce tour', max: 9 }, p: { t: '+X dégâts physiques', f: (m, c, a) => { m.phys += a; } } }],
+      ['trick_shot', 'Trick Shot', 1, { tab: 'atk', x: { t: '−1 au jet, +3 dégâts physiques', f: (m) => { m.roll -= 1; m.phys += 3; } } }],
+      ['kill_messenger', 'Kill the Messenger', 1, { tab: 'atk', x: { t: 'Un dé tombé sur sa face la plus basse passe sur sa face la plus haute (hors noir)', f: (m) => { m.killMessenger = true; } } }],
+      ['murder_circus', 'Murder Circus', 1],
+      ['follow_through', 'Follow Through', 1, { tab: 'atk', amt: { l: 'PA dépensés', max: 9 }, p: { t: '+2 dégâts physiques par PA dépensé', f: (m, c, a) => { m.phys += 2 * a; } }, x: { t: 'L\'attaque ignore l\'armure', f: (m) => { m.ignoreArmor = true; } } }],
+      ['like_the_shadows', 'Like the Shadows', 1], ['shame_of_the_otaku', 'Shame of the Otaku', 1]
+    ]),
+    ...L('sanctus', [
+      ['zealous_reprisal', 'Zealous Reprisal', 3, { tab: 'spl', amt: { l: 'Résultat de vos dés de combat', max: 30 }, amt2: { l: 'Cases au-delà de l\'adjacence (0 = adjacente)', max: 9, def: 0 }, spell: (c, a, b) => Math.max(0, a - b) }],
+      ['inspiration', 'Inspiration', 4],
+      ['dimension_shift', 'Dimension Shift', 4, { tab: 'spl', amt: { l: 'Résultat d\'un dé de combat', max: 10 }, spell: (c, a) => a }],
+      ['the_only_truth', 'The Only Truth', 4], ['magic_armor', 'Magic Armor', 1], ['mend', 'Mend', 1], ['paradigm_assault', 'Paradigm Assault', 2],
+      ['greater_existence', 'Greater Existence', 3],
+      ['courage_stifle', 'Courage Stifle', 1, { tab: 'spl', amt: { l: 'Votre valeur d\'armure totale', max: 20 }, spell: (c, a) => 2 * a }],
+      ['ascension', 'Ascension', 2], ['soul_clear', 'Soul Clear', 2], ['proof_of_divinity', 'Proof of Divinity', 2],
+      ['fervor', 'Fervor', 2, { tab: 'spl', amt: { l: 'Votre valeur d\'armure totale', max: 20 }, spell: (c, a) => a }],
+      ['font_of_renewal', 'Font of Renewal', 3], ['wings_manifest', 'Wings Manifest', 3], ['from_the_grave', 'From the Grave', 2],
+      ['salvation', 'Salvation', 2], ['invincibility', 'Invincibility', 3], ['aspect', 'Aspect', 1], ['intervention', 'Intervention', 1],
+      ['guardian_angel', 'Guardian Angel', 1], ['nirvanas_mark', 'Nirvana\'s Mark', 1]
+    ]),
+    ...L('martial', [
+      ['bring_the_wrath', 'Bring the Wrath', 3],
+      ['challenge_supreme', 'Challenge Supreme', 4, { tab: 'atk', amt: { l: 'SP supplémentaires dépensés', max: 9, def: 0 }, x: { t: '+1 au jet d\'attaque', f: (m) => { m.roll += 1; } }, p: { t: '+1 au jet d\'attaque par SP supplémentaire dépensé', f: (m, c, a) => { m.roll += a; } } }],
+      ['nemesis_enforcement', 'Nemesis Enforcement', 3], ['gigas_grip', 'Gigas Grip', 3],
+      ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: '+1 éclat (le +1 aux capacités de symboles se règle dans la valeur des symboles)', f: (m) => { m.burst += 1; } } }],
+      ['will_to_live', 'Will to Live', 4], ['relentless_feign', 'Relentless Feign', 3], ['critical_defense', 'Critical Defense', 1],
+      ['fortuitous_homicide', 'Fortuitous Homicide', 1], ['blood_rage', 'Blood Rage', 2], ['physically_perfected', 'Physically Perfected', 2],
+      ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: '+1 dégât physique', f: (m) => { m.phys += 1; } } }],
+      ['living_bulwark', 'Living Bulwark', 1], ['onslaught', 'Onslaught', 2],
+      ['dead_end', 'Dead End', 2, { tab: 'atk', x: { t: '+X boucliers, X = votre niveau Martial le plus haut', f: (m, c) => { m.shield += c.lvl.martial; } } }],
+      ['promise', 'Promise', 2, { tab: 'atk', amt: { l: 'X : attaques déjà résolues contre la cible ce tour', max: 9 }, x: { t: '+X au jet d\'attaque', f: (m, c, a) => { m.roll += a; } } }],
+      ['whirlwind', 'Whirlwind', 2],
+      ['mage_breaker', 'Mage Breaker', 2, { tab: 'atk', amt: { l: 'Dé d\'incantation de la cible (résultat)', max: 10 }, x: { t: '+ le dé d\'incantation de la cible en dégâts physiques', f: (m, c, a) => { m.phys += a; } } }],
+      ['morbid_envy', 'Morbid Envy', 3, { tab: 'atk', x: { t: '+X dégâts physiques, X = votre meilleur dé de combat', f: (m, c) => { m.phys += c.maxDie; } } }],
+      ['blade_works', 'Blade Works', 1], ['anticipated_attack', 'Anticipated Attack', 1], ['chains_of_command', 'Chains of Command', 1]
+    ]),
+    ...L('cruor', [
+      ['soul_steal', 'Soul Steal', 2, { tab: 'spl', amt: { l: 'Vos dégâts totaux', max: 40 }, spell: (c, a) => Math.floor(a / 2) }],
+      ['life_grasp', 'Life Grasp', 3, { tab: 'spl', amt: { l: 'S\'infliger 6 pour +6 à la Force (0 ou 1)', max: 1 }, spell: (c) => Math.max(0, c.power - c.conviction), sf: (m, c, a) => { m.force += 6 * a; m.self += 6 * a; } }],
+      ['ineptitude', 'Ineptitude', 4, { tab: 'spl', x: { t: '−3 au jet de Conviction de la cible', f: (m) => { m.conv -= 3; } } }],
+      ['organic_liquify', 'Organic Liquify', 2, { tab: 'spl', amt: { l: 'Dé de Conviction de la cible relancé (résultat)', max: 10 }, spell: (c, a) => a }],
+      ['wretched_tether', 'Wretched Tether', 3, { tab: 'spl', spell: () => 0 }], ['sinful_privilege', 'Sinful Privilege', 3], ['soul_pact', 'Soul Pact', 3],
+      ['abbadons_subtlety', 'Abbadon\'s Subtlety', 4, { tab: 'spl', amt: { l: 'Dégâts de l\'attaque ou du sort précédent', max: 40 }, spell: (c, a) => a }],
+      ['in_secret', 'In Secret', 3], ['he_watches', 'He Watches', 4],
+      ['imbued_fear', 'Imbued Fear', 1, { tab: 'atk', x: { t: '+2 dégâts physiques', f: (m) => { m.phys += 2; } } }],
+      ['oxygen_syphon', 'Oxygen Syphon', 1, { tab: 'spl', spell: () => 0 }], ['to_faust', 'To Faust', 1], ['blood_toll', 'Blood Toll', 2],
+      ['root_the_mind', 'Root the Mind', 2, { tab: 'spl', spell: () => 0 }], ['crumbling_time', 'Crumbling Time', 1, { tab: 'spl', spell: () => 0 }],
+      ['gore_shot', 'Gore Shot', 1, { tab: 'spl', amt: { l: 'S\'infliger 2 pour +2× niv. Cruor (0 ou 1)', max: 1 }, spell: (c, a) => 2 + (a ? 2 * c.lvl.cruor : 0), sf: (m, c, a) => { m.self += 2 * a; } }],
+      ['corrosive_ideal', 'Corrosive Ideal', 1, { tab: 'spl', spell: () => 0 }],
+      ['bring_the_shadows', 'Bring the Shadows', 2, { tab: 'spl', spell: (c) => c.castBest }], ['in_dreams', 'In Dreams', 2],
+      ['blood_pact', 'Blood Pact', 2, { tab: 'atk', amt: { l: 'Dégâts irréductibles que vous vous infligez (max 2× niv. Cruor)', max: 8 }, p: { t: '+ autant de dégâts physiques', f: (m, c, a) => { const v = Math.min(a, 2 * c.lvl.cruor); m.phys += v; m.self += v; } } }],
+      ['life_tithe', 'Life Tithe', 1]
+    ]),
+    ...L('assemblage', [
+      ['possession', 'Possession', 2], ['conduit_summoning', 'Conduit Summoning', 2], ['resonance', 'Resonance', 3], ['soul_bond', 'Soul Bond', 4],
+      ['summoning', 'Summoning', 2], ['helping_hands', 'Helping Hands', 3],
+      ['tower_reversed', 'The Tower Reversed', 4, { tab: 'spl', amt: { l: 'Effets déjà sur la cible', max: 9 }, spell: (c, a) => 3 * a }],
+      ['fortune_telling', 'Fortune Telling', 2], ['the_pessimist', 'The Pessimist', 3],
+      ['felled_afterlife', 'Felled Afterlife', 4, { tab: 'spl', amt: { l: 'Jetons Énergie sur la carte (0 à 2)', max: 2 }, p: { t: '+1 à la Force avec 2 jetons Énergie', f: (m, c, a) => { if (a >= 2) m.force += 1; } } }],
+      ['ruination', 'Ruination', 2, { tab: 'spl', spell: (c) => c.castBest }], ['exalted_summoning', 'Exalted Summoning', 3],
+      ['friends_with_benefits', 'Friends with Benefits', 3], ['last_laugh', 'Last Laugh', 1], ['forebode', 'Forebode', 1],
+      ['euthanasia', 'Euthanasia', 1, { tab: 'spl', spell: () => 4 }], ['imposed_paradigm', 'Imposed Paradigm', 2, { tab: 'spl', spell: () => 0 }],
+      ['bff', 'BFF', 2], ['banished_knowledge', 'Banished Knowledge', 1], ['familiar', 'Familiar', 1], ['perfect_love', 'Perfect Love', 1],
+      ['sanctuary', 'Sanctuary', 1]
+    ])
+  ];
+  const DI = Object.fromEntries(DISCIPLINES.map((d) => [d.id, d]));
+
+  function schoolLevels(sel) {
+    const lvl = { subterfuge: 0, sanctus: 0, martial: 0, cruor: 0, assemblage: 0 };
+    for (const s of sel || []) { const d = DI[s && s.id]; if (d && d.lvl > lvl[d.school]) lvl[d.school] = d.lvl; }
+    return lvl;
+  }
+
+  // Additionne les effets des disciplines choisies pour un onglet ('atk' ou 'spl').
+  function disciplineMods(sel, tab, ctx) {
+    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, spell: null, used: [] };
+    // Part de chaque carte, pour le détail du calcul : m.by.roll = [{ name, v }], etc.
+    const BY = ['roll', 'phys', 'shield', 'burst', 'force', 'conv', 'self'];
+    m.by = Object.fromEntries(BY.map((k) => [k, []]));
+    const c = { ...(ctx || {}), lvl: schoolLevels(sel) };
+    for (const s of sel || []) {
+      const d = DI[s && s.id];
+      if (!d || d.tab !== tab) continue;
+      const a = s.amt === undefined || s.amt === null ? (d.amt && d.amt.def) || 0 : n(s.amt);
+      const b = s.amt2 === undefined || s.amt2 === null ? (d.amt2 && d.amt2.def) || 0 : n(s.amt2);
+      const before = BY.map((k) => m[k]);
+      const use = () => { if (!m.used.includes(d.name)) m.used.push(d.name); };
+      if (d.p) { d.p.f(m, c, a, b); use(); }
+      if (d.x && s.on) { d.x.f(m, c, a, b); use(); }
+      if (d.spell && s.on) { m.spell = { d, a, b }; if (d.sf) d.sf(m, c, a, b); use(); }
+      BY.forEach((k, i) => { const v = m[k] - before[i]; if (v) m.by[k].push({ name: d.name, v }); });
+    }
+    return m;
+  }
+
+  function attackWithDisciplines(inp, sel) {
+    let pool = (inp.pool || []).map((d) => ({ ...d }));
+    const pre = readPool(pool);
+    // Kill the Messenger d'abord : il change un dé, et Morbid Envy lit le résultat actuel des dés.
+    if (disciplineMods(sel, 'atk', { maxDie: 0 }).killMessenger) {
+      // Seul un dé tombé sur sa face la plus basse peut passer sur sa face la plus haute (hors noir).
+      let best = null, gain = 0;
+      for (const d of pool) {
+        if (d.c === 'black' || !FACES[d.c] || d.f !== 0) continue;
+        const g = FACES[d.c][5].v - FACES[d.c][0].v;
+        if (g > gain) { best = d; gain = g; }
+      }
+      if (best) best.f = 5;
+    }
+    let maxDie = 0;
+    for (const d of pool) { const f = FACES[d.c] && FACES[d.c][d.f]; if (f && f.v > maxDie) maxDie = f.v; }
+    const m = disciplineMods(sel, 'atk', { maxDie });
+    const p = readPool(pool);
+    p.shield += m.shield; p.burst += m.burst;
+    const sb = symbolBonus(p, inp.cfg);
+    const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
+    const dodge = m.ignoreDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
+    const args = {
+      roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
+      armor: m.ignoreArmor ? 0 : inp.armor, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: inp.pierce, magic: inp.magic, irreducible: n(inp.irr), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
+    };
+    let atk = computeAttack(args);
+    if (m.margin4 && atk.hit && atk.margin >= 4) atk = computeAttack({ ...args, irreducible: args.irreducible + m.margin4 });
+    return { atk, pool: p, sb, m, dodge, rolled: pre.sum };
+  }
+
+  function spellWithDisciplines(inp, sel) {
+    const cv = castValue(inp.castPool);
+    const convRoll = readPool(inp.convPool).sum;
+    const m0 = disciplineMods(sel, 'spl', { castBest: cv.best });
+    const force = m0.spell ? 6 : n(inp.force);
+    const conviction = Math.max(0, convRoll + m0.conv);
+    const spell = computeSpell({ force: force + m0.force, castDie: cv.best, books: cv.books, conviction, skull: cv.skull });
+    const ctx = { castBest: cv.best, power: spell.power, conviction, lvl: schoolLevels(sel) };
+    const base = m0.spell ? m0.spell.d.spell(ctx, m0.spell.a, m0.spell.b) : n(inp.spellDmg);
+    const raw = spell.success ? Math.max(0, base) : 0;
+    const damage = inp.resMagic ? half(raw) : raw;
+    return { spell, cv, convRoll, conviction, force, damage, resisted: raw - damage, selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
+  }
+
+  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.MiddaraCalc = api;
+})(this);

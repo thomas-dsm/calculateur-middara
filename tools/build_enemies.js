@@ -1,0 +1,23 @@
+// Génère enemies.js depuis tools/ennemis.txt (une ligne par carte ennemi).
+// Format : id | loot | name | subtitle | role | type | hp | def | mov | armor | dice | conv | cast | resist | immune | keywords | bar | notes
+// Dés : w blanc, p violet, t sarcelle, g vert, b bleu, o orange, r rouge, k noir, y gris, * étoile (valeur de l'invocateur).
+// Usage : node tools/build_enemies.js tools/ennemis.txt enemies.js
+const fs = require('fs');
+const [src, out] = process.argv.slice(2);
+const F = ['id', 'loot', 'name', 'sub', 'role', 'type', 'hp', 'def', 'mov', 'armor', 'dice', 'conv', 'cast', 'resist', 'immune', 'kw', 'bar', 'notes'];
+const val = (v) => (/^\d+$/.test(v) ? +v : v);
+const rows = fs.readFileSync(src, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).map((l, n) => {
+  const p = l.split('|').map((s) => s.trim());
+  if (p.length !== F.length) throw new Error('ligne ' + (n + 1) + ' : ' + p.length + ' champs au lieu de ' + F.length + ' : ' + l);
+  const o = Object.fromEntries(F.map((k, i) => [k, p[i]]));
+  for (const k of ['hp', 'def', 'mov', 'armor']) o[k] = val(o[k]);
+  if (!/^[wptgbokry*]*$/.test(o.dice) || !/^[wptgbokry*]*$/.test(o.conv)) throw new Error(o.id + ' : dés inconnus');
+  o.cat = o.id.slice(0, 2);
+  o.img = 'enemies/' + o.id + '.jpg';
+  return o;
+});
+fs.writeFileSync(out, '// Généré par tools/build_enemies.js depuis tools/ennemis.txt : ne pas modifier à la main.\n'
+  + '// Cartes ennemis du print and play V1.2 (Large Cards), une catégorie par fichier.\n'
+  + 'var MIDDARA_ENEMIES = ' + JSON.stringify(rows, null, 0).replace(/\},\{/g, '},\n{') + ';\n'
+  + 'if (typeof module !== \'undefined\' && module.exports) module.exports = MIDDARA_ENEMIES;\n');
+console.log(rows.length + ' cartes écrites dans ' + out);
