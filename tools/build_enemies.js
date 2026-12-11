@@ -1,10 +1,15 @@
 // Génère enemies.js depuis tools/ennemis.txt (une ligne par carte ennemi).
 // Format : id | loot | name | subtitle | role | type | hp | def | mov | armor | dice | conv | cast | resist | immune | keywords | bar | notes
 // Dés : w blanc, p violet, t sarcelle, g vert, b bleu, o orange, r rouge, k noir, y gris, * étoile (valeur de l'invocateur).
+// Passifs : tools/ennemis_passifs.json (même dossier que le relevé), produit par tools/passifs.py.
 // Usage : node tools/build_enemies.js tools/ennemis.txt enemies.js
 const fs = require('fs');
 const [src, out] = process.argv.slice(2);
 const F = ['id', 'loot', 'name', 'sub', 'role', 'type', 'hp', 'def', 'mov', 'armor', 'dice', 'conv', 'cast', 'resist', 'immune', 'kw', 'bar', 'notes'];
+// Passifs (nom, description) extraits des PDF par tools/passifs.py.
+const path = require('path');
+const PJ = path.join(path.dirname(src), 'ennemis_passifs.json');
+const PASS = fs.existsSync(PJ) ? JSON.parse(fs.readFileSync(PJ, 'utf8')) : {};
 const val = (v) => (/^\d+$/.test(v) ? +v : v);
 const rows = fs.readFileSync(src, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')).map((l, n) => {
   const p = l.split('|').map((s) => s.trim());
@@ -14,6 +19,7 @@ const rows = fs.readFileSync(src, 'utf8').split(/\r?\n/).filter((l) => l.trim() 
   if (!/^[wptgbokry*]*$/.test(o.dice) || !/^[wptgbokry*]*$/.test(o.conv)) throw new Error(o.id + ' : dés inconnus');
   o.cat = o.id.slice(0, 2);
   o.img = 'enemies/' + o.id + '.jpg';
+  o.pass = PASS[o.id] || [];
   return o;
 });
 fs.writeFileSync(out, '// Généré par tools/build_enemies.js depuis tools/ennemis.txt : ne pas modifier à la main.\n'

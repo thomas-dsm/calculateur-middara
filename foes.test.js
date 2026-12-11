@@ -59,3 +59,21 @@ test('libellé court : nom, rang de butin, stats', () => {
 test('quatre catégories, une par fichier de cartes', () => {
   assert.deepEqual(F.CATS.map((c) => c[0]), ['ic', 'as', 'co', 'hd']);
 });
+
+test('niveaux de butin dans l\'ordre du jeu, « Any » et vide à la fin', () => {
+  assert.deepEqual(F.LEVELS.map((l) => l[0]), ['Mundane', 'Common', 'Uncommon', 'Rare', 'Any', '']);
+  const list = [{ id: 'a', loot: 'Rare' }, { id: 'b', loot: 'Mundane' }, { id: 'c', loot: '' }, { id: 'd', loot: 'Mundane' }];
+  assert.deepEqual(F.byLevel(list).map(([k, l]) => k + ':' + l.map((e) => e.id).join('')), ['Mundane:bd', 'Rare:a', ':c']);
+  assert.deepEqual(F.filter(list, 'all', '', 'Mundane').map((e) => e.id), ['b', 'd']);
+});
+
+test('autres niveaux du même ennemi (même nom), du plus bas au plus haut', () => {
+  const list = [{ id: 'x1', name: 'Cave Sickle', loot: 'Uncommon' }, { id: 'x2', name: 'Cave Sickle', loot: 'Mundane' }, { id: 'x3', name: 'Water Loa', loot: 'Mundane' }, { id: 'x4', name: 'Cave Sickle', loot: 'Common' }];
+  assert.deepEqual(F.levels(list, list[0]).map((e) => e.id), ['x2', 'x4', 'x1']);
+});
+
+test('texte riche : dés entre crochets en carrés, gras **…**', () => {
+  const r = F.rich('1 → [wk] ; **NIMBLE**', (c) => '<' + c + '>');
+  assert.equal(r, '1 → <white><black> ; <b>NIMBLE</b>');
+  assert.equal(F.rich('a < b', (c) => c), 'a &lt; b');
+});

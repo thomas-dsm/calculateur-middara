@@ -68,6 +68,9 @@ Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `d
 - Une étoile (*) sur une carte Command, Esper ou Conduit vaut la valeur de l'aventurier invocateur (p. 72) : le champ n'est pas modifié et un avertissement le dit.
 - Les variations imprimées (Hive Mind des Cave Sickles, Défense ou Armure qui changent selon une condition) sont dans les notes de la carte : le joueur ajuste.
 - Sur les cartes, le dé sombre à contour blanc au-dessus des dés de combat est un dé noir.
+- Cartes groupées par niveau de butin (Mundane, Common, Uncommon, Rare, Any), avec un filtre par niveau ; la fiche d'un ennemi propose ses autres niveaux (même nom, figurines 1-3 / 4-6, version Conduit).
+- Passifs extraits des PDF par `tools/passifs.py` (`tools/ennemis_passifs.json`) : nom en gras, description avec les mots-clés en gras. Les icônes au milieu du texte ne sont pas reprises (voir l'image).
+- Dans les notes, les dés s'écrivent entre crochets (`[wk]`) et s'affichent en carrés de couleur ; la barre de symboles s'affiche avec les icônes bouclier, livre, éclat.
 
 ## Écran
 - **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.

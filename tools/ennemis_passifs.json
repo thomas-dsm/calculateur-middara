@@ -1,0 +1,839 @@
+{
+ "ic-01": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-02": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-03": [
+  [
+   "H2O",
+   "The Water Loa has **ARCANE** and **ELUSIVE**. The Water Loa is not affected by Water Terrain and may never choose to leave it. When the Water Loa affects an opponent with a Spell or hits an opponent with an Attack, place a Water token on the space the target occupies."
+  ]
+ ],
+ "ic-04": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ]
+ ],
+ "ic-05": [
+  [
+   "Chains of Perdition",
+   "The first time each turn the Animate hits with an Attack, **FU:** Make another Attack with the same Range and Damage Type against the same target."
+  ],
+  [
+   "Heavy Cleave",
+   "The first time each turn the Animate makes an Attack against an adjacent opponent, it will **EMPOWER** the Attack."
+  ]
+ ],
+ "ic-06": [
+  [
+   "Agile",
+   "The first time each turn the Gevaudan is Attacked, **DODGE**."
+  ],
+  [
+   "Ferocious",
+   "When the Gevaudan successfully Dodges an Attack, it Gains Courage."
+  ],
+  [
+   "Adrenaline",
+   "The first time each turn the Gevaudan can, it will **COUNTER** with a **ATK** at up to **REACH 2**."
+  ]
+ ],
+ "ic-07": [
+  [
+   "Biological Bulbs",
+   "Fragors do not provoke Break Attacks from Bulbs."
+  ],
+  [
+   "Anti-Magic Hum",
+   "While a Fragor is alive, any opponent within **SOI** of a Bulb may not Cast **SPELLS**."
+  ]
+ ],
+ "ic-08": [
+  [
+   "Aquatic",
+   "The Merk Hound is not affected by Water or Muck Terrain and will never voluntarily leave it. If it starts its turn in Water or Muck, it Gains **+2** until end of turn."
+  ],
+  [
+   "Sticky",
+   "When opponents adjacent to the Merk Hound make a Move Action, they must make a **STRENGTH 10** Check. If they fail, they may not make a Move Action."
+  ],
+  [
+   "Merk Bound",
+   "When the Merk Hound Attacks, it Gains **+2 PHYSICAL DMG** for each Merk Hound within **SOI**."
+  ],
+  [
+   "Submerged",
+   "While the Merk Hound is in Water or Muck, only Adventurers who are adjacent to a Merk Hound may draw Line of Sight or **SOI** to it."
+  ]
+ ],
+ "ic-09": [
+  [
+   "Partially Submerged",
+   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
+  ]
+ ],
+ "ic-10": [
+  [
+   "Blighted Vapor",
+   "When the Blighted Guardian is the target of a Spell or an Attack, if the Attack misses or the Spell fails to affect it, end the current Action and all Abilities. **THEN:** Inflict Disease on all adjacent opponents, **FORCE 12.**"
+  ]
+ ],
+ "ic-11": [
+  [
+   "Her Dark Majesty",
+   "The Living Oblation has **NIMBLE** and an **SOI** of **6**."
+  ]
+ ],
+ "ic-12": [
+  [
+   "Keys on Keys",
+   "The Gatekeeper has **PROTECTION** and **RESISTANCE**:. If the Gatekeeper has **20** or more Damage, it Gains **+3**."
+  ],
+  [
+   "Strange Creations",
+   "At the start of the Gatekeeper's turn, all Poppets move up to **2** spaces towards the opponent with the highest casting dice. If an opponent is within **1** they will always choose to move to that opponent's space instead."
+  ]
+ ],
+ "ic-13": [
+  [
+   "Clonal Colony",
+   "The Grotesque Effigy has **RESISTANCE: PHYSICAL DMG** and **MAGIC DMG** unless the source of the Damage is from an **AXE**."
+  ],
+  [
+   "Regrowth",
+   "The Grotesque Effigy has **CRUSH**, **UNSTOPPABLE**, **HULKING**, **COLOSSAL** and **IMMUNITY: CONDEMN**. Whenever the Grotesque Effigy is dealt Damage, add **1** Heal token to this card, to a maximum of **2**. At the start of the Grotesque Effigy's turn, use all Heal tokens on this card."
+  ]
+ ],
+ "ic-14": [
+  [
+   "Wurm Traits",
+   "The Lich Wurm has **HULKING**, **COLOSSAL**, and **IMMUNITY: CONDEMN**. While not Burrowed the Lich Wurm also has **CRUSH**."
+  ],
+  [
+   "Confusing Pheromones",
+   "If an opponents would ever make a Move Action or use Free Movement that would move them out of the Lich Wurm's **SOI**, they must pass a **PRESENCE 12** Check. If they fail this Skill Check, their current Action and Ability immediately ends."
+  ]
+ ],
+ "ic-15": [
+  [
+   "A Lifetime in the Dark",
+   "The Tortured Immortal has **PROVOKE 2**. When it is dealt Damage equal to its remaining **HP**, instead of being Defeated, it remains in play. It is Defeated at the end of its next turn. The first time each turn a Tortured Immortal can, it will **COUNTER** with a **ATK** at up to **REACH 2**."
+  ]
+ ],
+ "ic-16": [
+  [
+   "Putrid Presence",
+   "The Soul Butcher has **RELENTLESS** and **HULKING**. When an opponent casts a Spell or makes an Attack against the Soul Butcher, they may spend an **SP** before rolling to Attack or to Determine the Force of a Spell. If they do not, and the Attack misses or Spell fails to affect the Soul Butcher, end the current Action and all Abilities. **THEN:** The Soul Butcher **MOVES** towards the opponent. If the Soul Butcher to an opponent, it will make a **ATK** against that opponent instead. When an opponent ends their turn adjacent to the Soul Butcher, they are Dealt"
+  ]
+ ],
+ "ic-17": [
+  [
+   "Ghostly Mass",
+   "The Enslaved Spirit has **FLIGHT, PROTECTION** and **INCORPOREAL.**"
+  ]
+ ],
+ "ic-18": [
+  [
+   "Ghostly Mass",
+   "The Enslaved Spirit has **FLIGHT, PROTECTION** and **INCORPOREAL.**"
+  ]
+ ],
+ "ic-19": [
+  [
+   "Phantasmal Sword",
+   "The Spirit Blade has **NIMBLE**, **FLIGHT**, and **RESISTANCE: PHYSICAL DMG** The first time each turn it successfully Dodges an Attack, end the current Action and all Abilities. **THEN:** The Spirit Blade moves up to **4** spaces towards the farthest opponent within movement range. **THEN:** It makes a **ATK** against an adjacent opponent."
+  ]
+ ],
+ "ic-20": [
+  [
+   "Bag Full of Organs",
+   "The Viscera Arimid has **NIMBLE**. Opponents on the board have **-2**."
+  ]
+ ],
+ "ic-21": [
+  [
+   "Everything You Want",
+   "When the Twin Sivani are Summoned for any reason, Spawn both the Ava and Hope figures if possible. The first time each turn Ava would miss with an Attack, re-roll the Attack roll. When Attacking, Ava will always prioritize a Flanked opponent."
+  ],
+  [
+   "Best Friends",
+   "Ava has **NIMBLE, ELUSIVE,** and **PROVOKE 2**. While both Ava and Hope are on the board, they both Gain **BACKSTAB** and **RESISTANCE: MAGIC DMG**."
+  ]
+ ],
+ "ic-22": [
+  [
+   "Hallowed Hide",
+   "The Celestial Gigas has **FLIGHT**, **COLOSSAL** and **PROTECTION**."
+  ],
+  [
+   "Morbid Envy",
+   "The first time each turn the Celestial Gigas Gains a during an Attack, add an additional **PURPLE** of **PHYSICAL DMG** to the Attack."
+  ]
+ ],
+ "ic-23": [
+  [
+   "Everything You Want",
+   "When the Twin Sivani are Summoned for any reason, Spawn both the and Hope figures if possible. The first time each turn Hope would miss with an Attack, re-roll the Attack roll. When Attacking, Hope will always prioritize a Flanked opponent."
+  ],
+  [
+   "Best Friends",
+   "Hope has **NIMBLE**, **ELUSIVE**, and **PROVOKE 2**. While both Ava and Hope are on the board, they both Gain **BACKSTAB** and **RESISTANCE: MAGIC DMG**."
+  ],
+  [
+   "Resonance",
+   "The first time each turn Hope Gains a during an Attack, **FU:** Cast a **SPELL 6** against up to **2** different opponents within Hope's **SOI**. Roll Hope's Casting die, deal **MAGIC DMG** equal to the result."
+  ]
+ ],
+ "ic-24": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-25": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-26": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-27": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ]
+ ],
+ "ic-28": [
+  [
+   "H2O",
+   "The Water Loa has **ARCANE** and **ELUSIVE**. The Water Loa is not affected by Water Terrain and may never choose to leave it. When the Water Loa affects an opponent with a Spell or hits an opponent with an Attack, place a Water token on the space the target occupies."
+  ]
+ ],
+ "ic-29": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ]
+ ],
+ "ic-30": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ]
+ ],
+ "ic-31": [
+  [
+   "Chains of Perdition",
+   "The first time each turn the Animate hits with an Attack, **FU:** Make another Attack with the same Range and Damage Type against the same target."
+  ],
+  [
+   "Heavy Cleave",
+   "The first time each turn the Animate makes an Attack against an adjacent opponent, it will **EMPOWER** the Attack."
+  ]
+ ],
+ "ic-32": [
+  [
+   "Agile",
+   "The first time each turn the Gevaudan is Attacked, **DODGE**."
+  ],
+  [
+   "Ferocious",
+   "When the Gevaudan successfully Dodges an Attack, it Gains Courage."
+  ],
+  [
+   "Adrenaline",
+   "The first time each turn the Gevaudan can, it will **COUNTER** with a **ATK** at up to **REACH 2**."
+  ]
+ ],
+ "ic-33": [
+  [
+   "Agile",
+   "The Gevaudan has **PROVOKE 2** and when making an Attack it Gains **+1 TO THE ATK ROLL**. The first time each turn the Gevaudan is Attacked, **DODGE**."
+  ],
+  [
+   "Ferocious",
+   "When the Gevaudan successfully Dodges an Attack, it Gains Courage."
+  ],
+  [
+   "Adrenaline",
+   "The first time each turn the Gevaudan can, it will **COUNTER** with a **ATK** at up to **REACH 2**."
+  ]
+ ],
+ "ic-34": [
+  [
+   "Biological Bulbs",
+   "Fragors do not provoke Break Attacks from Bulbs."
+  ],
+  [
+   "Anti-Magic Hum",
+   "While a Fragor is alive, any opponent within **SOI** of a Bulb may not Cast **SPELLS**."
+  ]
+ ],
+ "ic-35": [
+  [
+   "Aquatic",
+   "The Merk Hound is not affected by Water or Muck Terrain and will never voluntarily leave it. If it starts its turn in Water or Muck, it Gains **+2** until end of turn."
+  ],
+  [
+   "Sticky",
+   "When opponents adjacent to the Merk Hound make a Move Action, they must make a **STRENGTH 10** Check. If they fail, they may not make a Move Action."
+  ],
+  [
+   "Merk Bound",
+   "When the Merk Hound Attacks, it Gains **+2 PHYSICAL DMG** for each Merk Hound within **SOI**."
+  ],
+  [
+   "Submerged",
+   "While the Merk Hound is in Water or Muck, only Adventurers who are adjacent to a Merk Hound may draw Line of Sight or **SOI** to it."
+  ]
+ ],
+ "ic-36": [
+  [
+   "Partially Submerged",
+   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
+  ]
+ ],
+ "ic-37": [
+  [
+   "Blighted Vapor",
+   "When the Blighted Guardian is the target of a Spell or an Attack, if the Attack misses or the Spell fails to affect it, end the current Action and all Abilities. **THEN:** Inflict Disease on all adjacent opponents, **FORCE 13.**"
+  ]
+ ],
+ "ic-38": [
+  [
+   "Her Dark Majesty",
+   "The Living Oblation has **NIMBLE** and an **SOI** of **6**."
+  ]
+ ],
+ "as-01": [
+  [
+   "An Old Soul",
+   "The Enslaved Spirit is brought to the board by using the Discipline Felled Afterlife. The Adventurer who controls the Enslaved Spirit's may have **2** Enslaved Spirits on the board at the same time."
+  ],
+  [
+   "Ephemeral",
+   "If the Enslaved Spirit ever takes Damage, they are Defeated."
+  ],
+  [
+   "Ghostly Mass",
+   "The Enslaved Spirit has **FLIGHT**, **PROTECTION** and **INCORPOREAL**."
+  ]
+ ],
+ "as-02": [
+  [
+   "Phantasmal Sword",
+   "Zulfiqar has **FLIGHT**, **ELUSIVE** and **RESISTANCE: PHYSICAL DMG**. The first time each turn Zulfiqar is Attacked, **DODGE** with **+1**. If this Dodge is successful, Zulfiqar may end the current Action and all Abilities. If Zulfiqar does, Zulfiqar may move up to 3 spaces and make an **ATK.**"
+  ]
+ ],
+ "as-03": [
+  [
+   "Bag Full of Organs",
+   "Eliphie has **NIMBLE**. Opponents within the Eliphie’s **SOI** have **-2**. When Eliphie pays for an ability printed on this card, she may deal herself **2 IRREDUCIBLE DMG** to reduce its **SP** cost by **1**."
+  ]
+ ],
+ "as-04": [
+  [
+   "Everything You Want",
+   "When Summoning Femke the summoner also Summons Diem. The first time each turn Femke would miss with an Attack, re-roll the Attack roll."
+  ],
+  [
+   "Best Friends",
+   "Femke has **NIMBLE**. While both Femke and Diem are on the board, they both Gain **BACKSTAB** and **RESISTANCE: MAGIC DMG**."
+  ]
+ ],
+ "as-05": [
+  [
+   "Hallowed Hide",
+   "Agares has **FLIGHT**, **COLOSSAL** and **PROTECTION**."
+  ]
+ ],
+ "as-06": [
+  [
+   "Everything You Want",
+   "When Summoning Diem the summoner also Summons Femke. The first time each turn Diem would miss with an Attack, re-roll the Attack roll."
+  ],
+  [
+   "Best Friends",
+   "Diem has **NIMBLE**. While both Femke and Diem are on the board, they both Gain **BACKSTAB** and **RESISTANCE: MAGIC DMG**."
+  ]
+ ],
+ "co-01": [
+  [
+   "Sickle Anatomy",
+   "You have **IMMUNITY: POISON** and your movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "While there are at least **2** other Cave Sickles within **SOI** you Gain **+1**, your Attacks have **+1 TO THE ATK ROLL**, and **EMPOWER**."
+  ]
+ ],
+ "co-02": [
+  [
+   "H2O",
+   "You have **ARCANE** and **ELUSIVE.** You're not affected by Water Terrain and may never choose to leave it. When the Water Loa affects an opponent with a Spell or hits an opponent with an Attack, place a Water token on the space the target occupies."
+  ],
+  [
+   "Splash",
+   "If you use this Conduit while outside of Water Terrain, place Water Terrain on the space you occupy."
+  ]
+ ],
+ "co-03": [
+  [
+   "Regeneration",
+   "During your Refresh Phase, **HEAL 2**."
+  ]
+ ],
+ "co-04": [
+  [
+   "Imposing",
+   "You have **HULKING.**"
+  ]
+ ],
+ "co-05": [
+  [
+   "Unnaturally Swift",
+   "You may make a second **MOVE** during your turn for **2 SP**."
+  ],
+  [
+   "Ferocious",
+   "When you successfully Dodge an Attack, Gain Courage."
+  ],
+  [
+   "Critical Defense",
+   "Your Attacks Gain: **FU:** Gain a Dodge token"
+  ]
+ ],
+ "co-06": [
+  [
+   "Biological Bulbs",
+   "Fragors do not provoke Break Attacks from Bulbs."
+  ]
+ ],
+ "co-07": [
+  [
+   "Aquatic",
+   "You are not affected by Water or Muck Terrain. If you start your turn in Water or Muck, you Gain **+2** until the end of turn. If you ever start your turn outside of Water or Muck, you have **-4** to your movement."
+  ],
+  [
+   "Sticky",
+   "When opponents adjacent to you make a Move Action, they must make a **STRENGTH 10** Check. If they fail, they may not make a Move Action."
+  ],
+  [
+   "Merk Bound",
+   "When you make an Attack, Gain **+2 PHYSICAL DMG** for each Merk Hound within **SOI**."
+  ]
+ ],
+ "hd-01": [
+  [
+   "Superior Sickle Anatomy",
+   "Whopper has **IMMUNITY: CONDEMN**. Whopper's movement point cost is not increased by Terrain and allies. Whopper will never attempt to Jump over Dangerous Terrain unless he is adjacent to an opponent at the start of his turn."
+  ],
+  [
+   "Rally",
+   "At the start of Whopper's turn, each Cave Sickle moves **2** spaces towards the nearest opponent."
+  ]
+ ],
+ "hd-02": [
+  [
+   "Mutated Aberration",
+   "The Warden has **IMMUNITY: CONDEMN.** During The Warden's Status Phase, **HEAL 2**."
+  ]
+ ],
+ "hd-03": [
+  [
+   "The Eyes of Magdalene",
+   "Melody has **NIMBLE**. Melody draws Line of Sight as though she occupies the same space as all Eyes of Magdalene in addition to the space she occupies. When Melody would be dealt Damage and there are still Eyes of Magdalene on the board, reduce that Damage to **0**. If Damage was reduced to **0** this way, deal **1 IRREDUCIBLE DMG** to all Eyes of Magdalene instead. After Melody is dealt Damage, place an Eye of Magdalene on the board."
+  ]
+ ],
+ "hd-04": [
+  [
+   "Artificer",
+   "Padric starts each Encounter with **4** Energy tokens. These tokens are spent to do the Actions listed below."
+  ],
+  [
+   "Royal Guardian",
+   "Whenever Padric is dealt Damage by an opponent he Gains **1** Energy token (Limit **4** )."
+  ],
+  [
+   "Critical Defense",
+   "Padric has **FU:** Gain a Dodge token."
+  ]
+ ],
+ "hd-05": [
+  [
+   "The \"Idolator\"",
+   "Padric's Combat Dice change depending on his Range from the target:"
+  ],
+  [
+   "Royal Guardian Artificer",
+   "Padric starts each Encounter with **4** Energy tokens and **2** Dodge tokens. Whenever Padric is dealt Damage by an opponent he Gains **1** Energy token (Limit 4). On his turn, he may spend **1** token to do one of the following: • You or an adjacent ally **HEALS 3**. • Remove an Effect from an ally within **SOI**. • **THROW: PURPLE**."
+  ],
+  [
+   "Critical Defense",
+   "Padric has **FU:** Gain a Dodge token."
+  ]
+ ],
+ "hd-06": [
+  [
+   "Aisling's Uncertainty",
+   "Aisling has **NIMBLE**, **ELUSIVE**, and **IMMUNITY: CONDEMN**. During her turn, whenever Aisling rolls the during an Attack, end the current Action and all Abilities. **THEN:** Roll **1** of each of the colored dice (not the **BLACK** ). Depending on the highest number rolled, consult the Special Encounter Rules."
+  ],
+  [
+   "Skirmisher",
+   "If Aisling successfully Dodges an Attack, if she hasn't dealt Damage this turn, she will **COUNTER** with a **4 ATK**."
+  ]
+ ],
+ "hd-07": [
+  [
+   "Crazed Protector",
+   "Anytime an opponent deals Damage to Aisling, they Gain the Priority Target token. Anytime Aisling would be Inflicted by a Negative Effect, roll the **BLACK**; If **4** or **4** are rolled, Nightingale Gains that Effect instead."
+  ],
+  [
+   "Friendly Face",
+   "Opponents cannot Dodge Nightingale's Attacks."
+  ]
+ ],
+ "hd-08": [
+  [
+   "Hostile Aura",
+   "Isla has **NIMBLE**. When Isla is dealt Damage by an Attack, the Attacker is dealt that much **MAGIC DMG**."
+  ]
+ ],
+ "hd-09": [
+  [
+   "Great Bounty's Blessing",
+   "Judas has **FLIGHT, ELUSIVE, COLOSSAL, PROTECTION**, and **IMMUNITY: CONDEMN**. When determining Damage, Judas will spend any rolled to add a **PURPLE** of **PHYSICAL DMG**."
+  ]
+ ],
+ "hd-10": [
+  [
+   "Defender of Hyde",
+   "The first time each turn Damocles deals Damage, he **HEALS 2**. Any time Damocles is dealt **2** or more Damage from a single source, he Gains a Vow token. When Damocles hits with an Attack, he will spend all Vow tokens he has. The first time each turn Damocles misses an Attack, re-roll his Attack roll."
+  ],
+  [
+   "Last Laugh",
+   "When Damocles, Titus, or Quinn are dealt Damage by an opponent, the source of that Damage is dealt **2 IRREDUCIBLE DMG**. When Damocles, Titus, or Quinn are dealt Damage equal to their remaining **HP**, the source of that Damage is dealt their 2 best Conviction Dice worth of **MAGIC DMG**."
+  ]
+ ],
+ "hd-11": [
+  [
+   "United We Stand",
+   "If Damocles is within **SOI** and would be dealt Damage by an opponent, Titus or Quinn, (whichever has the least Damage), will **SWAP** places with Damocles and be dealt that much **IRREDUCIBLE DMG** instead."
+  ],
+  [
+   "Phalanx",
+   "Titus has **RESISTANCE: MAGIC DMG**. While Titus is still alive, Damocles will **DODGE** the first attack made against him each turn."
+  ]
+ ],
+ "hd-12": [
+  [
+   "United We Stand",
+   "If Damocles is within **SOI** and would be dealt Damage by an opponent, Titus or Quinn, (whichever has the least Damage), will **SWAP** places with Damocles and be dealt that much **IRREDUCIBLE DMG** instead."
+  ],
+  [
+   "Phalanx",
+   "Quinn has **RESISTANCE: MAGIC DMG**. While Quinn is still alive, Damocles will **DODGE** the first attack made against him each turn."
+  ]
+ ],
+ "hd-13": [
+  [
+   "Undeterred",
+   "Damocles' unmodified maximum Stamina is **6**. The first time each turn Damocles is dealt **2** or more Damage from a single source, he Gains a Vow token."
+  ],
+  [
+   "Blood Pact",
+   "When making an Attack, Damocles may deal himself **IRREDUCIBLE DMG** up to his remaining **HP** to add the same amount of **PHYSICAL DMG** to his Attack."
+  ]
+ ],
+ "hd-14": [
+  [
+   "Rotting hulk",
+   "Blighted Hendrix has **ELUSIVE, RELENTLESS, UNSTOPPABLE**, and **IMMUNITY: CONDEMN**. When a figure ends their turn adjacent to Blighted Hendrix, deal a **PURPLE** of **MAGIC DMG** and Inflict Poison and Disease, **FORCE 11.**"
+  ],
+  [
+   "Fleshy Appendages",
+   "The first time each turn Blighted Hendrix can, he will **COUNTER** with a **6 ATK. FU: PULL 12, FORCE 13.**"
+  ]
+ ],
+ "hd-15": [
+  [
+   "Nymphology",
+   "Breeze has **RESISTANCE: MAGIC DMG**."
+  ],
+  [
+   "At Peace",
+   "When determining the Force of a Spell, Breeze may re-roll her Casting Die."
+  ]
+ ],
+ "hd-16": [
+  [
+   "Hostile Aura",
+   "When Suri is dealt Damage from an Attack, the Attacker is dealt that much **MAGIC DMG**."
+  ],
+  [
+   "Arkalla's Gift",
+   "Suri has **RESISTANCE: MAGIC DMG**."
+  ],
+  [
+   "Fleeting savageness",
+   "If an opponent dealt Damage to another ally since the end of Suri's last turn, Damage dealt to that opponent by Suri is **IRREDUCIBLE DMG**."
+  ]
+ ],
+ "hd-17": [
+  [
+   "Symbiotic Relationship",
+   "Alana and Casithus have **SYMBIOTIC, HULKING, COLOSSAL,** and **IMMUNITY: CONDEMN**. While **not** Burrowed they also have **CRUSH** While **not** Burrowed, the first time each turn Alana can, she will **COUNTER** with a **6 ATK. FU: PUSH X,** where **X** is equal to the Dama ge dealt and Inflict Poison and Disease, **FORCE 12**."
+  ],
+  [
+   "Hemlock & Seir",
+   "Alana has an **SOI** of **6**."
+  ],
+  [
+   "Gloomy Domain",
+   "While Alana is alive, Disciplines controlled by opponents that have no **SP** condition cost printed on the left side, have a condition cost of **SP**. This does not affect Passive Abilities printed on these Disciplines."
+  ]
+ ],
+ "hd-18": [
+  [
+   "Wurm Traits",
+   "Alana and Casithus have **SYMBIOTIC, HULKING, COLOSSAL,** and **IMMUNITY: CONDEMN**. While **not** Burrowed they also have **CRUSH**"
+  ],
+  [
+   "Confusing Pheromones",
+   "If an opponents would ever make a Move Action or use Free Movement that would move them out of the Casithus' **SOI**, they must pass a **PRESENCE 12** Check. If they fail this Skill Check, their current Action and Ability immediately ends."
+  ]
+ ],
+ "hd-19": [
+  [
+   "Resolute Mend",
+   "Zafir has **RESISTANCE: MAGIC DMG**. When an opponent within Zafir's **SOI** is Defeated, he Gains a Heal token. At the start of each Encounter, if Zafir has less than **2** Heal tokens, he Gains **2** Heal tokens."
+  ]
+ ],
+ "hd-20": [
+  [
+   "Hemlock, Seir, and Toth",
+   "Brea has **NIMBLE, ELUSIVE,** and an **SOI** of **6**."
+  ],
+  [
+   "Aura of Cynicism",
+   "When an opponent within Brea's **SOI** fails a Conviction Check by **3** or more, Inflict Darkness and Condemn."
+  ]
+ ],
+ "hd-21": [
+  [
+   "Kaihi Jutsu",
+   "Ezra has **BACKSTAB** and **ELUSIVE**. His movement point cost is not increased by Terrain or allies and he ignores Armor while Flanking."
+  ],
+  [
+   "Cleansing blade",
+   "During the Follow Up step of each of his Attacks, Ezra may spend to remove a Negative Effect from an ally anywhere on the board."
+  ]
+ ],
+ "hd-22": [
+  [
+   "Wooden Aegis",
+   "The first time each turn Ursy is Attacked, she Gains **+3** during that Attack."
+  ],
+  [
+   "Eager Rescuer",
+   "Ursy Gains **+2** for each Objective token on her card."
+  ]
+ ],
+ "hd-23": [
+  [
+   "Otherworldly Intuition",
+   "Echo has **NIMBLE** and **ELUSIVE**. The first time each turn she successfully Dodges an Attack, end the current Action and all Abilities. **THEN:** Echo moves up to **6** spaces towards the farthest opponent within movement range. **THEN:** She makes a **ATK** against an adjacent opponent."
+  ]
+ ],
+ "hd-24": [
+  [
+   "All Stitched Up",
+   "The Soul Stitcher has **ARCANE** and **IMMUNITY: CONDEMN, POISON, PARALYZE**. Each time the Soul Stitcher can, it will **COUNTER** with a **6 ATK**. While the Soul Stitcher is on the board, Echo has **IMMUNITY: EFFECTS**."
+  ]
+ ],
+ "hd-25": [
+  [
+   "Hemlock and Seir",
+   "Brea has **NIMBLE, ELUSIVE,** and an **SOI** of **6**."
+  ],
+  [
+   "Aura of Cynicism",
+   "When an opponent within Brea's **SOI** fails a Conviction Check by **3** or more, Inflict Darkness and Condemn."
+  ]
+ ],
+ "hd-26": [
+  [
+   "Kaihi Jutsu",
+   "Ezra has **BACKSTAB** and **ELUSIVE**. His movement point cost is not increased by Terrain or allies and he ignores Armor while Flanking. Each time Ezra **DODGE**. During this Dodge, if he doesn't roll, add **+1** to the result."
+  ],
+  [
+   "Cleansing Dagger",
+   "During the Follow Up step of each Attack, Ezra will spend to remove a Negative Effect from an ally anywhere on the board."
+  ]
+ ],
+ "hd-27": [
+  [
+   "Inspiring Presence",
+   "Zafir has **RESISTANCE: MAGIC DMG**. The first time each turn Zafir hits an opponent with an Attack, an ally within **SOI** Gains Courage If this ally has Courage, they Gain Barrier instead."
+  ],
+  [
+   "Zealot Drive",
+   "The first time each turn Zafir misses an Attack or fails a Conviction Check, he re-rolls all dice rolled. All Attacks made by allies within Zafir's **SOI** add the target's Casting die when determining Damage."
+  ]
+ ],
+ "hd-28": [
+  [
+   "Smouldering Soul",
+   "The Obscene Rescindo has **CRUSH** and **IMMUNITY: POISON, CONDEMN**. When the Obscene Rescindo deals Damage, it **HEALS** equal to the Damage dealt."
+  ],
+  [
+   "Maddening gaze",
+   "When an opponent starts their turn adjacent or not within **SOI** of the Obscene Rescindo, the Obscene Rescindo casts a **SPELL 6** against that opponent. Inflict Condemn. Opponents Flanking the Obscene Rescindo cannot be targeted by this Spell. Opponents that fail the Conviction Check associated with this Spell by **4** or more are not Inflicted with Condemn, but instead must spend **1 SP** to **MOVE** towards the Obscene Rescindo. This counts as their Move Action for the turn. If they do not have **1 SP** to spend they still Move, but recover **1** less **SP** during their Refresh Phase."
+  ]
+ ],
+ "hd-29": [
+  [
+   "Smouldering Soul",
+   "The Obscene Rescindo has **CRUSH** and **IMMUNITY: POISON**, **CONDEMN**. When the Obscene Rescindo deals Damage, it **HEALS** equal to the Damage dealt."
+  ],
+  [
+   "Maddening gaze",
+   "When an opponent starts their turn within **SOI** of the Obscene Rescindo, the Obscene Rescindo casts a **SPELL 6** against that opponent. Inflict Condemn. Non-adjacent opponents that fail the Conviction Check associated with this Spell are **PULLED 4**."
+  ]
+ ],
+ "hd-30": [
+  [
+   "Blink",
+   "The Ancient Pixies have **FLIGHT**. Each time an Attack misses or a Spell fails to affect an Ancient Pixie, end the current Action and all Abilities. **THEN:** Roll a **PURPLE** and place the Ancient Pixie on the Objective token corresponding to the number rolled: **1 = BLUE, 2 = RED, 3 = GREEN, 5 = YELLOW, 6 = ORANGE, 7 = PURPLE** If there is another figure in the space with the token, re-roll."
+  ]
+ ],
+ "hd-31": [
+  [
+   "Hulking Putrescence",
+   "Daedalus has **HULKING, COLOSSAL, RELENTLESS, UNSTOPPABLE,** and **IMMUNITY: CONDEMN**. When an opponent ends their turn within Daedalus's **SOI**, they are Dealt **2 MAGIC DMG**. If the opponent is adjacent, Deal **4 MAGIC DMG** instead. **FORCE 13.**"
+  ]
+ ],
+ "hd-32": [
+  [
+   "Aura of Sorrow",
+   "The Shadow Lord has **HULKING, COLOSSAL, CRUSH, UNSTOPPABLE, PROTECTION**, and **IMMUNITY: NEGATIVE EFFECTS**. The Shadow Lord only uses Line of Sight when determining the target of a Spell. When an opponent ends their turn adjacent to the Shadow Lord, Inflict When an opponent ends their turn within the Shadow Lord’s Line of Sight, they are Inflicted with Disease, **FORCE 15**."
+  ]
+ ],
+ "hd-33": [
+  [
+   "Oblation Guard",
+   "The first time each turn the Subjugated Oblation deals Damage, she **HEALS 4**. Any time she is dealt **3** or more Damage from a single source, she Gains a Vow token. When the Subjugated Oblation hits with an Attack she will spend all Vow tokens she has. The first time each turn the Subjugated Oblation misses an Attack, re-roll her Attack roll."
+  ],
+  [
+   "Last Laugh",
+   "The first time each turn the Subjugated Oblation or one of her Oblation Guardians is dealt Damage, the source of that Damage is dealt **2 IRREDUCIBLE DMG**. When the Subjugated Oblation or one of her Oblation Guardians is dealt Damage equal to their remaining the source of that Damage is dealt their **2** best Conviction Dice worth of **MAGIC DMG**."
+  ]
+ ],
+ "hd-34": [
+  [
+   "United We Stand",
+   "If the Subjugated Oblation is within **SOI** and would be dealt Damage by an opponent, whichever Sivani Guardian has the least Damage will **SWAP** places with her and be dealt that much **IRREDUCIBLE DMG** instead."
+  ],
+  [
+   "Phalanx",
+   "Both Sivani Guardians have **RESISTANCE: PHYSICAL DMG**. While a Sivani Guardian is still on the board, the Subjugated Oblation will **DODGE** the first attack made against her each turn."
+  ]
+ ],
+ "hd-35": [
+  [
+   "United We Stand",
+   "If the Subjugated Oblation is within **SOI** and would be dealt Damage by an opponent, whichever Sivani Guardian has the least Damage will **SWAP** places with her and be dealt that much **IRREDUCIBLE DMG** instead."
+  ],
+  [
+   "Phalanx",
+   "Both Sivani Guardians have **RESISTANCE: PHYSICAL DMG**. While a Sivani Guardian is still on the board, the Subjugated Oblation will **DODGE** the first attack made against her each turn."
+  ]
+ ],
+ "hd-36": [
+  [
+   "Uncertain Revenge",
+   "During Aisling's Action Phase, when she rolls the, she may treat it as blank."
+  ]
+ ],
+ "hd-37": [
+  [
+   "Artificer",
+   "When Padric uses a Consumable's **DISCARD** Ability, make a **LORE 10** check. If he succeeds, instead of discarding the Consumable, move it to the Party Stash."
+  ]
+ ],
+ "hd-38": [],
+ "hd-39": [
+  [
+   "Unimaginable Tragedy",
+   "Damocles has a unmodified maximum Stamina of **6.**"
+  ]
+ ],
+ "hd-40": [
+  [
+   "Cracked",
+   "Echo may deal herself **2 IRREDUCIBLE DMG** to Gain **+1 SP.**"
+  ]
+ ],
+ "hd-41": [
+  [
+   "Divine Providence",
+   "When Zafir is dealt **3** or more Damage by an opponent, an ally within **SOI** may Gain an Intervention token. Adventurers may not exceed **1** Intervention token each."
+  ]
+ ],
+ "hd-42": [
+  [
+   "Magical Persona",
+   "When Shayliss makes a Conviction Check, she may re-roll her roll."
+  ]
+ ],
+ "hd-43": [
+  [
+   "Blighted Fortitude",
+   "The Blighted Terror has **IMMUNITY: CONDEMN**. When the Blighted Terror is the target of a Spell or an Attack, if the Attack misses or the Spell fails to affect it, end the current Action and all Abilities. Then, Inflict Disease on all adjacent opponents, **FORCE 12.**"
+  ]
+ ],
+ "hd-44": [
+  [
+   "Ichorous Fortitude",
+   "The Blighted Brute has **HULKING**, **RESISTANCE: ATKS**, and **IMMUNITY: CONDEMN**. When the Blighted Brute is dealt Damage, a Muck token is placed on each space adjacent opponents occupy."
+  ]
+ ]
+}

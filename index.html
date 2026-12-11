@@ -195,6 +195,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct:hover,.ct:focus-visible{border-color:var(--gold)}
 .ct:disabled{opacity:.4;cursor:not-allowed}
 .foecats{flex-wrap:wrap;overflow:visible;margin:4px 0 8px}
+#foeLvl .pg{min-height:38px;font-size:15px}
+.lvh{grid-column:1/-1;margin:8px 0 0;padding-bottom:2px;border-bottom:2px solid var(--gold);font:700 17px Cinzel,serif;color:var(--red)}
+.lvh small{color:var(--soft);font:14px "Alegreya Sans",sans-serif}
+.flv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.flv span{color:var(--red);font:700 13px Cinzel,serif}
+.flv .pg{min-height:36px;padding:0 12px;font-size:14px}
+.fpass{margin:6px 0;padding:6px 8px;border-left:3px solid var(--gold);background:var(--panel);border-radius:0 8px 8px 0}
+.fpass .fpt{color:var(--red);font:700 13px Cinzel,serif}
+.fpass p{margin:4px 0 0;font-size:15px;line-height:1.35}
+.ctext .fpass b,.ctext .fkv b{display:inline;font:700 15px "Alegreya Sans",sans-serif}
+.ctext .fpass p > b:first-child{font:700 15px Cinzel,serif;color:var(--ink)}
+.fkv .bars{display:inline-flex;vertical-align:middle;margin:0}
+.fkv .dsq{text-align:center;font:700 12px/15px sans-serif}
 #foeQ{width:100%;margin-bottom:8px}
 .cgrid.foes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none;overflow:visible}
 .ct.foe img{aspect-ratio:1248/1048}
@@ -307,6 +320,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
       <fieldset><legend>Ennemis</legend>
         <p class="note" style="margin:0 0 6px">Une catégorie par fichier de cartes (Large Cards V1.2). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.</p>
         <div class="pages foecats" id="foeCats" aria-label="Catégorie d'ennemis"></div>
+        <div class="pages foecats" id="foeLvl" aria-label="Niveau de butin"></div>
         <input class="tx" id="foeQ" placeholder="Chercher un nom, un type, un mot-clé…" aria-label="Chercher un ennemi" autocomplete="off">
         <div class="cgrid foes" id="foeGrid"></div>
       </fieldset>
@@ -816,7 +830,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
 
   // ---- Ennemis : cartes Large Cards V1.2, une catégorie par fichier (foes.js, enemies.js) ----
   const FO = MiddaraFoes, EN = MIDDARA_ENEMIES, END = Object.fromEntries(EN.map((e) => [e.id, e]));
-  let foeCat = 'ic';
+  let foeCat = 'ic', foeLvl = 'all';
   try { foeCat = localStorage.getItem(KEY + '-foecat') || 'ic'; } catch (e) {}
   if (foeCat !== 'all' && !FO.CATS.some((c) => c[0] === foeCat)) foeCat = 'ic';
   const dsqs = (a) => a.map((c) => (c === '*' ? '<i class="dsq" style="--dc:var(--panel)" title="Dé de l\'invocateur" role="img" aria-label="dé de l\'invocateur">*</i>' : dsq(c))).join('') || '<span class="muted">aucun</span>';
@@ -832,7 +846,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
       : 'Défense ' + (t.defense ?? '?') + ' · Armure ' + (t.armor ?? '?') + (t.resPhys ? ' · Résistance physique' : '') + (t.resMagic ? ' · Résistance magique' : '');
     return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
   }
-  const foeOpts = () => '<option value="">Choisir…</option>' + FO.CATS.map(([k, n]) => '<optgroup label="' + n + '">' + EN.filter((e) => e.cat === k).map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>').join('');
+  const foeOpts = () => '<option value="">Choisir…</option>' + FO.CATS.map(([k, n]) => FO.byLevel(EN.filter((e) => e.cat === k)).map(([l, list]) => '<optgroup label="' + n + ' · ' + Object.fromEntries(FO.LEVELS)[l] + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>').join('')).join('');
   $('foeSelA').innerHTML = foeOpts(); $('foeSelS').innerHTML = foeOpts();
   // Cible d'une attaque : Défense, Armure, Résistances sans condition (p. 93). Une valeur étoile laisse le champ tel quel.
   function foeToAtk(id) {
@@ -850,23 +864,46 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
   $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
   $('foeSelS').addEventListener('change', () => { foeToSpl($('foeSelS').value); $('foeSelS').value = ''; });
 
+  // Barre de symboles : S bouclier, K livre, B éclat (en icônes), « * » = valeur de l'invocateur, (n) = nombre imprimé sur l'icône.
+  const BSYM = { S: 'shield', K: 'book', B: 'burst' };
+  function foeBarH(bar) {
+    if (!bar) return '';
+    return '<span class="bars">' + bar.split(/\s*;\s*/).filter(Boolean).map((x) => {
+      const m = x.match(/^((?:[SKB](?:\*|\(\d\))?[+ ]?)+?)(?:\s+(.+))?$/); if (!m) return '<span class="bar1">' + esc(x) + '</span>';
+      const ic = m[1].replace(/[+ ]/g, '').match(/[SKB](\*|\(\d\))?/g).map((t) => (t[1] === '(' ? t[2] : '') + IC[BSYM[t[0]]] + (t[1] === '*' ? '*' : '')).join('');
+      return '<span class="bar1">' + ic + (m[2] ? ' ' + esc(m[2]) : '') + '</span>'; }).join('') + '</span>';
+  }
+  const LVN = Object.fromEntries(FO.LEVELS);
+  const foeCard = (e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + '</small><small>PV ' + stv(e.hp) + ' · Déf ' + stv(e.def) + ' · Arm ' + stv(e.armor) + '</small></button>';
   function drawFoes() {
     const q = $('foeQ').value;
     $('foeCats').innerHTML = FO.CATS.concat([['all', 'Toutes']]).map(([k, n]) => '<button type="button" class="pg" data-fcat="' + k + '" aria-current="' + (foeCat === k) + '">' + n + ' <small>' + (k === 'all' ? EN.length : EN.filter((e) => e.cat === k).length) + '</small></button>').join('');
-    const list = FO.filter(EN, foeCat, q);
-    $('foeGrid').innerHTML = list.map((e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + '</small><small>PV ' + stv(e.hp) + ' · Déf ' + stv(e.def) + ' · Arm ' + stv(e.armor) + '</small></button>').join('')
+    const inCat = FO.filter(EN, foeCat, '');
+    const lv = [['all', 'Tous niveaux']].concat(FO.byLevel(inCat).map(([k, l]) => [k, LVN[k]]));
+    if (!lv.some(([k]) => k === foeLvl)) foeLvl = 'all';
+    $('foeLvl').innerHTML = lv.map(([k, n]) => '<button type="button" class="pg" data-flvl="' + k + '" aria-current="' + (foeLvl === k) + '">' + n + '</button>').join('');
+    // Cartes groupées par niveau de butin (Mundane → Rare), un titre par niveau.
+    const groups = FO.byLevel(FO.filter(EN, foeCat, q, foeLvl));
+    $('foeGrid').innerHTML = groups.map(([k, l]) => '<h3 class="lvh">' + LVN[k] + ' <small>' + l.length + '</small></h3>' + l.map(foeCard).join('')).join('')
       || '<p class="note">Aucune carte ne correspond.</p>';
     const e = END[pg.foe];
     $('foeBox').hidden = !e;
     if (!e) { $('foeBody').innerHTML = ''; return; }
     const t = FO.target(e), kv = (k, v) => (v ? '<p class="fkv"><span>' + k + '</span>' + v + '</p>' : '');
     const cast = String(e.cast || '').replace(/^-/, '');
+    const rich = (x) => FO.rich(x, (c) => (c === '*' ? '*' : dsq(c)));
+    const sib = FO.levels(EN, e);
+    // Étiquette d'un niveau : le niveau (ou la catégorie si la carte n'en a pas), puis les figurines si deux cartes ont le même niveau.
+    const sibLab = (o, all) => (o.loot ? LVN[o.loot] : FO.CATS.find((c) => c[0] === o.cat)[1]) + (o.loot && all.filter((x) => x.loot === o.loot && x.cat === o.cat).length > 1 ? ' · fig. ' + ((String(o.notes).match(/[Ff]igurines? (\d+(?:-\d+)?)/) || [])[1] || o.id.slice(3)) : '') + (o.loot && o.cat !== e.cat ? ' · ' + FO.CATS.find((c) => c[0] === o.cat)[1] : '');
     $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + '" aria-label="Agrandir la carte"><img src="' + e.img + '" alt="' + esc(e.name) + '"></button><div class="ctext">'
-      + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && 'Type : ' + e.type, e.loot && 'Butin : ' + e.loot, FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
+      + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && 'Type : ' + e.type, e.loot && 'Niveau : ' + LVN[e.loot], FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
+      + (sib.length > 1 ? '<div class="flv"><span>Niveaux</span>' + sib.map((o) => '<button type="button" class="pg" data-foe="' + o.id + '" aria-current="' + (o.id === e.id) + '">' + esc(sibLab(o, sib)) + '</button>').join('') + '</div>' : '')
       + '<div class="fst"><div><small>PV</small><b>' + stv(e.hp) + '</b></div><div><small>Défense</small><b>' + stv(e.def) + '</b></div><div><small>Mouvement</small><b>' + stv(e.mov) + '</b></div><div><small>Armure</small><b>' + stv(e.armor) + '</b></div></div>'
       + kv('Dés de combat', '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + kv('Conviction', '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
       + kv('Incantation', cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : 'aucune (ne lance pas de sort)')
-      + kv('Résistance', esc(e.resist)) + kv('Immunité', esc(e.immune)) + kv('Mots-clés', esc(e.kw)) + kv('Symboles', esc(e.bar)) + kv('Notes', esc(e.notes))
+      + kv('Résistance', esc(e.resist)) + kv('Immunité', esc(e.immune)) + kv('Mots-clés', esc(e.kw)) + kv('Symboles', foeBarH(e.bar))
+      + (e.pass && e.pass.length ? '<div class="fpass"><span class="fpt">Passifs (Passive)</span>' + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
+      + kv('Notes', rich(e.notes))
       + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + ' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>' : '')
       + '</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button></div>';
   }
@@ -881,6 +918,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
   }
   $('foeCats').addEventListener('click', (e) => { const b = e.target.closest('[data-fcat]'); if (!b) return; foeCat = b.dataset.fcat; try { localStorage.setItem(KEY + '-foecat', foeCat); } catch (err) {} drawFoes(); });
   $('foeQ').addEventListener('input', drawFoes);
+  $('foeLvl').addEventListener('click', (e) => { const b = e.target.closest('[data-flvl]'); if (!b) return; foeLvl = b.dataset.flvl; drawFoes(); });
   $('foeGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-foe]'); if (!b) return;
     pg.foe = b.dataset.foe; drawFoes(); update(); $('foeBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -888,6 +926,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
   $('foeBody').addEventListener('click', (e) => {
     const z = e.target.closest('[data-zoomsrc]');
     if (z) { $('zoomImg').src = z.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden'; return; }
+    const lb = e.target.closest('[data-foe]'); if (lb) { pg.foe = lb.dataset.foe; drawFoes(); update(); return; }
     if (e.target.closest('#foeAtk')) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); }
     if (e.target.closest('#foeSpl')) { foeToSpl(pg.foe); show('spl'); window.scrollTo(0, 0); }
   });
