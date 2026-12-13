@@ -395,3 +395,16 @@ test('familier tiré d\'une carte : ses icônes comptent (Animism +4 PV, Tatva +
   // Ancienne fiche : familier saisi à la main, sans carte.
   assert.deepEqual(D.sanitizeDeck({ familiar: { name: 'Chat', note: 'x' } }).familiar, { name: 'Chat', note: 'x', card: '', bonus: { armor: 0, def: 0, hp: 0, mov: 0, conv: null, cast: null } });
 });
+
+test('cartes à 2 côtés : le dos est une carte à part (Dweller\'s Long Sword à 2 mains, reliques des baguettes…)', () => {
+  const by = (n) => ITEMS.find((i) => i.name === n);
+  const dw = by("Dweller's Long Sword (à 2 mains)");
+  assert.deepStrictEqual([dw.hands, dw.dice], [2, ['green', 'green']]);
+  assert.strictEqual(by('Long Sword (à 2 mains)').hands, 2);
+  assert.strictEqual(by('Wand of Coiled Fragments (côté relique)').type, 'relic');
+  const cp = by('Chain Pick (côté retourné)');
+  assert.deepStrictEqual([cp.dice, cp.range], [['black', 'red', 'green'], 4]);
+  for (const n of ['Wand of Missiles (côté relique)', 'Magic Tome (côté retourné)', 'Deflection Core (côté retourné)', 'Wand of Hindsight (côté relique)',
+    'Boneshaker, The Monster Beneath (côté retourné)', 'Blue Stone Boomer (côté retourné)', 'Blooming Tome (côté retourné)', 'Radiant Septum Ring (côté retourné)',
+    'Chained Grimiore of Perdition (côté retourné)', 'Etched Console (côté retourné)']) assert.ok(by(n), n);
+});
