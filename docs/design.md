@@ -65,7 +65,7 @@ Liens avec le calcul : l'onglet Attaque reprend les dés de toutes les armes éq
 Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `deck.js`). L'import crée une nouvelle page ; les disciplines sont retrouvées par id ou par nom, les autres sont gardées dans « Autres disciplines ».
 
 ### Effets (p. 95)
-Sélecteur « Effets (Effects) » sous les bonus / malus de l'onglet Attaque, et dans l'onglet Sort. La liste (`pg.fx`) est commune aux deux onglets et gardée d'une attaque à l'autre.
+Deux sélecteurs « Effets » : effets sur vous sous les bonus / malus, effets sur la cible dans le cadre Cible (onglets Attaque et Sort). La liste (`pg.fx`) est commune aux deux onglets et gardée d'une attaque à l'autre.
 - Darkness sur vous : « You have -1 to Attack rolls » → −1 au jet. Darkness sur la cible : « You may not DODGE » → esquive annulée.
 - Courage (vous) : « When making an ATK Gain [bouclier] and [livre] » → +1 bouclier, +1 livre, valorisés selon la valeur des symboles.
 - Barrier (cible) : « +1 [Armure] ».
