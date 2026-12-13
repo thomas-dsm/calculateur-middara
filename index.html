@@ -213,6 +213,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct small{color:var(--soft);font-size:12px}
 .ct:hover,.ct:focus-visible{border-color:var(--gold)}
 .ct:disabled{opacity:.4;cursor:not-allowed}
+/* Loupe d'une carte du sélecteur : agrandit la carte sans la choisir. */
+.ctw{position:relative;display:flex}
+.ctw > .ct{flex:1;min-width:0}
+.zm{position:absolute;top:9px;right:9px;width:34px;height:34px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;background:var(--panel);color:var(--ink);cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.zm svg{width:17px;height:17px}
+.zm:hover,.zm:focus-visible{background:var(--gold);color:var(--bg)}
 .foecats{flex-wrap:wrap;overflow:visible;margin:4px 0 8px}
 #foeLvl .pg{min-height:38px;font-size:15px}
 .fgrp{margin:6px 0 0;border-bottom:1px solid var(--edge)}
@@ -499,10 +505,11 @@ main.full .resw{display:none}
   const KEY = 'middara-calc-v3';
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseInt($(id).value, 10) || 0;
+  // Ordre de puissance du livre (Conviction and Casting Ratings) : violet 1 … bleu 8 ; le noir (Empower) à la fin.
   const COLORS = [
-    ['black', T('Noir'), '#2c2a27', '#fff'], ['white', T('Blanc'), '#ffffff', '#1d1a17'], ['teal', T('Sarcelle'), '#17b0b0', '#0d2b2b'],
-    ['green', T('Vert'), '#8cc63f', '#1f2d0c'], ['blue', T('Bleu'), '#2f63b5', '#0d1a33'], ['purple', T('Violet'), '#6f5fb0', '#fff'],
-    ['orange', 'Orange', '#f06a1c', '#fff'], ['red', T('Rouge'), '#ae2050', '#fff'], ['grey', T('Gris'), '#5d6e78', '#fff']];
+    ['purple', T('Violet'), '#6f5fb0', '#fff'], ['white', T('Blanc'), '#ffffff', '#1d1a17'], ['orange', 'Orange', '#f06a1c', '#fff'],
+    ['teal', T('Sarcelle'), '#17b0b0', '#0d2b2b'], ['red', T('Rouge'), '#ae2050', '#fff'], ['green', T('Vert'), '#8cc63f', '#1f2d0c'],
+    ['grey', T('Gris'), '#5d6e78', '#fff'], ['blue', T('Bleu'), '#2f63b5', '#0d1a33'], ['black', T('Noir'), '#2c2a27', '#fff']];
   const CI = Object.fromEntries(COLORS.map((c) => [c[0], c]));
   const IC = {
     shield: '<svg viewBox="0 0 16 16"><path d="M2 1h12v8c0 3-3 5-6 6.5C5 14 2 12 2 9z"/></svg>',
@@ -517,7 +524,7 @@ main.full .resw{display:none}
   const blank = (name) => ({
     name, view: 'atk', deck: MD.blankDeck(), ifx: {}, pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
-    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0,
+    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
     // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
     dFoe: null, defPool: [], dDodge: null, dsit: [], dfx: [], dRollBonus: 0, dDefense: 0, dDodgeUp: 0, dArmor: 0, dReduce: 0, dResPhys: false, dResMagic: false, dPhys: 0, dPierce: 0, dMagic: 0, dIrr: 0
   });
@@ -828,6 +835,8 @@ main.full .resw{display:none}
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
   }
   function closeOv() { $('cardOv').hidden = true; $('zoomOv').hidden = true; document.body.style.overflow = ''; picking = null; }
+  // Bouton loupe posé sur l'image d'une carte du sélecteur.
+  const zmB = (img, name) => '<button type="button" class="zm" data-zoomsrc="' + img + T('" aria-label="Agrandir la carte ') + esc(name) + T('" title="Agrandir la carte">') + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>';
   function drawPicker2() {
     const p = picking; if (!p) return;
     const q = $('ovQ').value.trim().toLowerCase();
@@ -836,7 +845,7 @@ main.full .resw{display:none}
       $('ovTier').innerHTML = [['1.2', T('V1.2 (actuelle)')], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
       // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
       const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
-      const card = (a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small>' + chap(a) + '<small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>';
+      const card = (a) => '<div class="ctw"><button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small>' + chap(a) + '<small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>' + zmB(a.img, a.name) + '</div>';
       // Anti-spoiler : un aventurier de l'histoire reste caché (ni image, ni nom) tant qu'on ne l'a pas révélé.
       // Une recherche ne fait apparaître un aventurier caché que si elle porte sur son nom.
       // Initiales seules (« A. D. ») : on reconnaît son personnage sans voir le nom des autres.
@@ -847,7 +856,7 @@ main.full .resw{display:none}
       const shown = story.filter((a) => (spoilOk.has(a.id) ? hit(a) : !q || a.name.toLowerCase().includes(q)));
       const anyOpen = story.some((a) => spoilOk.has(a.id));
       $('ovGrid').innerHTML = base.filter(hit).map(card).join('')
-        + (shown.length ? T('<p class="ghead">Aventuriers de l\'histoire') + (anyOpen ? T('<button type="button" class="btn2 sm" data-spoil="hide">Tout cacher</button>') : '') + (story.some((a) => !spoilOk.has(a.id)) ? T('<button type="button" class="btn2 sm" data-spoil="all">Tout révéler</button>') : '') + T('<small>Classés dans l\'ordre où ils rejoignent le groupe. Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir.</small></p>')
+        + (shown.length ? T('<p class="ghead">Aventuriers de l\'histoire') + (anyOpen ? T('<button type="button" class="btn2 sm" data-spoil="hide">Tout cacher</button>') : '') + (story.some((a) => !spoilOk.has(a.id)) ? T('<button type="button" class="btn2 sm" data-spoil="all">Tout révéler</button>') : '') + T('<small>Classés dans l\'ordre où ils rejoignent le groupe. Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir. La loupe agrandit une carte sans la choisir.</small></p>')
           + shown.map((a) => (spoilOk.has(a.id) ? card(a) : hidden(a))).join('') : '')
         || T('<p class="note">Aucune carte ne correspond.</p>');
       return;
@@ -863,7 +872,7 @@ main.full .resw{display:none}
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
-      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
+      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; }).join('')
       || T('<p class="note">Aucune carte ne correspond.</p>');
   }
   $('ovQ').addEventListener('input', drawPicker2);
@@ -871,8 +880,15 @@ main.full .resw{display:none}
   $('ovX').addEventListener('click', closeOv);
   $('cardOv').addEventListener('click', (e) => { if (e.target === $('cardOv')) closeOv(); });
   $('zoomOv').addEventListener('click', () => { $('zoomOv').hidden = true; if ($('cardOv').hidden) document.body.style.overflow = ''; });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (!$('cardOv').hidden || !$('zoomOv').hidden)) closeOv(); });
+  // Échap ferme d'abord la carte agrandie, puis le sélecteur.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('zoomOv').hidden && !$('cardOv').hidden) { $('zoomOv').hidden = true; return; }
+    if (!$('cardOv').hidden || !$('zoomOv').hidden) closeOv();
+  });
   $('ovGrid').addEventListener('click', (e) => {
+    const zb = e.target.closest('[data-zoomsrc]');
+    if (zb) { $('zoomImg').src = zb.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; return; }
     const rv = e.target.closest('[data-reveal]'), sp = e.target.closest('[data-spoil]');
     if (rv || sp) {
       if (rv) spoilOk.add(rv.dataset.reveal);
