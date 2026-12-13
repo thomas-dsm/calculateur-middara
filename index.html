@@ -174,6 +174,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .thumb img{width:100%;height:auto}
 .thumb.wide{width:130px}
 .ct.adv img{aspect-ratio:919/769}
+.ct.spoil .hid{aspect-ratio:919/769;border-radius:6px;border:1px dashed var(--gold);display:grid;place-items:center;font:700 34px Cinzel,serif;color:var(--gold);background:var(--bg)}
+.cgrid .ghead{grid-column:1/-1;margin:6px 0 0;font:700 15px Cinzel,serif;color:var(--red);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.cgrid .ghead small{font:400 13px "Alegreya Sans",sans-serif;color:var(--soft);flex-basis:100%}
+.ct small.chap{color:var(--red);font-weight:700}
+.cgrid .ghead .btn2{font-size:12px;padding:3px 10px}
 .ov.zoom img{max-width:min(900px,100%)}
 .ctext{flex:1;font-size:15px;line-height:1.3}
 .ctext b{font:700 15px Cinzel,serif;display:block}
@@ -805,6 +810,11 @@ main.full .resw{display:none}
 
   // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
   let picking = null, ovTier = 'all';
+  // Aventuriers de l'histoire déjà révélés par le joueur (gardés dans le navigateur).
+  const SPOIL_KEY = 'middara-spoil-adv';
+  let spoilOk = new Set();
+  try { spoilOk = new Set(JSON.parse(localStorage.getItem(SPOIL_KEY) || '[]')); } catch (e) {}
+  const saveSpoil = () => { try { localStorage.setItem(SPOIL_KEY, JSON.stringify([...spoilOk])); } catch (e) {} };
   function openPicker(p) {
     picking = p; ovTier = p.adv ? '1.2' : 'all'; $('ovQ').value = '';
     $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
@@ -818,7 +828,22 @@ main.full .resw{display:none}
     if (p.adv) {
       // Version des cartes d'aventurier : V1.2 (actuelle) ou V1.1.
       $('ovTier').innerHTML = [['1.2', T('V1.2 (actuelle)')], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
-      $('ovGrid').innerHTML = ADV.filter((a) => a.ver === ovTier).filter((a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q)).map((a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>').join('');
+      // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
+      const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
+      const card = (a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small>' + chap(a) + '<small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>';
+      // Anti-spoiler : un aventurier de l'histoire reste caché (ni image, ni nom) tant qu'on ne l'a pas révélé.
+      // Une recherche ne fait apparaître un aventurier caché que si elle porte sur son nom.
+      // Initiales seules (« A. D. ») : on reconnaît son personnage sans voir le nom des autres.
+      const ini = (a) => a.name.split(/\s+/).map((w) => w[0].toUpperCase() + '.').join(' ');
+      const hidden = (a) => '<button type="button" class="ct adv spoil" data-reveal="' + a.id + T('" aria-label="Aventurier caché : toucher pour révéler">') + '<div class="hid">' + ini(a) + '</div>' + T('<span>Aventurier caché</span>') + chap(a) + T('<small>Spoiler : toucher pour révéler la carte</small></button>');
+      const vis = ADV.filter((a) => a.ver === ovTier), base = vis.filter((a) => !a.story), story = vis.filter((a) => a.story);
+      const hit = (a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q);
+      const shown = story.filter((a) => (spoilOk.has(a.id) ? hit(a) : !q || a.name.toLowerCase().includes(q)));
+      const anyOpen = story.some((a) => spoilOk.has(a.id));
+      $('ovGrid').innerHTML = base.filter(hit).map(card).join('')
+        + (shown.length ? T('<p class="ghead">Aventuriers de l\'histoire') + (anyOpen ? T('<button type="button" class="btn2 sm" data-spoil="hide">Tout cacher</button>') : '') + (story.some((a) => !spoilOk.has(a.id)) ? T('<button type="button" class="btn2 sm" data-spoil="all">Tout révéler</button>') : '') + T('<small>Classés dans l\'ordre où ils rejoignent le groupe. Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir.</small></p>')
+          + shown.map((a) => (spoilOk.has(a.id) ? card(a) : hidden(a))).join('') : '')
+        || T('<p class="note">Aucune carte ne correspond.</p>');
       return;
     }
     // Mains libres ; une arme à 2 mains de mêlée ou « * » ne prend qu'une main avec Gigas Grip (p. 75).
@@ -842,6 +867,15 @@ main.full .resw{display:none}
   $('zoomOv').addEventListener('click', () => { $('zoomOv').hidden = true; if ($('cardOv').hidden) document.body.style.overflow = ''; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (!$('cardOv').hidden || !$('zoomOv').hidden)) closeOv(); });
   $('ovGrid').addEventListener('click', (e) => {
+    const rv = e.target.closest('[data-reveal]'), sp = e.target.closest('[data-spoil]');
+    if (rv || sp) {
+      if (rv) spoilOk.add(rv.dataset.reveal);
+      else if (sp.dataset.spoil === 'all') ADV.filter((a) => a.story).forEach((a) => spoilOk.add(a.id));
+      else spoilOk.clear();
+      saveSpoil(); drawPicker2();
+      const b = rv && $('ovGrid').querySelector('[data-adv="' + rv.dataset.reveal + '"]'); if (b) b.focus();
+      return;
+    }
     const ab = e.target.closest('[data-adv]');
     if (ab && picking && picking.adv) {
       // Remplace la carte d'aventurier (stats, dés, compétences) ; l'équipement reste.

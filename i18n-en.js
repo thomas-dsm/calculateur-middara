@@ -863,5 +863,14 @@ window.MiddaraEN = {
   "Langue : passer en anglais (English)": "Language: switch to French (Français)",
   "COMMAND (carte)": "COMMAND (card)",
   "vide": "empty",
-  "Symboles": "Symbols"
+  "Symboles": "Symbols",
+  "<p class=\"ghead\">Aventuriers de l'histoire": "<p class=\"ghead\">Story adventurers",
+  "<button type=\"button\" class=\"btn2 sm\" data-spoil=\"hide\">Tout cacher</button>": "<button type=\"button\" class=\"btn2 sm\" data-spoil=\"hide\">Hide all</button>",
+  "<button type=\"button\" class=\"btn2 sm\" data-spoil=\"all\">Tout révéler</button>": "<button type=\"button\" class=\"btn2 sm\" data-spoil=\"all\">Reveal all</button>",
+  "\" aria-label=\"Aventurier caché : toucher pour révéler\">": "\" aria-label=\"Hidden adventurer: tap to reveal\">",
+  "<span>Aventurier caché</span>": "<span>Hidden adventurer</span>",
+  "<small>Spoiler : toucher pour révéler la carte</small></button>": "<small>Spoiler: tap to reveal the card</small></button>",
+  "Rejoint le groupe : chapitre ": "Joins the party: chapter ",
+  " (ou ": " (or ",
+  "<small>Classés dans l'ordre où ils rejoignent le groupe. Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir.</small></p>": "<small>Listed in the order they join the party. Tap a hidden card to reveal it, then tap it again to choose it.</small></p>"
 };

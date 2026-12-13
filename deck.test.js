@@ -260,7 +260,7 @@ test('Organic Clothes : +1 PV par discipline', () => {
 
 const ADV = require('./adventurers.js');
 test('aventuriers de base : choisir Rook remplit la carte d\'aventurier', () => {
-  assert.deepEqual(ADV.map((a) => a.id), ['remi', 'nightingale', 'rook', 'zeke', 'remi-v11', 'nightingale-v11', 'rook-v11', 'zeke-v11']);
+  assert.deepEqual(ADV.map((a) => a.id), ['remi', 'nightingale', 'rook', 'zeke', 'aisling', 'padric', 'justice', 'damocles', 'echo', 'zafir', 'shayliss', 'remi-v11', 'nightingale-v11', 'rook-v11', 'zeke-v11']);
   const d = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook')) });
   assert.equal(d.hero.adv, 'rook');
   assert.equal(d.hero.name, 'Rook Lars');
@@ -458,4 +458,22 @@ test('Capacités d\'objets : bâton dans l\'onglet Sort (jetons Energy, dé de d
   assert.deepEqual(D.itemEffect(fx[0], 5), { name: 'The Iridescent', force: 2 });
   assert.deepEqual(D.itemEffect(fx[1], 9), { name: 'The Iridescent', staff: 9 });
   assert.equal(D.itemEffect(fx[1], 0), null);
+});
+
+test('aventuriers de l\'histoire : 7 cartes V1.2 cachées (story), Damocles à 6 SP max', () => {
+  const st = ADV.filter((a) => a.story);
+  assert.deepEqual(st.map((a) => a.name), ['Aisling Dryks', 'Padric Brown', 'Justice Bouchard', 'Damocles Hyde', 'Echo Rehn', "Zafir Al'Kashif", 'Shayliss Arsen']);
+  for (const a of st) {
+    assert.equal(a.ver, '1.2');
+    assert.deepEqual([a.hp, a.def, a.mov, a.sp], [12, 7, 6, 3]);
+  }
+  const d = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'damocles')) });
+  assert.equal(d.hero.spMax, 6);
+  assert.deepEqual(ADV.find((a) => a.id === 'justice').skills, { presence: 2, lore: 6, agility: 3, perception: 6, strength: 1 });
+});
+
+test('aventuriers de l\'histoire : rangés dans l\'ordre où ils rejoignent le groupe (cartes cachées UM)', () => {
+  const st = ADV.filter((a) => a.story);
+  assert.deepEqual(st.map((a) => a.um), [9, 13, 19, 25, 40, 44, 45]);
+  assert.deepEqual(st.map((a) => a.ch), ['2', '2', '3', '3', '4', '4', '4']);
 });

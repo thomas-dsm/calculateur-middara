@@ -17,7 +17,7 @@ Projet : `E:\ClaudeProjet\calculateur-middara\calculateur-middara\`. PDF des car
   - `deckIssues` : mains > 2, mêlée + distance seule (p. 89), relique en double, niveau de discipline.
   - `cardToItem`, `adventurerToHero`, `exportDeck` / `importDeck` (mode permissif `{gigas: true}`).
 - `items.js` : **généré**, ne pas modifier à la main. `cards/*.jpg` : 300 images (accessoires V1.2, Rare, Monster Loot `src: 'loot'`, objets cachés `src: 'story'`, familiers ; relevés par `tools/extract12.py`). Les anciens ids mundane-025 à 027 sont redirigés (`ALIAS` de deck.js).
-- `adventurers.js` : 4 aventuriers × 2 versions. Ids `remi`… = V1.2 (Défense 7), `remi-v11`… = V1.1 (Défense 9). Seules la Défense et la capacité de Zeke diffèrent. `ver` sert au filtre de la fenêtre de choix. Images `adventurers/<id>.jpg`.
+- `adventurers.js` : 4 aventuriers de base × 2 versions, plus 7 aventuriers de l'histoire V1.2 (`story: true`, cachés par l'anti-spoiler de la fenêtre de choix, `spoilOk` / localStorage `middara-spoil-adv`). Ids `remi`… = V1.2 (Défense 7), `remi-v11`… = V1.1 (Défense 9). Seules la Défense et la capacité de Zeke diffèrent. `ver` sert au filtre de la fenêtre de choix. Images `adventurers/<id>.jpg`.
 - `index.html` : `SAN(d)` = sanitize avec Gigas Grip ; `GG()` ; fenêtres `#cardOv` (choix de carte / d'aventurier, `picking.adv`, filtre `#ovTier`) et `#zoomOv` ; `advBox`, `dsq(c)` (petit carré de couleur d'un dé) ; récapitulatif dans `#sum` (lignes `li(..., 'wrap')` pour les listes d'objets).
 
 ## Ajouter ou corriger une carte d'objet
