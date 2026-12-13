@@ -232,6 +232,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .foepick .foesel{flex:1 1 180px}
 .foeinfo{display:block;font-size:13px;color:var(--soft)}
 .foeinfo b{color:var(--ink)}
+.link .foechosen{display:flex;gap:8px;align-items:flex-start;margin-top:4px;flex:none;font-size:13px}
+.link .foechosen>span{flex:1 1 0;min-width:0;font-size:13px}
+.thumb.fmini{width:110px}
 .thumb.foe{width:180px}
 .fst{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center}
 .fst div{border:1px solid var(--edge);border-radius:8px;padding:2px 0;background:var(--panel)}
@@ -927,6 +930,8 @@ main.full .resw{display:none}
   const dsqs = (a) => a.map((c) => (c === '*' ? '<i class="dsq" style="--dc:var(--panel)" title="Dé de l\'invocateur" role="img" aria-label="dé de l\'invocateur">*</i>' : dsq(c))).join('') || '<span class="muted">aucun</span>';
   const stv = (v) => (v === '' || v === undefined ? '–' : esc(v));
   // Ligne d'info sous le sélecteur de cible : ce qui a été repris et ce qu'il faut régler à la main.
+  // Miniature de la carte de l'ennemi choisi (touchez pour l'agrandir), à gauche de sa ligne d'info.
+  const foeShot = (e, txt) => '<span class="foechosen"><button type="button" class="thumb fmini" data-zoomsrc="' + e.img + '" aria-label="Agrandir la carte de ' + esc(e.name) + '"><img src="' + e.img + '" alt="' + esc(e.name) + '" loading="lazy"></button><span>' + txt + '</span></span>';
   function foeInfo(e, spell) {
     if (!e) return '';
     const t = FO.target(e), w = [];
@@ -935,7 +940,7 @@ main.full .resw{display:none}
     if (t.resOther) w.push('Résistance aux attaques à distance : cochez Physique et Magique si l\'attaque est à distance (p. 93)');
     const base = spell ? 'Conviction ' + (t.conv.length ? t.conv.map(dsq).join('') : '?') + (t.resMagic ? ' · Résistance magique' : '')
       : 'Défense ' + (t.defense ?? '?') + ' · Armure ' + (t.armor ?? '?') + (t.resPhys ? ' · Résistance physique' : '') + (t.resMagic ? ' · Résistance magique' : '');
-    return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
+    return foeShot(e, 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
   // Sélecteur d'ennemi en deux temps : d'abord le niveau de butin, puis les ennemis de ce niveau, groupés par catégorie.
   // « Sans niveau » a la valeur « - » (la valeur vide sert à « Niveau… »). Le niveau choisi est gardé par onglet.
@@ -978,12 +983,16 @@ main.full .resw{display:none}
     const w = [];
     if (FO.parseDice(e.dice).includes('*')) w.push('Dé étoile : dé de l\'aventurier invocateur, à ajouter à la main (p. 72)');
     if (/DODGE/.test(e.kw || '')) w.push('Cet ennemi peut esquiver (DODGE) quand vous l\'attaquez');
-    return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · dés <span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>'
-      + (e.notes ? '<br>Notes : ' + FO.rich(e.notes, (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
+    return foeShot(e, 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · dés <span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>'
+      + (e.notes ? '<br>Notes : ' + FO.rich(e.notes, (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
   $('foeSelD').addEventListener('change', () => { foeToDef($('foeSelD').value); $('foeSelD').value = ''; });
   $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
   $('foeSelS').addEventListener('change', () => { foeToSpl($('foeSelS').value); $('foeSelS').value = ''; });
+  for (const k of ['A', 'S', 'D']) $('foeInfo' + k).addEventListener('click', (ev) => {
+    const z = ev.target.closest('[data-zoomsrc]'); if (!z) return;
+    $('zoomImg').src = z.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden';
+  });
 
   // Barre de symboles : S bouclier, K livre, B éclat (en icônes), « * » = valeur de l'invocateur, (n) = nombre imprimé sur l'icône.
   const BSYM = { S: 'shield', K: 'book', B: 'burst' };
