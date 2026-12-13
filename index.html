@@ -611,8 +611,11 @@ main.full .resw{display:none}
   // Gigas Grip (Martial niv. 3) choisie sur cette page ; SAN garde toujours les armes qu'il permet (rien n'est perdu si on l'enlève).
   const GG = () => MD.hasGigas(pg.disc);
   const ITD = Object.fromEntries(IT.map((c) => [c.id, c]));
-  const SLOT = { weapons: ['weapon', 'Arme'], armor: ['armor', 'Armure'], core: ['core', 'Cœur'], accessory: ['accessory', 'Accessoire'], relics: ['relic', 'Relique'], consumables: ['consumable', 'Consommable'], pack: [null, 'Objet du sac'] };
+  const SLOT = { weapons: ['weapon', 'Arme'], armor: ['armor', 'Armure'], core: ['core', 'Cœur'], accessory: ['accessory', 'Accessoire'], familiar: ['familiar', 'Familier'], relics: ['relic', 'Relique'], consumables: ['consumable', 'Consommable'], pack: [null, 'Objet du sac'] };
   const TIERN = { mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
+  // Cartes sans rang : butin de monstres (Monster Loot) et objets cachés d'histoire (Hidden Items).
+  const SRCN = { loot: 'Monster Loot', story: 'Histoire (objet caché)' };
+  const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') : c.src ? SRCN[c.src] : '');
   const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
   const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
   const barH = (c) => c.bars.map((b) => '<span class="bar1">' + Object.entries(b.cost).map(([k, n]) => SYMI[k].repeat(n)).join('') + ' ' + esc(b.gain) + '</span>').join('');
@@ -621,7 +624,7 @@ main.full .resw{display:none}
     const c = ITD[id]; if (!c) return '';
     const stats = [c.cost && c.cost + ' or', c.hands && c.hands + ' main' + (c.hands > 1 ? 's' : ''), c.range && 'portée ' + c.range, c.armor && 'Armure +' + c.armor, c.def && 'Défense +' + c.def, c.hp && 'PV +' + c.hp, c.mov && 'Mouvement +' + c.mov, c.ap && 'perce-armure ' + c.ap].filter(Boolean).join(' · ');
     return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + '" aria-label="Agrandir la carte ' + esc(c.name) + '"><img src="' + c.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
-      + '<small>' + (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') + ' · ' : '') + esc(c.tags || c.kind || '') + '</small>' + (stats ? '<small>' + stats + '</small>' : '')
+      + '<small>' + (rankH(c) ? rankH(c) + ' · ' : '') + esc(c.tags || c.kind || '') + '</small>' + (stats ? '<small>' + stats + '</small>' : '')
       + (c.bars.length ? '<div class="bars">' + barH(c) + '</div>' : '') + '<details><summary>Texte de la carte</summary><p>' + esc(c.text) + '</p></details></div></div>';
   }
   // Bonus imprimés sur la carte (icônes casque, bouclier rouge, cœur, botte) : tous les objets équipés peuvent en donner.
@@ -688,12 +691,12 @@ main.full .resw{display:none}
         + '<div class="ln">' + tx(P + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
     });
     h += '<div class="bar">' + pickBtn('weapons', null, '+ Arme (carte)').replace('>+', (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+') + '<button type="button" class="btn2" data-act="addw" data-h="1"' + (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+ 1 main (à la main)</button><button type="button" class="btn2" data-act="addw" data-h="2"' + ((gg ? hands > 1 || d.weapons.length > 1 : hands) ? ' disabled' : '') + '>+ 2 mains (à la main)</button></div></fieldset>';
-    const single = (slot, title, ph, fields) => '<div class="it">' + head(title) + cardBox(d[slot].card) + '<div class="ln">' + tx(slot + '.name', ph) + selH(slot + '.tier', TIER, 'Rang') + pickBtn(slot, null, d[slot].card ? 'Changer de carte' : 'Choisir une carte') + (d[slot].name ? '<button type="button" class="x" data-act="clear" data-slot="' + slot + '">Vider</button>' : '') + '</div>' + fields + '<div class="ln">' + tx(slot + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
+    const single = (slot, title, ph, fields) => '<div class="it">' + head(title) + cardBox(d[slot].card) + '<div class="ln">' + tx(slot + '.name', ph) + (slot === 'familiar' ? '' : selH(slot + '.tier', TIER, 'Rang')) + pickBtn(slot, null, d[slot].card ? 'Changer de carte' : 'Choisir une carte') + (d[slot].name ? '<button type="button" class="x" data-act="clear" data-slot="' + slot + '">Vider</button>' : '') + '</div>' + fields + '<div class="ln">' + tx(slot + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
     h += '<fieldset><legend>Armure et cœur (Armor, Core)</legend>'
       + single('armor', 'Armure', 'Nom de l\'armure', bonusH('armor') + upgH('armor.upg', 'Amélioration (Armor Upgrade)', 'armor'))
       + single('core', 'Cœur', 'Nom du cœur', bonusH('core') + upgH('core.upg', 'Amélioration (Core Upgrade)', 'core')) + '</fieldset>';
     h += '<fieldset><legend>Accessoire, familier, compagnon</legend>' + single('accessory', 'Accessoire (Accessory)', 'Nom de l\'accessoire', bonusH('accessory'))
-      + '<div class="it">' + head('Familier (Familiar)') + '<div class="ln">' + tx('familiar.name', 'Nom du familier') + tx('familiar.note', 'Capacités, notes…', 200, 'note-in') + '</div></div>'
+      + single('familiar', 'Familier (Familiar)', 'Nom du familier', bonusH('familiar'))
       + '<div class="it">' + head('Compagnon (Companion)') + '<div class="ln">' + tx('companion.name', 'Nom du compagnon') + tx('companion.note', 'Capacités, notes…', 200, 'note-in') + '</div></div></fieldset>';
     const list = (slot, legend, label, max, extra) => '<fieldset><legend>' + legend + ' · ' + d[slot].length + ' / ' + max + '</legend>' + (extra || '')
       + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', 'Nom') + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, 'Rang') : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, 'Type') : '') + pickBtn(slot, i, r.card ? 'Changer de carte' : 'Choisir une carte') + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>').join('')
@@ -736,13 +739,14 @@ main.full .resw{display:none}
     const gg = GG(), cost = (w) => MD.handsUsed({ weapons: [w] }, gg);
     const room = p.slot === 'weapons' ? 2 - MD.handsUsed({ weapons: pg.deck.weapons.filter((w, i) => i !== p.i) }, gg) - (p.i === undefined && pg.deck.weapons.length >= 2 ? 9 : 0) : 9;
     let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0]));
-    const tiers = [['all', 'Tous'], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', 'Unique']] : [])];
+    const tiers = [['all', 'Tous'], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', 'Unique']] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k))];
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
-    cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
+    cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
-    cards.sort((a, b) => order[a.tier] - order[b.tier] || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
+    const so = (c) => (c.src === 'loot' ? 1 : c.src === 'story' ? 2 : 0);
+    cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
-      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? ' disabled title="Pas assez de mains libres"' : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') + ' · ' + c.cost + ' or' : esc(c.tags)) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
+      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? ' disabled title="Pas assez de mains libres"' : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + ' or' : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + ' or' : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
       || '<p class="note">Aucune carte ne correspond.</p>';
   }
   $('ovQ').addEventListener('input', drawPicker2);
@@ -762,7 +766,7 @@ main.full .resw{display:none}
     if (p.kind) setP(p.path, c.name);
     else {
       const o = MD.cardToItem(c, p.slot);
-      if (['armor', 'core', 'accessory'].includes(p.slot)) d[p.slot] = o;
+      if (['armor', 'core', 'accessory', 'familiar'].includes(p.slot)) d[p.slot] = o;
       else if (p.i !== undefined) d[p.slot][p.i] = o;
       else d[p.slot].push(o);
     }
@@ -1171,12 +1175,14 @@ main.full .resw{display:none}
       const arm = num('armor') + (fe('barrier') ? 1 : 0);
       const missing = unset('pool');
       $('tally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
-      big = r.final;
-      cls = r.hit && pg.pool.length ? '' : 'miss';
+      const af = pg.pool.length && !missing ? R.after : null;
+      big = r.final + (af ? af.final : 0);
+      cls = (r.hit || af) && pg.pool.length ? '' : 'miss';
       verdict = !pg.pool.length ? 'Aucun dé' : r.autoMiss ? 'Raté (crâne)' : r.hit ? 'Touché — ' + pl(r.final, 'dégât') : 'Raté';
       note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
       if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
       if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
+      if (af) note += ' Blot out the Sun : ' + pl(af.final, 'dégât') + ' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).';
       rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li('Autre bonus / malus', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
         + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
       if (r.hit) {
@@ -1184,8 +1190,10 @@ main.full .resw{display:none}
           + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
           + (r.magic ? li('Magiques', '+ ' + r.magic) : '') + (r.resist ? li('Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
           + fl('wilt') + fl('nemesis') + fl('vow')
-          + li('Dégâts finaux', r.final, 'tot');
+          + li(af ? 'Dégâts de l\'attaque' : 'Dégâts finaux', r.final, 'tot');
       }
+      if (af) rows += li('Blot out the Sun : X dégâts physiques après l\'attaque', '+ ' + af.raw) + li('Armure ' + (num('armor') + (fe('barrier') ? 1 : 0)) + ' (sans perce-armure)', '− ' + af.blocked)
+        + (af.raw - af.blocked !== af.final ? li('Résistance (moitié, arrondi au-dessus)', '− ' + (af.raw - af.blocked - af.final)) : '') + li('Dégâts finaux (attaque + après)', big, 'tot');
       if (m.used.length) rows += li('Disciplines appliquées', m.used.join(', '));
       $('reset').textContent = 'Nouvelle attaque';
     } else if (pg.view === 'foe') {

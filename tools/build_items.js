@@ -3,7 +3,9 @@ const fs = require('fs'), path = require('path');
 const [, , DATA, CARDS, OUTJS, OUTIMG] = process.argv;
 const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'orange', r: 'red', k: 'black', y: 'grey' };
 const SYM = { S: 'shield', B: 'burst', K: 'book' };
-const SET = { mundane: ['mundane', 0], common: ['common', 0], uncommon: ['uncommon', 0], 'unique-mundane': ['mundane', 1], 'unique-common': ['common', 1], 'unique-uncommon': ['uncommon', 1], upgrade: ['', 0] };
+const SET = { mundane: ['mundane', 0], common: ['common', 0], uncommon: ['uncommon', 0], 'unique-mundane': ['mundane', 1], 'unique-common': ['common', 1], 'unique-uncommon': ['uncommon', 1], upgrade: ['', 0],
+  // V1.2 (tools/extract12.py) : accessoires sans rang, Rare, butin de monstres, objets cachés d'histoire, familiers.
+  accessory: ['', 0], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0] };
 const items = [];
 for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (!line.trim() || line.startsWith('#')) continue;
@@ -12,7 +14,7 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (f.length !== 12) throw new Error('bad line: ' + line);
   const [id, name, type, cost, hands, dice, armor, def, ap, tags, bar, text0] = f;
   const set = id.replace(/-\d+$/, '');
-  let [tier, unique] = SET[set];
+  let [tier, unique, src] = SET[set];
   let text = text0;
   const tag = (re) => { const m = text.match(re); if (m) text = text.replace(m[0], '').trim(); return m; };
   const t = tag(/\[TIER (\w+)\]\s*/); if (t) tier = t[1];
@@ -36,6 +38,7 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   const it = { id, name, tier, unique: !!unique, type, cost: +cost, hands: +hands, dice: dice === '-' ? [] : dice.split(' ').map((c) => DIE[c]),
     armor: +armor, def: +def, hp: hp ? +hp[1] : 0, mov: mv ? +mv[1] : 0, range: rg ? +rg[1] : 0, ap: +ap, tags: tags === '-' ? '' : tags,
     bars, sym, symRoll, text, img: 'cards/' + id + '.jpg' };
+  if (src) it.src = src;
   // Type d'attaque (icônes p. 89) : arc + nombre = distance, dague = mêlée, « * » = prend le type de l'arme associée.
   if (type === 'weapon') it.atk = it.range ? 'ranged' : any ? 'any' : 'melee';
   // Améliorations des dés de Conviction et d'incantation (p. 33).
@@ -54,7 +57,7 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (OUTIMG) fs.copyFileSync(path.join(CARDS, id + '.jpg'), path.join(OUTIMG, id + '.jpg'));
 }
 const js = '// Catalogue des cartes d\'objets de Middara (Acte 1, V1.2), relevé depuis les PDF de cartes.\n'
-  + '// Rang : celui du PDF (Mundane, Common, Uncommon) ; les cartes Unique du PDF mixte sont classées par leurs dés et leur prix.\n'
+  + '// Rang : celui du PDF (Mundane, Common, Uncommon, Rare) ; les cartes Unique du PDF mixte sont classées par leurs dés et leur prix. Accessoires, Monster Loot, objets cachés et familiers : sans rang.\n'
   + '// Généré par tools/build_items.js : ne pas modifier à la main.\n'
   + '(function (root) {\n  const ITEMS = ' + JSON.stringify(items).replace(/</g, '\u003c').replace(/\},\{"id"/g, '},\n    {"id"') + ';\n'
   + '  if (typeof module !== \'undefined\' && module.exports) module.exports = ITEMS;\n  else root.MiddaraItems = ITEMS;\n})(this);\n';

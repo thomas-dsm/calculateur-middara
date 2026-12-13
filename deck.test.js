@@ -108,7 +108,8 @@ test('catalogue : chaque carte a un nom, un type, un rang et une image', () => {
   assert.ok(ITEMS.length > 150);
   for (const i of ITEMS) {
     assert.ok(i.name && i.type && i.img, i.id);
-    if (i.type !== 'upgrade') assert.ok(['mundane', 'common', 'uncommon', 'rare'].includes(i.tier), i.id);
+    // Sans rang : améliorations, accessoires V1.2, butin de monstres, objets cachés, familiers.
+    if (i.type !== 'upgrade' && !i.src && !/^(accessory|familiar)-/.test(i.id)) assert.ok(['mundane', 'common', 'uncommon', 'rare'].includes(i.tier), i.id);
     if (i.type === 'weapon') assert.ok(i.hands === 1 || i.hands === 2, i.id);
   }
   assert.equal(new Set(ITEMS.map((i) => i.id)).size, ITEMS.length);
@@ -355,4 +356,42 @@ test('FINESSE « paired » : seule, l\'arme garde son dé imprimé', () => {
 test('FINESSE « paired » : deux Flintlock, une seule passe en teal', () => {
   const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Flintlock'), 'weapons'), D.cardToItem(card('Flintlock'), 'weapons')] });
   assert.deepEqual(D.weaponLoadout(d, false, ITEMS, []).dice, ['teal', 'orange']);
+});
+
+// Cartes du jeu de base V1.2 ajoutées le 2026-12-13 : accessoires, Rare, Monster Loot, objets cachés, familiers.
+test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, familiers', () => {
+  const ITEMS = require('./items.js'), C = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  const count = (f) => ITEMS.filter(f).length;
+  assert.equal(count((i) => i.tier === 'rare' && !i.unique), 52);
+  assert.equal(count((i) => i.src === 'loot'), 25);
+  assert.equal(count((i) => i.src === 'story'), 30);
+  assert.equal(count((i) => i.type === 'familiar'), 4);
+  assert.equal(count((i) => i.type === 'accessory' && !i.unique && !i.src), 9);
+  // Valeurs relevées sur les cartes.
+  assert.deepEqual([C['rare-003'].dice, C['rare-003'].range, C['rare-003'].hands], [['black', 'blue', 'grey'], 4, 2]);
+  assert.deepEqual([C['rare-049'].armor, C['rare-049'].def, C['rare-049'].hp], [1, 3, 16]);
+  assert.equal(C['rare-051'].convUp, 'green');
+  assert.equal(C['rare-037'].castUp, 'blue');
+  assert.equal(C['accessory-008'].hp, 4);
+  assert.equal(C['rare-018'].atk, 'any');
+  assert.deepEqual(C['loot-020'].bars[0], { cost: { shield: 4 }, gain: '+6 PHYSICAL DMG' });
+  for (const i of ITEMS) assert.ok(require('fs').existsSync(i.img), i.img);
+});
+
+test('anciens accessoires V1.1 : la fiche passe sur la carte V1.2', () => {
+  const d = D.sanitizeDeck({ accessory: { name: 'Cloak', card: 'mundane-026' }, pack: [{ name: 'Quiver', card: 'mundane-027' }] });
+  assert.equal(d.accessory.card, 'accessory-002');
+  assert.equal(d.pack[0].card, 'accessory-003');
+});
+
+test('familier tiré d\'une carte : ses icônes comptent (Animism +4 PV, Tatva +1 Mouvement)', () => {
+  const ITEMS = require('./items.js'), C = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  const d = D.sanitizeDeck({ hero: { hp: 10, mov: 3 }, familiar: D.cardToItem(C['familiar-002'], 'familiar') });
+  assert.equal(d.familiar.card, 'familiar-002');
+  assert.equal(D.deckStats(d, ITEMS).hp, 14);
+  assert.deepEqual(D.statSources(d, ITEMS).hp.at(-1), ['Animism', 4]);
+  const t = D.sanitizeDeck({ hero: { mov: 3 }, familiar: D.cardToItem(C['familiar-001'], 'familiar') });
+  assert.equal(D.deckStats(t, ITEMS).mov, 4);
+  // Ancienne fiche : familier saisi à la main, sans carte.
+  assert.deepEqual(D.sanitizeDeck({ familiar: { name: 'Chat', note: 'x' } }).familiar, { name: 'Chat', note: 'x', card: '', bonus: { armor: 0, def: 0, hp: 0, mov: 0, conv: null, cast: null } });
 });

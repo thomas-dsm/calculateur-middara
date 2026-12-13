@@ -372,6 +372,29 @@ test("Effets sur un sort : Wilt, Nemesis, Vow ; les autres sans effet", () => {
   assert.equal(spellWithDisciplines({ ...base, spellDmg: 0, fx: ['nemesis', 'wilt'] }, []).damage, 0);
 });
 
+// Blot out the Sun (Subterfuge niv. 4, EXHAUST) : « After resolving this Attack, roll one of your equipped Combat Dice
+// and deal X PHYSICAL DMG, where X is the number rolled, to your target and each adjacent figure ».
+// Dégâts à part : l'armure de la cible les réduit à nouveau, sans le perce-armure de l'attaque ; ils arrivent même si l'attaque rate.
+test("Blot out the Sun : X dégâts physiques à part, après l'attaque", () => {
+  assert.equal(DISCIPLINES.filter(d => d.school === 'subterfuge').length, 22);
+  const inp = { pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 10, armor: 2, pierce: 2 };
+  // Choisie, non activée : rien.
+  let r = attackWithDisciplines(inp, [{ id: 'blot_out_the_sun', amt: 6 }]);
+  assert.equal(r.atk.final, 3); assert.equal(r.after, null);
+  // Activée, X = 0 : +0.
+  r = attackWithDisciplines(inp, [{ id: 'blot_out_the_sun', on: true, amt: 0 }]);
+  assert.equal(r.after, null); assert.equal(r.total, 3);
+  // Activée, X = 6 : 6 − armure 2 (perce-armure de l'attaque non repris) = 4, en plus des 3 de l'attaque.
+  r = attackWithDisciplines(inp, [{ id: 'blot_out_the_sun', on: true, amt: 6 }]);
+  assert.deepEqual([r.after.raw, r.after.blocked, r.after.final, r.total], [6, 2, 4, 7]);
+  // Attaque ratée : les dégâts d'après l'attaque restent.
+  r = attackWithDisciplines({ ...inp, defense: 30 }, [{ id: 'blot_out_the_sun', on: true, amt: 6 }]);
+  assert.equal(r.atk.final, 0); assert.equal(r.total, 4);
+  // Résistance physique : moitié, arrondi au-dessus (p. 93, p. 71).
+  r = attackWithDisciplines({ ...inp, resPhys: true }, [{ id: 'blot_out_the_sun', on: true, amt: 7 }]);
+  assert.equal(r.after.final, 3);
+});
+
 test("Poison et Condemn (p. 95, STATUS) : effets de début de tour, sans effet sur les dégâts de l'attaque ou du sort", () => {
   for (const id of ['poison', 'condemn']) {
     const e = EFFECTS.find((x) => x.id === id);

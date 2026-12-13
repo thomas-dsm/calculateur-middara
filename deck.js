@@ -23,7 +23,10 @@
   // conv / cast : amélioration de Conviction / d'incantation (p. 33) ; null = celle de la carte du catalogue (anciennes fiches).
   const upc = (v) => (v === undefined || v === null ? null : COLORS.includes(v) && v !== 'black' ? v : '');
   const bonusOf = (o, extra) => { const b = obj(o.bonus), x = extra || {}; return { armor: int(b.armor) + int(x.armor), def: int(b.def) + int(x.def), hp: int(b.hp), mov: int(b.mov), conv: upc(b.conv), cast: upc(b.cast) }; };
-  const item = (o) => ({ name: str(o.name), tier: pick(o.tier, TIERS), note: note(o.note), card: str(o.card), bonus: bonusOf(o) });
+  // Anciennes cartes d'accessoires (texte V1.1, rang Mundane) remplacées par le paquet Accessoires V1.2.
+  const ALIAS = { 'mundane-025': 'accessory-001', 'mundane-026': 'accessory-002', 'mundane-027': 'accessory-003' };
+  const cardId = (v) => { const s = str(v); return ALIAS[s] || s; };
+  const item = (o) => ({ name: str(o.name), tier: pick(o.tier, TIERS), note: note(o.note), card: cardId(o.card), bonus: bonusOf(o) });
   const syms = (o) => { const y = obj(o); return { shield: int(y.shield), burst: int(y.burst), book: int(y.book) }; };
   // Dés de Conviction de la carte d'aventurier : « 2 PURPLE when making a Conviction Check » par défaut (p. 33).
   const convBase = (v) => (Array.isArray(v) ? v.filter((c) => COLORS.includes(c) && c !== 'black').slice(0, 4) : ['purple', 'purple']);
@@ -36,7 +39,8 @@
     armor: (o) => ({ ...item(o), bonus: bonusOf(o, { armor: o.armor, def: o.def }), upg: str(o.upg) }),
     core: (o) => ({ ...item(o), bonus: bonusOf(o, { def: o.def }), upg: str(o.upg) }),
     accessory: item,
-    familiar: (o) => ({ name: str(o.name), note: note(o.note) }),
+    // Familier (p. 24 : 1 au plus) : carte du catalogue possible ; ses icônes comptent comme celles d'un objet équipé.
+    familiar: (o) => { const it = item(o); return { name: it.name, note: it.note, card: it.card, bonus: it.bonus }; },
     companion: (o) => ({ name: str(o.name), note: note(o.note) })
   };
 
@@ -66,8 +70,8 @@
       d.weapons.push({ ...item(w), hands, dice: arr(w.dice).filter((c) => COLORS.includes(c)).slice(0, 8), upg: arr(w.upg).map((u) => str(u)).slice(0, hands), atk, pierce: int(w.pierce), sym: syms(w.sym), symRoll: syms(w.symRoll) });
     }
     d.relics = arr(r.relics).map(obj).map(item).slice(0, LIMITS.relics);
-    d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: str(c.card) })).slice(0, consumableLimit(d));
-    d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: str(p.card) })).slice(0, LIMITS.pack);
+    d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: cardId(c.card) })).slice(0, consumableLimit(d));
+    d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, LIMITS.pack);
     d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
     d.gold = int(r.gold, 99999);
     d.xp = int(r.xp, 99999);
@@ -91,7 +95,7 @@
   // Objets équipés avec leur carte du catalogue (le sac ne compte pas, p. 24).
   function equipped(d, items) {
     const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
-    return d.weapons.concat([d.armor, d.core, d.accessory], d.relics).map((o) => ({ o, c: C[o.card] })).filter((x) => x.o.name || x.c);
+    return d.weapons.concat([d.armor, d.core, d.accessory, d.familiar], d.relics).map((o) => ({ o, c: C[o.card] })).filter((x) => x.o.name || x.c);
   }
   // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
   function statSources(d, items, sel) {
@@ -100,7 +104,7 @@
     put("Carte d'aventurier", { hp: d.hero.hp, def: d.hero.def, mov: d.hero.mov });
     const named = (o, def) => o.name || def;
     d.weapons.forEach((w, i) => put(named(w, 'Arme ' + (i + 1)), w.bonus));
-    put(named(d.armor, 'Armure'), d.armor.bonus); put(named(d.core, 'Cœur'), d.core.bonus); put(named(d.accessory, 'Accessoire'), d.accessory.bonus);
+    put(named(d.armor, 'Armure'), d.armor.bonus); put(named(d.core, 'Cœur'), d.core.bonus); put(named(d.accessory, 'Accessoire'), d.accessory.bonus); put(named(d.familiar, 'Familier'), d.familiar.bonus);
     d.relics.forEach((r, i) => put(named(r, 'Relique ' + (i + 1)), r.bonus));
     const UP = Object.fromEntries(arr(items).filter((i) => i.type === 'upgrade').map((i) => [i.name.toLowerCase(), i]));
     for (const u of d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg)) { const c = UP[u.trim().toLowerCase()]; if (c) put(c.name, c); }

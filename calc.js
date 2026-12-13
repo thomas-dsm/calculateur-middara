@@ -112,7 +112,10 @@
       ['kill_messenger', 'Kill the Messenger', 1, { tab: 'atk', x: { t: 'Un dé tombé sur sa face la plus basse passe sur sa face la plus haute (hors noir)', f: (m) => { m.killMessenger = true; } } }],
       ['murder_circus', 'Murder Circus', 1],
       ['follow_through', 'Follow Through', 1, { tab: 'atk', amt: { l: 'PA dépensés', max: 9 }, p: { t: '+2 dégâts physiques par PA dépensé', f: (m, c, a) => { m.phys += 2 * a; } }, x: { t: 'L\'attaque ignore l\'armure', f: (m) => { m.ignoreArmor = true; } } }],
-      ['like_the_shadows', 'Like the Shadows', 1], ['shame_of_the_otaku', 'Shame of the Otaku', 1]
+      ['like_the_shadows', 'Like the Shadows', 1], ['shame_of_the_otaku', 'Shame of the Otaku', 1],
+      // « After resolving this Attack, roll one of your equipped Combat Dice and deal X PHYSICAL DMG, where X is
+      // the number rolled, to your target and each adjacent figure » : dégâts à part, après l'attaque.
+      ['blot_out_the_sun', 'Blot out the Sun', 4, { tab: 'atk', amt: { l: 'X : chiffre du dé de combat lancé après l\'attaque', max: 10, def: 0 }, x: { t: 'Après l\'attaque : X dégâts physiques à la cible et aux figures adjacentes', f: (m, c, a) => { m.after += a; } } }]
     ]),
     ...L('sanctus', [
       ['zealous_reprisal', 'Zealous Reprisal', 3, { tab: 'spl', amt: { l: 'Résultat de vos dés de combat', max: 30 }, amt2: { l: 'Cases au-delà de l\'adjacence (0 = adjacente)', max: 9, def: 0 }, spell: (c, a, b) => Math.max(0, a - b) }],
@@ -183,7 +186,7 @@
 
   // Additionne les effets des disciplines choisies pour un onglet ('atk' ou 'spl').
   function disciplineMods(sel, tab, ctx) {
-    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, spell: null, symDmg: [], used: [] };
+    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, after: 0, spell: null, symDmg: [], used: [] };
     // Part de chaque carte, pour le détail du calcul : m.by.roll = [{ name, v }], etc.
     const BY = ['roll', 'phys', 'shield', 'burst', 'force', 'conv', 'self'];
     m.by = Object.fromEntries(BY.map((k) => [k, []]));
@@ -306,7 +309,14 @@
       const b = plusTwo(args, run, atk);
       if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: 'irréductibles' }[b.type] }); }
     }
-    return { atk, pool: p, sb, m, dodge, rolled: pre.sum, sit, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
+    // Dégâts physiques infligés à part après l'attaque (Blot out the Sun) : l'armure de la cible les réduit à
+    // nouveau, sans le perce-armure de l'attaque, puis la Résistance physique (moitié, arrondi au-dessus).
+    let after = null;
+    if (m.after > 0) {
+      const blocked = Math.min(m.after, n(inp.armor) + barrier), left = m.after - blocked;
+      after = { raw: m.after, blocked, final: inp.resPhys ? half(left) : left };
+    }
+    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
   }
 
   function spellWithDisciplines(inp, sel) {
