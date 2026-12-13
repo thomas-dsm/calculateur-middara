@@ -1,12 +1,13 @@
 // Moteur des ennemis (onglet Ennemis) : fonctions pures, testées par foes.test.js.
 // Les cartes viennent d'enemies.js (généré par tools/build_enemies.js depuis tools/ennemis.txt).
 (function (root) {
+  const T = (typeof globalThis !== 'undefined' && globalThis.T) || ((s) => s);
   // Une catégorie par fichier de cartes « Large Cards » du print and play V1.2.
   const CATS = [
-    ['ic', 'Combattants intelligents', 'Intelligent Combatant Cards'],
+    ['ic', T('Combattants intelligents'), 'Intelligent Combatant Cards'],
     ['as', 'Assemblage', 'Assemblage Command Cards'],
-    ['co', 'Conduits', 'Conduit Cards'],
-    ['hd', 'Cartes cachées', 'Hidden Large Cards']
+    ['co', T('Conduits'), 'Conduit Cards'],
+    ['hd', T('Cartes cachées'), 'Hidden Large Cards']
   ];
   const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'orange', r: 'red', k: 'black', y: 'grey', '*': '*' };
   const parseDice = (s) => String(s || '').split('').map((c) => DIE[c]).filter(Boolean);
@@ -19,9 +20,9 @@
     const resCond = /\(COND\)/.test(res);
     const conv = parseDice(e.conv);
     const vary = [];
-    if (!isNum(e.def)) vary.push('Défense');
-    if (!isNum(e.armor)) vary.push('Armure');
-    if (conv.includes('*')) vary.push('Conviction');
+    if (!isNum(e.def)) vary.push(T('Défense'));
+    if (!isNum(e.armor)) vary.push(T('Armure'));
+    if (conv.includes('*')) vary.push(T('Conviction'));
     return {
       defense: isNum(e.def) ? e.def : null,
       armor: isNum(e.armor) ? e.armor : null,
@@ -35,7 +36,7 @@
   }
 
   // Niveaux de butin (LOOT LVL) dans l'ordre du jeu ; « Any » = invocation, vide = sans niveau imprimé.
-  const LEVELS = [['Mundane', 'Mundane'], ['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Any', 'Tout niveau (Any)'], ['', 'Sans niveau']];
+  const LEVELS = [['Mundane', 'Mundane'], ['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Any', T('Tout niveau (Any)')], ['', T('Sans niveau')]];
   const lvl = (e) => { const i = LEVELS.findIndex((l) => l[0] === (e.loot || '')); return i < 0 ? LEVELS.length : i; };
 
   function filter(list, cat, q, level) {
@@ -53,7 +54,7 @@
   const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const rich = (t, sq) => escH(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([wptgbokry*]+)\]/g, (m, d) => parseDice(d).map(sq).join(''));
 
-  const label = (e) => e.name + (e.loot ? ' (' + e.loot + ')' : '') + ' · Déf ' + e.def + ' · Arm ' + e.armor;
+  const label = (e) => e.name + (e.loot ? ' (' + e.loot + ')' : '') + T(' · Déf ') + e.def + T(' · Arm ') + e.armor;
 
   // Barre de symboles d'une carte (« S +1 PHYSICAL DMG ; K+S +2 PHYSICAL DMG ; S(4) +8 ... ») : S bouclier, K livre, B éclat,
   // (n) = nombre de symboles imprimé sur l'icône. Effet : phys, magic, pierce (ARMOR PIERCING), roll (TO THE ATK ROLL),

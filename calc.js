@@ -1,5 +1,6 @@
 // Moteur de calcul Middara (livre de règles V1.2, p. 41-55). Fonctions pures.
 (function (root) {
+  const T = (typeof globalThis !== 'undefined' && globalThis.T) || ((s) => s);
   const n = (v) => { const x = Number(v); return Number.isFinite(x) ? Math.trunc(x) : 0; };
   const half = (x) => Math.ceil(x / 2); // « cut a number in half, you always round up » (p. 71)
 
@@ -102,75 +103,75 @@
   const DISCIPLINES = [
     ...L('subterfuge', [
       ['speed_injustice', 'Speed Injustice', 1], ['quick_blow', 'Quick Blow', 2],
-      ['cqc', 'C.Q.C.', 2, { tab: 'atk', amt: { l: 'Portée de l\'attaque (1 à 4)', max: 4, def: 1 }, x: { t: '+4 / +3 / +2 / +1 dégâts physiques selon la portée 1 à 4', f: (m, c, a) => { m.phys += [0, 4, 3, 2, 1][Math.min(4, Math.max(0, a))]; } } }],
-      ['jack_all_blades', 'Jack of All Blades', 3], ['blade_distortion', 'Blade Distortion', 2, { tab: 'atk', x: { t: 'L\'attaque ne peut pas être esquivée', f: (m) => { m.ignoreDodge = true; } } }],
+      ['cqc', 'C.Q.C.', 2, { tab: 'atk', amt: { l: T('Portée de l\'attaque (1 à 4)'), max: 4, def: 1 }, x: { t: T('+4 / +3 / +2 / +1 dégâts physiques selon la portée 1 à 4'), f: (m, c, a) => { m.phys += [0, 4, 3, 2, 1][Math.min(4, Math.max(0, a))]; } } }],
+      ['jack_all_blades', 'Jack of All Blades', 3], ['blade_distortion', 'Blade Distortion', 2, { tab: 'atk', x: { t: T('L\'attaque ne peut pas être esquivée'), f: (m) => { m.ignoreDodge = true; } } }],
       ['overwatch', 'Overwatch', 2], ['friend_over_foe', 'Friend over Foe', 2],
-      ['precise_strike', 'Precise Strike', 3, { tab: 'atk', x: { t: '+5 dégâts irréductibles si le jet dépasse la Défense de 4 ou plus', f: (m) => { m.margin4 += 5; } } }],
+      ['precise_strike', 'Precise Strike', 3, { tab: 'atk', x: { t: T('+5 dégâts irréductibles si le jet dépasse la Défense de 4 ou plus'), f: (m) => { m.margin4 += 5; } } }],
       ['profound_intuition', 'Profound Intuition', 3], ['ninjutsu', 'Ninjutsu', 3], ['fist_of_polaris', 'Fist of Polaris', 4],
-      ['false_idol', 'False Idol', 2, { tab: 'atk', x: { t: '−1 au jet d\'attaque', f: (m) => { m.roll -= 1; } } }],
+      ['false_idol', 'False Idol', 2, { tab: 'atk', x: { t: T('−1 au jet d\'attaque'), f: (m) => { m.roll -= 1; } } }],
       ['down_the_masses', 'Down the Masses', 2], ['rapid_reload', 'Rapid Reload', 3],
-      ['brutal_slaughter', 'Brutal Slaughter', 4, { tab: 'atk', amt: { l: 'X : touches réussies ce tour', max: 9 }, p: { t: '+X dégâts physiques', f: (m, c, a) => { m.phys += a; } } }],
-      ['trick_shot', 'Trick Shot', 1, { tab: 'atk', x: { t: '−1 au jet, +3 dégâts physiques', f: (m) => { m.roll -= 1; m.phys += 3; } } }],
-      ['kill_messenger', 'Kill the Messenger', 1, { tab: 'atk', x: { t: 'Un dé tombé sur sa face la plus basse passe sur sa face la plus haute (hors noir)', f: (m) => { m.killMessenger = true; } } }],
+      ['brutal_slaughter', 'Brutal Slaughter', 4, { tab: 'atk', amt: { l: T('X : touches réussies ce tour'), max: 9 }, p: { t: T('+X dégâts physiques'), f: (m, c, a) => { m.phys += a; } } }],
+      ['trick_shot', 'Trick Shot', 1, { tab: 'atk', x: { t: T('−1 au jet, +3 dégâts physiques'), f: (m) => { m.roll -= 1; m.phys += 3; } } }],
+      ['kill_messenger', 'Kill the Messenger', 1, { tab: 'atk', x: { t: T('Un dé tombé sur sa face la plus basse passe sur sa face la plus haute (hors noir)'), f: (m) => { m.killMessenger = true; } } }],
       ['murder_circus', 'Murder Circus', 1],
-      ['follow_through', 'Follow Through', 1, { tab: 'atk', amt: { l: 'PA dépensés', max: 9 }, p: { t: '+2 dégâts physiques par PA dépensé', f: (m, c, a) => { m.phys += 2 * a; } }, x: { t: 'L\'attaque ignore l\'armure', f: (m) => { m.ignoreArmor = true; } } }],
+      ['follow_through', 'Follow Through', 1, { tab: 'atk', amt: { l: T('PA dépensés'), max: 9 }, p: { t: T('+2 dégâts physiques par PA dépensé'), f: (m, c, a) => { m.phys += 2 * a; } }, x: { t: T('L\'attaque ignore l\'armure'), f: (m) => { m.ignoreArmor = true; } } }],
       ['like_the_shadows', 'Like the Shadows', 1], ['shame_of_the_otaku', 'Shame of the Otaku', 1],
       // « After resolving this Attack, roll one of your equipped Combat Dice and deal X PHYSICAL DMG, where X is
       // the number rolled, to your target and each adjacent figure » : dégâts à part, après l'attaque.
-      ['blot_out_the_sun', 'Blot out the Sun', 4, { tab: 'atk', amt: { l: 'X : chiffre du dé de combat lancé après l\'attaque', max: 10, def: 0 }, x: { t: 'Après l\'attaque : X dégâts physiques à la cible et aux figures adjacentes', f: (m, c, a) => { m.after += a; } } }]
+      ['blot_out_the_sun', 'Blot out the Sun', 4, { tab: 'atk', amt: { l: T('X : chiffre du dé de combat lancé après l\'attaque'), max: 10, def: 0 }, x: { t: T('Après l\'attaque : X dégâts physiques à la cible et aux figures adjacentes'), f: (m, c, a) => { m.after += a; } } }]
     ]),
     ...L('sanctus', [
-      ['zealous_reprisal', 'Zealous Reprisal', 3, { tab: 'spl', amt: { l: 'Résultat de vos dés de combat', max: 30 }, amt2: { l: 'Cases au-delà de l\'adjacence (0 = adjacente)', max: 9, def: 0 }, spell: (c, a, b) => Math.max(0, a - b) }],
+      ['zealous_reprisal', 'Zealous Reprisal', 3, { tab: 'spl', amt: { l: T('Résultat de vos dés de combat'), max: 30 }, amt2: { l: T('Cases au-delà de l\'adjacence (0 = adjacente)'), max: 9, def: 0 }, spell: (c, a, b) => Math.max(0, a - b) }],
       ['inspiration', 'Inspiration', 4],
-      ['dimension_shift', 'Dimension Shift', 4, { tab: 'spl', amt: { l: 'Résultat d\'un dé de combat', max: 10 }, spell: (c, a) => a }],
+      ['dimension_shift', 'Dimension Shift', 4, { tab: 'spl', amt: { l: T('Résultat d\'un dé de combat'), max: 10 }, spell: (c, a) => a }],
       ['the_only_truth', 'The Only Truth', 4], ['magic_armor', 'Magic Armor', 1], ['mend', 'Mend', 1], ['paradigm_assault', 'Paradigm Assault', 2],
       ['greater_existence', 'Greater Existence', 3],
-      ['courage_stifle', 'Courage Stifle', 1, { tab: 'spl', amt: { l: 'Votre valeur d\'armure totale', max: 20 }, spell: (c, a) => 2 * a }],
+      ['courage_stifle', 'Courage Stifle', 1, { tab: 'spl', amt: { l: T('Votre valeur d\'armure totale'), max: 20 }, spell: (c, a) => 2 * a }],
       ['ascension', 'Ascension', 2], ['soul_clear', 'Soul Clear', 2], ['proof_of_divinity', 'Proof of Divinity', 2],
-      ['fervor', 'Fervor', 2, { tab: 'spl', amt: { l: 'Votre valeur d\'armure totale', max: 20 }, spell: (c, a) => a }],
+      ['fervor', 'Fervor', 2, { tab: 'spl', amt: { l: T('Votre valeur d\'armure totale'), max: 20 }, spell: (c, a) => a }],
       ['font_of_renewal', 'Font of Renewal', 3], ['wings_manifest', 'Wings Manifest', 3], ['from_the_grave', 'From the Grave', 2],
       ['salvation', 'Salvation', 2], ['invincibility', 'Invincibility', 3], ['aspect', 'Aspect', 1], ['intervention', 'Intervention', 1],
       ['guardian_angel', 'Guardian Angel', 1], ['nirvanas_mark', 'Nirvana\'s Mark', 1]
     ]),
     ...L('martial', [
       ['bring_the_wrath', 'Bring the Wrath', 3],
-      ['challenge_supreme', 'Challenge Supreme', 4, { tab: 'atk', amt: { l: 'SP supplémentaires dépensés', max: 9, def: 0 }, x: { t: '+1 au jet d\'attaque', f: (m) => { m.roll += 1; } }, p: { t: '+1 au jet d\'attaque par SP supplémentaire dépensé', f: (m, c, a) => { m.roll += a; } } }],
+      ['challenge_supreme', 'Challenge Supreme', 4, { tab: 'atk', amt: { l: T('SP supplémentaires dépensés'), max: 9, def: 0 }, x: { t: T('+1 au jet d\'attaque'), f: (m) => { m.roll += 1; } }, p: { t: T('+1 au jet d\'attaque par SP supplémentaire dépensé'), f: (m, c, a) => { m.roll += a; } } }],
       ['nemesis_enforcement', 'Nemesis Enforcement', 3], ['gigas_grip', 'Gigas Grip', 3],
-      ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: '+1 éclat, et +1 dégât à chaque symbole dont la capacité fait des dégâts', f: (m, c) => { m.burst += 1; m.symDmg.push({ name: c.name, v: 1 }); } } }],
+      ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: T('+1 éclat, et +1 dégât à chaque symbole dont la capacité fait des dégâts'), f: (m, c) => { m.burst += 1; m.symDmg.push({ name: c.name, v: 1 }); } } }],
       ['will_to_live', 'Will to Live', 4], ['relentless_feign', 'Relentless Feign', 3], ['critical_defense', 'Critical Defense', 1],
       ['fortuitous_homicide', 'Fortuitous Homicide', 1], ['blood_rage', 'Blood Rage', 2], ['physically_perfected', 'Physically Perfected', 2],
-      ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: '+1 dégât physique', f: (m) => { m.phys += 1; } } }],
+      ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: T('+1 dégât physique'), f: (m) => { m.phys += 1; } } }],
       ['living_bulwark', 'Living Bulwark', 1], ['onslaught', 'Onslaught', 2],
-      ['dead_end', 'Dead End', 2, { tab: 'atk', x: { t: '+X boucliers, X = votre niveau Martial le plus haut', f: (m, c) => { m.shield += c.lvl.martial; } } }],
-      ['promise', 'Promise', 2, { tab: 'atk', amt: { l: 'X : attaques déjà résolues contre la cible ce tour', max: 9 }, x: { t: '+X au jet d\'attaque', f: (m, c, a) => { m.roll += a; } } }],
+      ['dead_end', 'Dead End', 2, { tab: 'atk', x: { t: T('+X boucliers, X = votre niveau Martial le plus haut'), f: (m, c) => { m.shield += c.lvl.martial; } } }],
+      ['promise', 'Promise', 2, { tab: 'atk', amt: { l: T('X : attaques déjà résolues contre la cible ce tour'), max: 9 }, x: { t: T('+X au jet d\'attaque'), f: (m, c, a) => { m.roll += a; } } }],
       ['whirlwind', 'Whirlwind', 2],
-      ['mage_breaker', 'Mage Breaker', 2, { tab: 'atk', amt: { l: 'Dé d\'incantation de la cible (résultat)', max: 10 }, x: { t: '+ le dé d\'incantation de la cible en dégâts physiques', f: (m, c, a) => { m.phys += a; } } }],
-      ['morbid_envy', 'Morbid Envy', 3, { tab: 'atk', x: { t: '+X dégâts physiques, X = votre meilleur dé de combat', f: (m, c) => { m.phys += c.maxDie; } } }],
+      ['mage_breaker', 'Mage Breaker', 2, { tab: 'atk', amt: { l: T('Dé d\'incantation de la cible (résultat)'), max: 10 }, x: { t: T('+ le dé d\'incantation de la cible en dégâts physiques'), f: (m, c, a) => { m.phys += a; } } }],
+      ['morbid_envy', 'Morbid Envy', 3, { tab: 'atk', x: { t: T('+X dégâts physiques, X = votre meilleur dé de combat'), f: (m, c) => { m.phys += c.maxDie; } } }],
       ['blade_works', 'Blade Works', 1], ['anticipated_attack', 'Anticipated Attack', 1], ['chains_of_command', 'Chains of Command', 1]
     ]),
     ...L('cruor', [
-      ['soul_steal', 'Soul Steal', 2, { tab: 'spl', amt: { l: 'Vos dégâts totaux', max: 40 }, spell: (c, a) => Math.floor(a / 2) }],
-      ['life_grasp', 'Life Grasp', 3, { tab: 'spl', amt: { l: 'S\'infliger 6 pour +6 à la Force (0 ou 1)', max: 1 }, spell: (c) => Math.max(0, c.power - c.conviction), sf: (m, c, a) => { m.force += 6 * a; m.self += 6 * a; } }],
-      ['ineptitude', 'Ineptitude', 4, { tab: 'spl', x: { t: '−3 au jet de Conviction de la cible', f: (m) => { m.conv -= 3; } } }],
-      ['organic_liquify', 'Organic Liquify', 2, { tab: 'spl', amt: { l: 'Dé de Conviction de la cible relancé (résultat)', max: 10 }, spell: (c, a) => a }],
+      ['soul_steal', 'Soul Steal', 2, { tab: 'spl', amt: { l: T('Vos dégâts totaux'), max: 40 }, spell: (c, a) => Math.floor(a / 2) }],
+      ['life_grasp', 'Life Grasp', 3, { tab: 'spl', amt: { l: T('S\'infliger 6 pour +6 à la Force (0 ou 1)'), max: 1 }, spell: (c) => Math.max(0, c.power - c.conviction), sf: (m, c, a) => { m.force += 6 * a; m.self += 6 * a; } }],
+      ['ineptitude', 'Ineptitude', 4, { tab: 'spl', x: { t: T('−3 au jet de Conviction de la cible'), f: (m) => { m.conv -= 3; } } }],
+      ['organic_liquify', 'Organic Liquify', 2, { tab: 'spl', amt: { l: T('Dé de Conviction de la cible relancé (résultat)'), max: 10 }, spell: (c, a) => a }],
       ['wretched_tether', 'Wretched Tether', 3, { tab: 'spl', spell: () => 0 }], ['sinful_privilege', 'Sinful Privilege', 3], ['soul_pact', 'Soul Pact', 3],
-      ['abbadons_subtlety', 'Abbadon\'s Subtlety', 4, { tab: 'spl', amt: { l: 'Dégâts de l\'attaque ou du sort précédent', max: 40 }, spell: (c, a) => a }],
+      ['abbadons_subtlety', 'Abbadon\'s Subtlety', 4, { tab: 'spl', amt: { l: T('Dégâts de l\'attaque ou du sort précédent'), max: 40 }, spell: (c, a) => a }],
       ['in_secret', 'In Secret', 3], ['he_watches', 'He Watches', 4],
-      ['imbued_fear', 'Imbued Fear', 1, { tab: 'atk', x: { t: '+2 dégâts physiques', f: (m) => { m.phys += 2; } } }],
+      ['imbued_fear', 'Imbued Fear', 1, { tab: 'atk', x: { t: T('+2 dégâts physiques'), f: (m) => { m.phys += 2; } } }],
       ['oxygen_syphon', 'Oxygen Syphon', 1, { tab: 'spl', spell: () => 0 }], ['to_faust', 'To Faust', 1], ['blood_toll', 'Blood Toll', 2],
       ['root_the_mind', 'Root the Mind', 2, { tab: 'spl', spell: () => 0 }], ['crumbling_time', 'Crumbling Time', 1, { tab: 'spl', spell: () => 0 }],
-      ['gore_shot', 'Gore Shot', 1, { tab: 'spl', amt: { l: 'S\'infliger 2 pour +2× niv. Cruor (0 ou 1)', max: 1 }, spell: (c, a) => 2 + (a ? 2 * c.lvl.cruor : 0), sf: (m, c, a) => { m.self += 2 * a; } }],
+      ['gore_shot', 'Gore Shot', 1, { tab: 'spl', amt: { l: T('S\'infliger 2 pour +2× niv. Cruor (0 ou 1)'), max: 1 }, spell: (c, a) => 2 + (a ? 2 * c.lvl.cruor : 0), sf: (m, c, a) => { m.self += 2 * a; } }],
       ['corrosive_ideal', 'Corrosive Ideal', 1, { tab: 'spl', spell: () => 0 }],
       ['bring_the_shadows', 'Bring the Shadows', 2, { tab: 'spl', spell: (c) => c.castBest }], ['in_dreams', 'In Dreams', 2],
-      ['blood_pact', 'Blood Pact', 2, { tab: 'atk', amt: { l: 'Dégâts irréductibles que vous vous infligez (max 2× niv. Cruor)', max: 8 }, p: { t: '+ autant de dégâts physiques', f: (m, c, a) => { const v = Math.min(a, 2 * c.lvl.cruor); m.phys += v; m.self += v; } } }],
+      ['blood_pact', 'Blood Pact', 2, { tab: 'atk', amt: { l: T('Dégâts irréductibles que vous vous infligez (max 2× niv. Cruor)'), max: 8 }, p: { t: T('+ autant de dégâts physiques'), f: (m, c, a) => { const v = Math.min(a, 2 * c.lvl.cruor); m.phys += v; m.self += v; } } }],
       ['life_tithe', 'Life Tithe', 1]
     ]),
     ...L('assemblage', [
       ['possession', 'Possession', 2], ['conduit_summoning', 'Conduit Summoning', 2], ['resonance', 'Resonance', 3], ['soul_bond', 'Soul Bond', 4],
       ['summoning', 'Summoning', 2], ['helping_hands', 'Helping Hands', 3],
-      ['tower_reversed', 'The Tower Reversed', 4, { tab: 'spl', amt: { l: 'Effets déjà sur la cible', max: 9 }, spell: (c, a) => 3 * a }],
+      ['tower_reversed', 'The Tower Reversed', 4, { tab: 'spl', amt: { l: T('Effets déjà sur la cible'), max: 9 }, spell: (c, a) => 3 * a }],
       ['fortune_telling', 'Fortune Telling', 2], ['the_pessimist', 'The Pessimist', 3],
-      ['felled_afterlife', 'Felled Afterlife', 4, { tab: 'spl', amt: { l: 'Jetons Énergie sur la carte (0 à 2)', max: 2 }, p: { t: '+1 à la Force avec 2 jetons Énergie', f: (m, c, a) => { if (a >= 2) m.force += 1; } } }],
+      ['felled_afterlife', 'Felled Afterlife', 4, { tab: 'spl', amt: { l: T('Jetons Énergie sur la carte (0 à 2)'), max: 2 }, p: { t: T('+1 à la Force avec 2 jetons Énergie'), f: (m, c, a) => { if (a >= 2) m.force += 1; } } }],
       ['ruination', 'Ruination', 2, { tab: 'spl', spell: (c) => c.castBest }], ['exalted_summoning', 'Exalted Summoning', 3],
       ['friends_with_benefits', 'Friends with Benefits', 3], ['last_laugh', 'Last Laugh', 1], ['forebode', 'Forebode', 1],
       ['euthanasia', 'Euthanasia', 1, { tab: 'spl', spell: () => 4 }], ['imposed_paradigm', 'Imposed Paradigm', 2, { tab: 'spl', spell: () => 0 }],
@@ -213,16 +214,16 @@
   // on : 'self' = sur l'attaquant ou le lanceur, 'target' = sur la cible ; tabs : onglets où l'effet change le calcul.
   // Onglet Défense ('def') : l'attaquant est l'ennemi, la cible est le personnage.
   const EFFECTS = [
-    { id: 'darkness', name: 'Darkness', on: 'self', tabs: ['atk', 'def'], t: '−1 au jet d\'attaque' },
-    { id: 'courage', name: 'Courage', on: 'self', tabs: ['atk', 'def'], t: '+1 bouclier et +1 livre à l\'attaque' },
-    { id: 'vow', name: 'Vow (jeton)', on: 'self', tabs: ['atk', 'spl'], t: '+2 dégâts d\'un type déjà infligé' },
-    { id: 't_darkness', name: 'Darkness', on: 'target', tabs: ['atk', 'def'], t: 'la cible ne peut pas esquiver' },
-    { id: 'barrier', name: 'Barrier', on: 'target', tabs: ['atk', 'def'], t: '+1 Armure' },
-    { id: 'wilt', name: 'Wilt', on: 'target', tabs: ['atk', 'spl', 'def'], t: 'Résistances ignorées ; sans Résistance, +2 dégâts irréductibles' },
-    { id: 'nemesis', name: 'Nemesis', on: 'target', tabs: ['atk', 'spl', 'def'], t: '+2 dégâts d\'un type déjà infligé' },
+    { id: 'darkness', name: 'Darkness', on: 'self', tabs: ['atk', 'def'], t: T('−1 au jet d\'attaque') },
+    { id: 'courage', name: 'Courage', on: 'self', tabs: ['atk', 'def'], t: T('+1 bouclier et +1 livre à l\'attaque') },
+    { id: 'vow', name: T('Vow (jeton)'), on: 'self', tabs: ['atk', 'spl'], t: T('+2 dégâts d\'un type déjà infligé') },
+    { id: 't_darkness', name: 'Darkness', on: 'target', tabs: ['atk', 'def'], t: T('la cible ne peut pas esquiver') },
+    { id: 'barrier', name: 'Barrier', on: 'target', tabs: ['atk', 'def'], t: T('+1 Armure') },
+    { id: 'wilt', name: 'Wilt', on: 'target', tabs: ['atk', 'spl', 'def'], t: T('Résistances ignorées ; sans Résistance, +2 dégâts irréductibles') },
+    { id: 'nemesis', name: 'Nemesis', on: 'target', tabs: ['atk', 'spl', 'def'], t: T('+2 dégâts d\'un type déjà infligé') },
     // STATUS : se résout au début du tour de la cible, pas pendant l'attaque ; rappel seulement (status: true).
-    { id: 'poison', name: 'Poison', on: 'target', tabs: ['atk', 'spl', 'def'], status: true, t: 'début de son tour : 1 dé violet de dégâts irréductibles (1 à 7)' },
-    { id: 'condemn', name: 'Condemn', on: 'target', tabs: ['atk', 'spl', 'def'], status: true, t: 'début de son tour : dé noir, vaincue sur le crâne (1 chance sur 6)' }
+    { id: 'poison', name: 'Poison', on: 'target', tabs: ['atk', 'spl', 'def'], status: true, t: T('début de son tour : 1 dé violet de dégâts irréductibles (1 à 7)') },
+    { id: 'condemn', name: 'Condemn', on: 'target', tabs: ['atk', 'spl', 'def'], status: true, t: T('début de son tour : dé noir, vaincue sur le crâne (1 chance sur 6)') }
   ];
   const EF = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
   // Vow et Nemesis : +2 dégâts « of one type of Damage already being dealt ». Le calculateur prend le type
@@ -244,10 +245,10 @@
   //   p. 22 « A figure who is at a higher Elevation than a target they are Attacking Gains +1 to all Attack rolls » ;
   //   p. 50 « Figures making a Attack against a target they are Flanking Gain +1 TO THE ATK ROLL ».
   const SITUATIONS = [
-    { id: 'hind', name: 'Terrain gênant (Hindering)', short: 'Terrain gênant', v: -1, p: 21 },
-    { id: 'ally', name: 'Tir à travers un allié', short: 'À travers un allié', v: -1, p: 43 },
-    { id: 'high', name: 'Plus haut que la cible (Elevation)', short: 'Plus haut', v: 1, p: 22 },
-    { id: 'flank', name: 'Prise en tenaille (Flanking)', short: 'Tenaille', v: 1, p: 50 }
+    { id: 'hind', name: T('Terrain gênant (Hindering)'), short: T('Terrain gênant'), v: -1, p: 21 },
+    { id: 'ally', name: T('Tir à travers un allié'), short: T('À travers un allié'), v: -1, p: 43 },
+    { id: 'high', name: T('Plus haut que la cible (Elevation)'), short: T('Plus haut'), v: 1, p: 22 },
+    { id: 'flank', name: T('Prise en tenaille (Flanking)'), short: 'Tenaille', v: 1, p: 50 }
   ];
   const situationRoll = (sit) => SITUATIONS.filter((s) => (sit || []).includes(s.id)).map((s) => ({ id: s.id, name: s.name, v: s.v }));
 
@@ -273,7 +274,7 @@
     const fx = new Set((inp.fx || []).filter((id) => EF[id] && EF[id].tabs.includes('atk')));
     const used = [];
     // Courage (p. 95) : « When making an ATK Gain [bouclier] and [livre] ».
-    if (fx.has('courage')) { p.shield += 1; p.book += 1; used.push({ id: 'courage', t: '+1 bouclier, +1 livre' }); }
+    if (fx.has('courage')) { p.shield += 1; p.book += 1; used.push({ id: 'courage', t: T('+1 bouclier, +1 livre') }); }
     const sb = symbolBonus(p, inp.cfg);
     // Master of the Vessel (p. carte) : « increase the Damage dealt by Symbol Abilities by +1 »,
     // soit +1 par symbole obtenu dont la capacité donne des dégâts (pas celles qui donnent un bonus au jet).
@@ -284,13 +285,13 @@
     }
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
     // Darkness sur la cible (p. 95) : « You may not DODGE ».
-    if (fx.has('t_darkness') && dodgeFace && !dodgeFace.skull && dodgeFace.shield) used.push({ id: 't_darkness', t: 'esquive annulée' });
+    if (fx.has('t_darkness') && dodgeFace && !dodgeFace.skull && dodgeFace.shield) used.push({ id: 't_darkness', t: T('esquive annulée') });
     const dodge = m.ignoreDodge || fx.has('t_darkness') || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
     // Darkness sur l'attaquant (p. 95) : « You have -1 to Attack rolls ». Barrier sur la cible : « +1 [Armure] ».
     const sit = situationRoll(inp.sit), sitV = sit.reduce((t, s) => t + s.v, 0);
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
-    if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
-    if (barrier && !m.ignoreArmor) used.push({ id: 'barrier', t: '+ 1 Armure' });
+    if (dark) used.push({ id: 'darkness', t: T('− 1 au jet') });
+    if (barrier && !m.ignoreArmor) used.push({ id: 'barrier', t: T('+ 1 Armure') });
     // Capacités des objets équipés (deck.js itemEffects) : chaque carte garde son nom dans le détail.
     // when : 'flank' (Prise en tenaille choisie), 'empower' (dé noir lancé), 'margin2' (écart de plus de 2),
     // 'noblock' (l'armure n'a rien réduit) ; sym : { symbole: [coût, gain, 'phys' | 'magic'] }.
@@ -300,9 +301,9 @@
       const t = [];
       if (n(e.roll)) { m.roll += n(e.roll); m.by.roll.push({ name: e.name, v: n(e.roll) }); }
       if (n(e.phys)) { m.phys += n(e.phys); m.by.phys.push({ name: e.name, v: n(e.phys) }); }
-      if (n(e.pierce)) { itx.pierce += n(e.pierce); t.push('+ ' + n(e.pierce) + ' perce-armure'); }
-      if (n(e.magic)) { itx.magic += n(e.magic); t.push('+ ' + n(e.magic) + ' magiques'); }
-      if (n(e.irr)) { itx.irr += n(e.irr); t.push('+ ' + n(e.irr) + ' irréductibles'); }
+      if (n(e.pierce)) { itx.pierce += n(e.pierce); t.push('+ ' + n(e.pierce) + T(' perce-armure')); }
+      if (n(e.magic)) { itx.magic += n(e.magic); t.push('+ ' + n(e.magic) + T(' magiques')); }
+      if (n(e.irr)) { itx.irr += n(e.irr); t.push('+ ' + n(e.irr) + T(' irréductibles')); }
       if (t.length) itemsUsed.push({ name: e.name, t: t.join(', ') });
     }
     let args = {
@@ -339,7 +340,7 @@
       // Détail : on retire la ligne de l'ancienne capacité d'objet, puis on nomme la nouvelle.
       if (now.item) { if (now.type === 'phys') { m.phys -= now.added; m.by.phys = m.by.phys.filter((x) => x !== now.item); } else itemsUsed.splice(itemsUsed.indexOf(now.item), 1); }
       let item, added = 0;
-      if (type === 'magic') { item = { name: e.name, t: '+ ' + gain + ' magiques (symboles)' + (sbHas[k] && cfgV ? ' au lieu de ' + cfgV + ' physiques' : '') }; if (sbHas[k]) { sb.dmg -= cfgV; sbHas[k] = false; } itemsUsed.push(item); }
+      if (type === 'magic') { item = { name: e.name, t: '+ ' + gain + T(' magiques (symboles)') + (sbHas[k] && cfgV ? T(' au lieu de ') + cfgV + T(' physiques') : '') }; if (sbHas[k]) { sb.dmg -= cfgV; sbHas[k] = false; } itemsUsed.push(item); }
       else { added = gain - (sbHas[k] ? cfgV : 0); m.phys += added; item = { name: e.name, v: added }; m.by.phys.push(item); }
       symCur[k] = { v: gain, type, item, added };
     }
@@ -347,14 +348,14 @@
     const dealt = (r) => r.hit && (r.physical > 0 || r.magic > 0 || r.irreducible > 0);
     // Wilt (p. 95) : « your RESISTANCES are ignored. If you have no Resistances to ignore, add +2 IRREDUCIBLE DMG ».
     if (fx.has('wilt') && dealt(atk)) {
-      if (args.resPhys || args.resMagic) { args = { ...args, resPhys: false, resMagic: false }; used.push({ id: 'wilt', t: 'Résistances ignorées' }); }
-      else { args = { ...args, irreducible: args.irreducible + 2 }; used.push({ id: 'wilt', t: '+ 2 irréductibles' }); }
+      if (args.resPhys || args.resMagic) { args = { ...args, resPhys: false, resMagic: false }; used.push({ id: 'wilt', t: T('Résistances ignorées') }); }
+      else { args = { ...args, irreducible: args.irreducible + 2 }; used.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
       atk = run(args);
     }
     for (const id of ['nemesis', 'vow']) {
       if (!fx.has(id) || !dealt(atk)) continue;
       const b = plusTwo(args, run, atk);
-      if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: 'irréductibles' }[b.type] }); }
+      if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: T('irréductibles') }[b.type] }); }
     }
     // Dégâts physiques infligés à part après l'attaque (Blot out the Sun) : l'armure de la cible les réduit à
     // nouveau, sans le perce-armure de l'attaque, puis la Résistance physique (moitié, arrondi au-dessus).
@@ -394,14 +395,14 @@
     const run = (x) => { const mg = x.resMagic ? half(x.magic) : x.magic; return { magic: x.magic, irreducible: x.irreducible, mg, final: mg + x.irreducible }; };
     let r = run(a);
     if (fx.has('wilt') && raw > 0) {
-      if (a.resMagic) { a = { ...a, resMagic: false }; used.push({ id: 'wilt', t: 'Résistance ignorée' }); }
-      else { a = { ...a, irreducible: 2 }; used.push({ id: 'wilt', t: '+ 2 irréductibles' }); }
+      if (a.resMagic) { a = { ...a, resMagic: false }; used.push({ id: 'wilt', t: T('Résistance ignorée') }); }
+      else { a = { ...a, irreducible: 2 }; used.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
       r = run(a);
     }
     for (const id of ['nemesis', 'vow']) {
       if (!fx.has(id) || !(r.final > 0)) continue;
       const b = plusTwo(a, run, r);
-      if (b) { a = b.a; r = b.r; used.push({ id, type: b.type, t: '+ 2 ' + (b.type === 'magic' ? 'magiques' : 'irréductibles') }); }
+      if (b) { a = b.a; r = b.r; used.push({ id, type: b.type, t: '+ 2 ' + (b.type === 'magic' ? 'magiques' : T('irréductibles')) }); }
     }
     const damage = r.final;
     if (staff) staff.final = inp.resMagic && !fx.has('wilt') ? half(staff.raw) : staff.raw;
@@ -423,15 +424,15 @@
     const fx = new Set((inp.fx || []).filter((id) => EF[id] && EF[id].tabs.includes('def')));
     const used = [];
     // Courage sur l'ennemi : « When making an ATK Gain [bouclier] and [livre] ».
-    if (fx.has('courage')) { p.shield += 1; p.book += 1; used.push({ id: 'courage', t: '+1 bouclier, +1 livre' }); }
+    if (fx.has('courage')) { p.shield += 1; p.book += 1; used.push({ id: 'courage', t: T('+1 bouclier, +1 livre') }); }
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
     const noDodge = fx.has('t_darkness');
-    if (noDodge && dodgeFace) used.push({ id: 't_darkness', t: 'esquive impossible' });
+    if (noDodge && dodgeFace) used.push({ id: 't_darkness', t: T('esquive impossible') });
     const dodge = noDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield + Math.max(0, n(inp.dodgeUp));
     const sit = situationRoll(inp.sit), sitV = sit.reduce((t, s) => t + s.v, 0);
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
-    if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
-    if (barrier) used.push({ id: 'barrier', t: '+ 1 Armure' });
+    if (dark) used.push({ id: 'darkness', t: T('− 1 au jet') });
+    if (barrier) used.push({ id: 'barrier', t: T('+ 1 Armure') });
     // Objets du personnage attaqué : réduction des dégâts physiques, Résistance ; 'dodge' = seulement s'il esquive.
     const items = (inp.items || []).filter((e) => e && (e.when !== 'dodge' || (inp.dodge !== null && inp.dodge !== undefined)));
     const iRed = items.reduce((t, e) => t + n(e.reduce), 0), iResP = items.some((e) => e.resPhys), iResM = items.some((e) => e.resMagic);
@@ -447,13 +448,13 @@
     const run = (a) => {
       let r = computeAttack(a), x = a; const u = [];
       if (fx.has('wilt') && dealt(r)) {
-        if (x.resPhys || x.resMagic) { x = { ...x, resPhys: false, resMagic: false }; u.push({ id: 'wilt', t: 'Résistances ignorées' }); }
-        else { x = { ...x, irreducible: x.irreducible + 2 }; u.push({ id: 'wilt', t: '+ 2 irréductibles' }); }
+        if (x.resPhys || x.resMagic) { x = { ...x, resPhys: false, resMagic: false }; u.push({ id: 'wilt', t: T('Résistances ignorées') }); }
+        else { x = { ...x, irreducible: x.irreducible + 2 }; u.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
         r = computeAttack(x);
       }
       if (fx.has('nemesis') && dealt(r)) {
         const b = plusTwo(x, computeAttack, r);
-        if (b) { r = b.r; u.push({ id: 'nemesis', type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: 'irréductibles' }[b.type] }); }
+        if (b) { r = b.r; u.push({ id: 'nemesis', type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: T('irréductibles') }[b.type] }); }
       }
       return { r, u };
     };

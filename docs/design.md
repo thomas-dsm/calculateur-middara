@@ -110,6 +110,7 @@ Un ennemi attaque le personnage de la page (`enemyAttack` de calc.js, mêmes ét
 - Six onglets, **Attaque**, **Sort**, **Défense**, **Deck**, **Ennemis** et **Glossaire**.
 - Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
 - **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
+- **Langue** : bouton EN / FR en haut à droite (`i18n.js`). Le code écrit ses textes en français dans `T('…')` ; en anglais, `T()` renvoie la traduction de `i18n-en.js` (clé = texte français exact). Le HTML fixe de la page est traduit au chargement, et ce que la page ajoute ensuite passe par le même dictionnaire. Le choix est gardé dans le navigateur ; à la première visite, la langue suit celle du navigateur. Un nouveau texte sans entrée dans `i18n-en.js` reste en français : l'ajouter au dictionnaire en même temps que le texte.
 - Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.
 
 ## Hors périmètre

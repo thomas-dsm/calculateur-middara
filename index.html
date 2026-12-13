@@ -271,12 +271,14 @@ main.full .resw{display:none}
 .gl .gp{display:block;font-size:13px;color:var(--gold);margin-top:2px}
 .gl svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
 .gl mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lang{flex:none;min-width:52px;min-height:40px;margin-top:4px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tok{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Calculateur Middara</h1>
+  <div class="hrow"><h1>Calculateur Middara</h1><button type="button" class="lang" id="lang" aria-label="Langue : passer en anglais (English)">EN</button></div>
   <p class="sub">Une page par personnage ou par attaque : chacune garde ses dés et ses réglages.</p>
   <div class="pages" id="pages" aria-label="Pages de calcul"></div>
   <div class="pedit"><label for="pname">Nom de la page</label><input id="pname" maxlength="30" autocomplete="off"><button type="button" id="pdel" class="x">Supprimer</button></div>
@@ -444,6 +446,24 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
+<script src="i18n.js"></script>
+<script src="i18n-en.js"></script>
+<script>
+{
+  // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
+  const L = MiddaraLang;
+  document.documentElement.lang = L.lang;
+  if (L.lang === 'en') {
+    document.title = T(document.title);
+    L.translateDom(document.body);
+    new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) L.translateDom(n); }).observe(document.body, { childList: true, subtree: true });
+  }
+  const b = document.getElementById('lang');
+  b.textContent = L.lang === 'en' ? 'FR' : 'EN';
+  b.setAttribute('aria-label', L.lang === 'en' ? 'Language: switch to French (Français)' : 'Langue : passer en anglais (English)');
+  b.addEventListener('click', () => L.setLang(L.lang === 'en' ? 'fr' : 'en'));
+}
+</script>
 <script src="calc.js"></script>
 <script src="items.js"></script>
 <script src="adventurers.js"></script>
@@ -454,15 +474,18 @@ main.full .resw{display:none}
 <script>
 {
   const M = MiddaraCalc;
+  // Langue (i18n.js) : FR vrai en français. sA = « s » d'un adjectif au pluriel (rien en anglais).
+  const FR = MiddaraLang.lang !== 'en';
+  const sA = (n) => (FR && n > 1 ? 's' : '');
   const MD = MiddaraDeck;
   const SAN = (d) => MD.sanitizeDeck(d, { gigas: true });
   const KEY = 'middara-calc-v3';
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseInt($(id).value, 10) || 0;
   const COLORS = [
-    ['black', 'Noir', '#2c2a27', '#fff'], ['white', 'Blanc', '#ffffff', '#1d1a17'], ['teal', 'Sarcelle', '#17b0b0', '#0d2b2b'],
-    ['green', 'Vert', '#8cc63f', '#1f2d0c'], ['blue', 'Bleu', '#2f63b5', '#0d1a33'], ['purple', 'Violet', '#6f5fb0', '#fff'],
-    ['orange', 'Orange', '#f06a1c', '#fff'], ['red', 'Rouge', '#ae2050', '#fff'], ['grey', 'Gris', '#5d6e78', '#fff']];
+    ['black', T('Noir'), '#2c2a27', '#fff'], ['white', T('Blanc'), '#ffffff', '#1d1a17'], ['teal', T('Sarcelle'), '#17b0b0', '#0d2b2b'],
+    ['green', T('Vert'), '#8cc63f', '#1f2d0c'], ['blue', T('Bleu'), '#2f63b5', '#0d1a33'], ['purple', T('Violet'), '#6f5fb0', '#fff'],
+    ['orange', 'Orange', '#f06a1c', '#fff'], ['red', T('Rouge'), '#ae2050', '#fff'], ['grey', T('Gris'), '#5d6e78', '#fff']];
   const CI = Object.fromEntries(COLORS.map((c) => [c[0], c]));
   const IC = {
     shield: '<svg viewBox="0 0 16 16"><path d="M2 1h12v8c0 3-3 5-6 6.5C5 14 2 12 2 9z"/></svg>',
@@ -470,7 +493,7 @@ main.full .resw{display:none}
     burst: '<svg viewBox="0 0 16 16"><path d="M8 0l1.6 5.2L15 3.5l-3.6 4.5L15 12.5l-5.4-1.7L8 16l-1.6-5.2L1 12.5l3.6-4.5L1 3.5l5.4 1.7z"/></svg>',
     skull: '<svg class="sk" viewBox="0 0 24 24"><path d="M12 1C6.5 1 3 4.8 3 9.6c0 2.6 1.1 4.4 2.6 5.6V19h3v-2h2v2h3v-2h2v2h3v-3.8C20 14 21 12.2 21 9.6 21 4.8 17.5 1 12 1zM8.5 13a2.3 2.3 0 110-4.6 2.3 2.3 0 010 4.6zm7 0a2.3 2.3 0 110-4.6 2.3 2.3 0 010 4.6zM12 16l-1.4-2.4h2.8z"/></svg>'
   };
-  const SYM = [['shield', 'Bouclier'], ['burst', 'Éclat'], ['book', 'Livre']];
+  const SYM = [['shield', 'Bouclier'], ['burst', T('Éclat')], ['book', 'Livre']];
 
   const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg', 'dRollBonus', 'dDefense', 'dDodgeUp', 'dArmor', 'dReduce', 'dPhys', 'dPierce', 'dMagic', 'dIrr'];
   const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv', defPool: 'addDef' };
@@ -489,7 +512,7 @@ main.full .resw{display:none}
     castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 1 }, { c: 'orange', f: 2 }]
   });
   const fix = (pg, i) => {
-    const b = blank('Page ' + (i + 1));
+    const b = blank(T('Page ') + (i + 1));
     const o = { ...b, ...(pg || {}) };
     o.cfg = { ...b.cfg, ...(o.cfg || {}) };
     if (o.rollMod) { o.rollBonus = (parseInt(o.rollBonus, 10) || 0) + (parseInt(o.rollMod, 10) || 0); }
@@ -506,7 +529,7 @@ main.full .resw{display:none}
     db = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!db) {
       const v2 = JSON.parse(localStorage.getItem('middara-calc-v2') || 'null');
-      if (v2) db = { cur: 0, pages: [{ ...sample(), ...v2, name: 'Page 1', castPool: sample().castPool, convPool: sample().convPool, spellDmg: 2 }] };
+      if (v2) db = { cur: 0, pages: [{ ...sample(), ...v2, name: T('Page 1'), castPool: sample().castPool, convPool: sample().convPool, spellDmg: 2 }] };
     }
   } catch (e) { db = null; }
   if (!db || !Array.isArray(db.pages) || !db.pages.length) db = { cur: 0, pages: [sample()] };
@@ -517,7 +540,7 @@ main.full .resw{display:none}
 
   for (const s of document.querySelectorAll('.step[data-for]')) {
     const id = s.dataset.for, neg = !!s.dataset.neg;
-    s.innerHTML = '<button type="button" aria-label="moins" data-d="-1">−</button><input id="' + id + '" type="number" inputmode="numeric" value="0"' + (neg ? '' : ' min="0"') + '><button type="button" aria-label="plus" data-d="1">+</button>';
+    s.innerHTML = T('<button type="button" aria-label="moins" data-d="-1">−</button><input id="') + id + '" type="number" inputmode="numeric" value="0"' + (neg ? '' : ' min="0"') + '><button type="button" aria-label="plus" data-d="1">+</button>';
     s.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const inp = s.querySelector('input');
@@ -540,18 +563,18 @@ main.full .resw{display:none}
         + (fc.shield === 2 ? IC.shield.replace('<svg', '<svg class="br"') : '')
         + (fc.book === 2 ? IC.book.replace('<svg', '<svg class="br"') : '');
     }
-    const lab = fc.skull ? 'crâne' : (c === 'black' ? '' : fc.v + ' ') + [fc.shield && fc.shield + ' bouclier', fc.book && fc.book + ' livre', fc.burst && 'éclat'].filter(Boolean).join(', ');
+    const lab = fc.skull ? T('crâne') : (c === 'black' ? '' : fc.v + ' ') + [fc.shield && fc.shield + T(' bouclier'), fc.book && fc.book + T(' livre'), fc.burst && T('éclat')].filter(Boolean).join(', ');
     return '<button type="button" class="face" ' + attrs + ' aria-pressed="' + pressed + '" aria-label="' + lab + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">' + inner + '</button>';
   }
 
   function drawPool(name) {
     $(name).innerHTML = pg[name].map((d, k) => !CI[d.c] ? '' :
-      '<div class="die"><div class="dh"><span><i style="background:' + CI[d.c][2] + '"></i>Dé ' + CI[d.c][1].toLowerCase() + '</span><button type="button" class="x" data-p="' + name + '" data-rm="' + k + '">Retirer</button></div><div class="faces">'
+      '<div class="die"><div class="dh"><span><i style="background:' + CI[d.c][2] + T('"></i>Dé ') + CI[d.c][1].toLowerCase() + '</span><button type="button" class="x" data-p="' + name + '" data-rm="' + k + T('">Retirer</button></div><div class="faces">')
       + M.FACES[d.c].map((_, i) => faceHtml(d.c, d.f, i, d.f === i, 'data-p="' + name + '" data-k="' + k + '" data-i="' + i + '"')).join('') + '</div></div>').join('')
-      || '<p class="note">Aucun dé pour l\'instant.</p>';
+      || T('<p class="note">Aucun dé pour l\'instant.</p>');
   }
   for (const [name, addId] of Object.entries(POOLS)) {
-    $(addId).insertAdjacentHTML('beforeend', COLORS.map((c) => '<button type="button" class="sw" data-add="' + c[0] + '" aria-label="Ajouter un dé ' + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join(''));
+    $(addId).insertAdjacentHTML('beforeend', COLORS.map((c) => '<button type="button" class="sw" data-add="' + c[0] + T('" aria-label="Ajouter un dé ') + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join(''));
     $(addId).addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; pg[name].push({ c: b.dataset.add, f: null }); drawPool(name); update(); });
     $(name).addEventListener('click', (e) => {
       const rm = e.target.closest('[data-rm]');
@@ -565,7 +588,7 @@ main.full .resw{display:none}
 
   const SCH = { subterfuge: ['Subterfuge', '#5b2c83'], sanctus: ['Sanctus', '#8a5a1c'], martial: ['Martial', '#1f4f8f'], cruor: ['Cruor', '#b3202a'], assemblage: ['Assemblage', '#1f7a3a'] };
   const DD = Object.fromEntries(M.DISCIPLINES.map((d) => [d.id, d]));
-  const kind = (d) => !d.tab ? 'sans effet' : (d.tab === 'atk' ? 'Attaque' : 'Sort') + ' · ' + [d.p && 'passif', (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
+  const kind = (d) => !d.tab ? T('sans effet') : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
   let school = null;
   try { school = localStorage.getItem(KEY + '-school'); } catch (e) {}
   if (!SCH[school]) school = 'subterfuge';
@@ -573,7 +596,7 @@ main.full .resw{display:none}
     $('schools').innerHTML = Object.entries(SCH).map(([k, v]) => '<button type="button" class="sch" data-sch="' + k + '" aria-pressed="' + (k === school) + '" style="--sc:' + v[1] + '">' + v[0] + '</button>').join('');
     let lv = 0;
     $('cards').innerHTML = M.DISCIPLINES.filter((d) => d.school === school).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map((d) => {
-      const head = d.lvl !== lv ? '<div class="lvh">Niveau ' + (lv = d.lvl) + '</div>' : '';
+      const head = d.lvl !== lv ? T('<div class="lvh">Niveau ') + (lv = d.lvl) + '</div>' : '';
       const on = pg.disc.some((x) => x.id === d.id);
       return head + '<button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + SCH[school][1] + '"><b>' + d.name + '</b><small>' + kind(d) + '</small></button>';
     }).join('');
@@ -582,7 +605,7 @@ main.full .resw{display:none}
   function setPick(open) {
     $('picker').hidden = !open;
     $('pickTg').setAttribute('aria-expanded', String(open));
-    $('pickTg').textContent = open ? 'Replier le choix des cartes' : 'Choisir des cartes (' + pg.disc.length + ' choisie' + (pg.disc.length > 1 ? 's' : '') + ')';
+    $('pickTg').textContent = open ? T('Replier le choix des cartes') : T('Choisir des cartes (') + pg.disc.length + T(' choisie') + sA(pg.disc.length) + ')';
   }
   let pickOpen = true;
   try { pickOpen = localStorage.getItem(KEY + '-pick') !== '0'; } catch (err) {}
@@ -605,20 +628,20 @@ main.full .resw{display:none}
     drawPicker(); setPick(pickOpen);
     const tab = pg.view;
     const lv = M.schoolLevels(pg.disc);
-    $('dlvl').textContent = pg.disc.length ? 'Niveau le plus haut : ' + Object.entries(SCH).filter(([k]) => lv[k]).map(([k, v]) => v[0] + ' ' + lv[k]).join(' · ') : 'Aucune discipline : touchez les cartes de votre personnage.';
+    $('dlvl').textContent = pg.disc.length ? T('Niveau le plus haut : ') + Object.entries(SCH).filter(([k]) => lv[k]).map(([k, v]) => v[0] + ' ' + lv[k]).join(' · ') : T('Aucune discipline : touchez les cartes de votre personnage.');
     $('dlist').innerHTML = pg.disc.map((s, k) => {
       const d = DD[s.id]; if (!d) return '';
       const here = d.tab === tab || tab === 'deck';
       let body = '';
-      if (!d.tab) body = '<div class="muted">Sans effet sur le calcul des dégâts.</div>';
-      else if (!here || tab === 'deck') body = '<div class="muted">Agit dans l\'onglet ' + (d.tab === 'atk' ? 'Attaque' : 'Sort') + '.</div>';
+      if (!d.tab) body = T('<div class="muted">Sans effet sur le calcul des dégâts.</div>');
+      else if (!here || tab === 'deck') body = T('<div class="muted">Agit dans l\'onglet ') + (d.tab === 'atk' ? T('Attaque') : T('Sort')) + '.</div>';
       else {
-        if (d.x) body += '<div class="fx"><span><span class="badge">Exhaust</span>' + d.x.t + '</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? 'Activé' : 'Activer') + '</button></div>';
-        if (d.spell) body += '<div class="fx"><span><span class="badge">Exhaust</span>Lancer ce sort (Force 6)</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? 'Lancé' : 'Lancer') + '</button></div>';
-        if (d.p) body += '<div class="fx"><span><span class="badge">Passif</span>' + d.p.t + '</span><span class="muted">auto</span></div>';
-        for (const f of ['amt', 'amt2']) if (d[f]) { const id = 'da-' + f + '-' + k; body += '<div class="row"><label for="' + id + '">' + d[f].l + '</label><span class="step"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="-1" aria-label="moins">−</button><input id="' + id + '" data-dai="' + k + '" data-f="' + f + '" type="number" inputmode="numeric" min="0" value="' + (parseInt(s[f], 10) || 0) + '"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="1" aria-label="plus">+</button></span></div>'; }
+        if (d.x) body += '<div class="fx"><span><span class="badge">Exhaust</span>' + d.x.t + '</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? T('Activé') : T('Activer')) + '</button></div>';
+        if (d.spell) body += T('<div class="fx"><span><span class="badge">Exhaust</span>Lancer ce sort (Force 6)</span><button type="button" class="tg" data-tg="') + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? T('Lancé') : T('Lancer')) + '</button></div>';
+        if (d.p) body += T('<div class="fx"><span><span class="badge">Passif</span>') + d.p.t + '</span><span class="muted">auto</span></div>';
+        for (const f of ['amt', 'amt2']) if (d[f]) { const id = 'da-' + f + '-' + k; body += '<div class="row"><label for="' + id + '">' + d[f].l + '</label><span class="step"><button type="button" data-da="' + k + '" data-f="' + f + T('" data-d="-1" aria-label="moins">−</button><input id="') + id + '" data-dai="' + k + '" data-f="' + f + '" type="number" inputmode="numeric" min="0" value="' + (parseInt(s[f], 10) || 0) + '"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="1" aria-label="plus">+</button></span></div>'; }
       }
-      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + SCH[d.school][1] + '"><span>' + d.name + '<small>' + SCH[d.school][0] + ' · niv. ' + d.lvl + '</small></span><button type="button" class="x" data-drm="' + k + '">Retirer</button></div><div class="dcb">' + body + '</div></div>';
+      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + SCH[d.school][1] + '"><span>' + d.name + '<small>' + SCH[d.school][0] + T(' · niv. ') + d.lvl + '</small></span><button type="button" class="x" data-drm="' + k + T('">Retirer</button></div><div class="dcb">') + body + '</div></div>';
     }).join('');
   }
   $('dlist').addEventListener('click', (e) => {
@@ -643,125 +666,125 @@ main.full .resw{display:none}
 
   // ---- Deck : fiche du personnage de cette page (limites d'équipement p. 24) ----
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const TIER = { '': 'Rang (Tier) ?', mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
-  const PTYPE = { other: 'Autre', weapon: 'Arme (Weapon)', armor: 'Armure (Armor)', core: 'Cœur (Core)', accessory: 'Accessoire (Accessory)', relic: 'Relique (Relic)', consumable: 'Consommable (Consumable)', familiar: 'Familier (Familiar)' };
-  const SYMN = { shield: 'Bouclier', burst: 'Éclat', book: 'Livre' };
+  const TIER = { '': T('Rang (Tier) ?'), mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
+  const PTYPE = { other: T('Autre'), weapon: T('Arme (Weapon)'), armor: T('Armure (Armor)'), core: T('Cœur (Core)'), accessory: T('Accessoire (Accessory)'), relic: T('Relique (Relic)'), consumable: T('Consommable (Consumable)'), familiar: T('Familier (Familiar)') };
+  const SYMN = { shield: 'Bouclier', burst: T('Éclat'), book: 'Livre' };
   const getP = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), pg.deck);
   const setP = (path, v) => { const ks = path.split('.'); const last = ks.pop(); const o = ks.reduce((x, k) => x[k], pg.deck); o[last] = v; };
   const tx = (path, ph, max, cls) => '<input class="tx' + (cls ? ' ' + cls : '') + '" data-dk="' + path + '" maxlength="' + (max || 40) + '" placeholder="' + ph + '" aria-label="' + ph + '" value="' + esc(getP(path) || '') + '">';
   const selH = (path, map, lab) => '<select class="sel" data-dk="' + path + '" aria-label="' + lab + '">' + Object.entries(map).map(([k, v]) => '<option value="' + k + '"' + (getP(path) === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>';
-  const stepH = (path, label, small) => '<div class="row"><label>' + label + (small ? '<small>' + small + '</small>' : '') + '</label><span class="step"><button type="button" data-dkd="' + path + '" data-d="-1" aria-label="moins">−</button><input data-dk="' + path + '" type="number" inputmode="numeric" min="0" value="' + (getP(path) || 0) + '"><button type="button" data-dkd="' + path + '" data-d="1" aria-label="plus">+</button></span></div>';
-  const head = (title, rm) => '<div class="dh"><span>' + title + '</span>' + (rm ? '<button type="button" class="x" data-act="rm" data-list="' + rm[0] + '" data-i="' + rm[1] + '">Retirer</button>' : '') + '</div>';
-  const swatches = (act, extra) => COLORS.map((c) => '<button type="button" class="sw sm" data-act="' + act + '"' + extra + ' data-c="' + c[0] + '" aria-label="Ajouter un dé ' + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join('');
+  const stepH = (path, label, small) => '<div class="row"><label>' + label + (small ? '<small>' + small + '</small>' : '') + '</label><span class="step"><button type="button" data-dkd="' + path + T('" data-d="-1" aria-label="moins">−</button><input data-dk="') + path + '" type="number" inputmode="numeric" min="0" value="' + (getP(path) || 0) + '"><button type="button" data-dkd="' + path + '" data-d="1" aria-label="plus">+</button></span></div>';
+  const head = (title, rm) => '<div class="dh"><span>' + title + '</span>' + (rm ? '<button type="button" class="x" data-act="rm" data-list="' + rm[0] + '" data-i="' + rm[1] + T('">Retirer</button>') : '') + '</div>';
+  const swatches = (act, extra) => COLORS.map((c) => '<button type="button" class="sw sm" data-act="' + act + '"' + extra + ' data-c="' + c[0] + T('" aria-label="Ajouter un dé ') + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join('');
   // Petit carré de la couleur d'un dé (récapitulatif).
   const dsq = (c) => '<i class="dsq" style="--dc:' + CI[c][2] + '" title="' + CI[c][1] + '" role="img" aria-label="' + CI[c][1] + '"></i>';
-  const castMap = Object.fromEntries([['', 'Aucun']].concat(COLORS.filter((c) => c[0] !== 'black').map((c) => [c[0], c[1]])));
-  const add = (list, label, full) => '<button type="button" class="btn2" data-act="add" data-list="' + list + '"' + (full ? ' disabled' : '') + '>+ ' + label + ' (à la main)</button>';
+  const castMap = Object.fromEntries([['', T('Aucun')]].concat(COLORS.filter((c) => c[0] !== 'black').map((c) => [c[0], c[1]])));
+  const add = (list, label, full) => '<button type="button" class="btn2" data-act="add" data-list="' + list + '"' + (full ? ' disabled' : '') + '>+ ' + label + T(' (à la main)</button>');
   // ---- Cartes d'objets (items.js) : visuel, choix, valeurs reprises dans la fiche ----
   const IT = window.MiddaraItems || [];
   // Gigas Grip (Martial niv. 3) choisie sur cette page ; SAN garde toujours les armes qu'il permet (rien n'est perdu si on l'enlève).
   const GG = () => MD.hasGigas(pg.disc);
   const ITD = Object.fromEntries(IT.map((c) => [c.id, c]));
-  const SLOT = { weapons: ['weapon', 'Arme'], armor: ['armor', 'Armure'], core: ['core', 'Cœur'], accessory: ['accessory', 'Accessoire'], familiar: ['familiar', 'Familier'], relics: ['relic', 'Relique'], consumables: ['consumable', 'Consommable'], pack: [null, 'Objet du sac'] };
+  const SLOT = { weapons: ['weapon', T('Arme')], armor: ['armor', T('Armure')], core: ['core', T('Cœur')], accessory: ['accessory', T('Accessoire')], familiar: ['familiar', T('Familier')], relics: ['relic', T('Relique')], consumables: ['consumable', T('Consommable')], pack: [null, T('Objet du sac')] };
   const TIERN = { mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
   // Cartes sans rang : butin de monstres (Monster Loot) et objets cachés d'histoire (Hidden Items).
-  const SRCN = { loot: 'Monster Loot', story: 'Histoire (objet caché)' };
-  const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? ' Unique' : '') : c.src ? SRCN[c.src] : '');
+  const SRCN = { loot: T('Monster Loot'), story: T('Histoire (objet caché)') };
+  const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? T(' Unique') : '') : c.src ? SRCN[c.src] : '');
   const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
   const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
   const barH = (c) => c.bars.map((b) => '<span class="bar1">' + Object.entries(b.cost).map(([k, n]) => SYMI[k].repeat(n)).join('') + ' ' + esc(b.gain) + '</span>').join('');
   // Visuel de la carte (touchez pour l'agrandir) et son texte, repliable.
   function cardBox(id) {
     const c = ITD[id]; if (!c) return '';
-    const stats = [c.cost && c.cost + ' or', c.hands && c.hands + ' main' + (c.hands > 1 ? 's' : ''), c.range && 'portée ' + c.range, c.armor && 'Armure +' + c.armor, c.def && 'Défense +' + c.def, c.hp && 'PV +' + c.hp, c.mov && 'Mouvement +' + c.mov, c.ap && 'perce-armure ' + c.ap].filter(Boolean).join(' · ');
-    return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + '" aria-label="Agrandir la carte ' + esc(c.name) + '"><img src="' + c.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
+    const stats = [c.cost && c.cost + T(' or'), c.hands && c.hands + T(' main') + (c.hands > 1 ? 's' : ''), c.range && T('portée ') + c.range, c.armor && T('Armure +') + c.armor, c.def && T('Défense +') + c.def, c.hp && T('PV +') + c.hp, c.mov && T('Mouvement +') + c.mov, c.ap && T('perce-armure ') + c.ap].filter(Boolean).join(' · ');
+    return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + T('" aria-label="Agrandir la carte ') + esc(c.name) + '"><img src="' + c.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
       + '<small>' + (rankH(c) ? rankH(c) + ' · ' : '') + esc(c.tags || c.kind || '') + '</small>' + (stats ? '<small>' + stats + '</small>' : '')
-      + (c.bars.length ? '<div class="bars">' + barH(c) + '</div>' : '') + '<details><summary>Texte de la carte</summary><p>' + esc(c.text) + '</p></details></div></div>';
+      + (c.bars.length ? '<div class="bars">' + barH(c) + '</div>' : '') + T('<details><summary>Texte de la carte</summary><p>') + esc(c.text) + '</p></details></div></div>';
   }
   // Bonus imprimés sur la carte (icônes casque, bouclier rouge, cœur, botte) : tous les objets équipés peuvent en donner.
-  const BON = [['armor', 'Armure (Armor)'], ['def', 'Défense (Defense)'], ['hp', 'PV (HP)'], ['mov', 'Mouvement (Movement)']];
+  const BON = [['armor', T('Armure (Armor)')], ['def', T('Défense (Defense)')], ['hp', T('PV (HP)')], ['mov', T('Mouvement (Movement)')]];
   // Repli des réglages ; l'état ouvert/fermé est gardé entre deux redessins de la fiche.
   const openMods = new Set();
-  const modsH = (P, stats, inner) => '<details class="mods" data-mods="' + P + '"' + (openMods.has(P) ? ' open' : '') + '><summary>' + stats + ' <small>· modifier</small></summary>' + inner + '</details>';
-  const UPN = [['conv', 'Conviction (Conviction Upgrade)', 'convUp'], ['cast', 'Incantation (Casting Upgrade)', 'castUp']];
+  const modsH = (P, stats, inner) => '<details class="mods" data-mods="' + P + '"' + (openMods.has(P) ? ' open' : '') + '><summary>' + stats + T(' <small>· modifier</small></summary>') + inner + '</details>';
+  const UPN = [['conv', T('Conviction (Conviction Upgrade)'), 'convUp'], ['cast', T('Incantation (Casting Upgrade)'), 'castUp']];
   const upEff = (P, k, ck) => { const v = getP(P + '.bonus.' + k); if (v != null) return v; const c = ITD[getP(P + '.card')]; return (c && c[ck]) || ''; };
   const bonusTxt = (P) => { const b = getP(P + '.bonus');
     return BON.filter(([k]) => b && b[k]).map(([k, lab]) => lab.replace(/ [(].*/, '') + ' +' + b[k])
       .concat(UPN.filter(([k, , ck]) => upEff(P, k, ck)).map(([k, lab, ck]) => lab.replace(/ [(].*/, '') + ' ' + dsq(upEff(P, k, ck)))).join(' · '); };
   // Objet tiré d'une carte : bonus repliés ; objet saisi à la main : réglages visibles.
-  const bonusH = (P) => (getP(P + '.card') ? modsH(P, 'Bonus de la carte : ' + (bonusTxt(P) || 'aucun'), bonusRaw(P)) : bonusRaw(P));
+  const bonusH = (P) => (getP(P + '.card') ? modsH(P, T('Bonus de la carte : ') + (bonusTxt(P) || T('aucun')), bonusRaw(P)) : bonusRaw(P));
   // Stats d'une arme en une ligne : dés, perce-armure, bonus, valeur par symbole.
   // Dés après FINESSE (COMBO, Jack of All Blades, arme jumelée), avec la raison ; sinon les dés imprimés.
   const wDice = (w, P) => {
     const i = +P.split('.')[1], f = MD.weaponFinesse(SAN(pg.deck), IT, pg.disc), dice = (f.dice[i] || w.dice), per = f.per[i] || [];
-    return (dice.map(dsq).join('') || 'aucun dé') + (per.length ? ' <small class="muted">(FINESSE ' + per.map((x) => dsq(x.from) + ' → ' + dsq(x.to) + ' · ' + esc(x.why)).join(', ') + ')</small>' : '');
+    return (dice.map(dsq).join('') || T('aucun dé')) + (per.length ? ' <small class="muted">(FINESSE ' + per.map((x) => dsq(x.from) + ' → ' + dsq(x.to) + ' · ' + esc(x.why)).join(', ') + ')</small>' : '');
   };
-  const wStats = (w, P) => [wDice(w, P), w.pierce ? 'Perce-armure ' + w.pierce : '', bonusTxt(P),
+  const wStats = (w, P) => [wDice(w, P), w.pierce ? T('Perce-armure ') + w.pierce : '', bonusTxt(P),
     Object.keys(SYMN).filter((k) => w.sym[k]).map((k) => SYMN[k] + ' +' + w.sym[k]).join(' · ')].filter(Boolean).join(' · ');
-  const wMods = (w, i, P) => '<div class="slot">Dés de combat</div><div class="dchips">' + (w.dice.map((c, k) => '<button type="button" class="dchip" data-act="rmdie" data-i="' + i + '" data-k="' + k + '" aria-label="Retirer le dé ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || '<span class="muted">aucun dé</span>') + '</div>'
+  const wMods = (w, i, P) => T('<div class="slot">Dés de combat</div><div class="dchips">') + (w.dice.map((c, k) => '<button type="button" class="dchip" data-act="rmdie" data-i="' + i + '" data-k="' + k + T('" aria-label="Retirer le dé ') + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || T('<span class="muted">aucun dé</span>')) + '</div>'
     + '<div class="dchips" style="margin-top:6px">' + swatches('adddie', ' data-i="' + i + '"') + '</div>'
-    + stepH(P + '.pierce', 'Perce-armure (Armor Piercing)') + bonusRaw(P)
-    + '<div class="slot">Par symbole · repris dans « Valeur des symboles »</div>' + Object.keys(SYMN).map((k) => stepH(P + '.sym.' + k, SYMN[k] + ' : dégâts physiques')).join('')
-    + Object.keys(SYMN).filter((k) => w.symRoll[k]).map((k) => stepH(P + '.symRoll.' + k, SYMN[k] + ' : bonus au jet')).join('');
-  const bonusRaw = (P) => '<div class="slot">Bonus de la carte</div><div class="bon">' + BON.map(([k, lab]) => { const p = P + '.bonus.' + k;
-    return '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + ' moins">−</button><input data-dk="' + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>'; }).join('') + '</div>' + upSel(P);
+    + stepH(P + '.pierce', T('Perce-armure (Armor Piercing)')) + bonusRaw(P)
+    + T('<div class="slot">Par symbole · repris dans « Valeur des symboles »</div>') + Object.keys(SYMN).map((k) => stepH(P + '.sym.' + k, SYMN[k] + T(' : dégâts physiques'))).join('')
+    + Object.keys(SYMN).filter((k) => w.symRoll[k]).map((k) => stepH(P + '.symRoll.' + k, SYMN[k] + T(' : bonus au jet'))).join('');
+  const bonusRaw = (P) => T('<div class="slot">Bonus de la carte</div><div class="bon">') + BON.map(([k, lab]) => { const p = P + '.bonus.' + k;
+    return '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + T(' moins">−</button><input data-dk="') + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>'; }).join('') + '</div>' + upSel(P);
   const upSel = (P) => UPN.map(([k, lab, ck]) => { const c = upEff(P, k, ck), p = P + '.bonus.' + k;
-    return '<div class="slot">Amélioration de ' + lab + '</div><div class="dchips">' + (c ? '<button type="button" class="dchip" data-act="rmbup" data-p="' + p + '" aria-label="Retirer l\'amélioration ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>' : '<span class="muted">aucune</span>') + '</div>'
+    return T('<div class="slot">Amélioration de ') + lab + '</div><div class="dchips">' + (c ? '<button type="button" class="dchip" data-act="rmbup" data-p="' + p + T('" aria-label="Retirer l\'amélioration ') + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>' : T('<span class="muted">aucune</span>')) + '</div>'
       + '<div class="dchips" style="margin-top:6px">' + swatches('setbup', ' data-p="' + p + '"').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'; }).join('');
-  const upgH = (path, label, kind) => '<div class="ln">' + tx(path, label) + '<button type="button" class="btn2 sm" data-act="pickup" data-path="' + path + '" data-kind="' + kind + '">Carte</button></div>' + (IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path) || '').trim().toLowerCase()) ? cardBox(IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path)).trim().toLowerCase()).id) : '');
+  const upgH = (path, label, kind) => '<div class="ln">' + tx(path, label) + '<button type="button" class="btn2 sm" data-act="pickup" data-path="' + path + '" data-kind="' + kind + T('">Carte</button></div>') + (IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path) || '').trim().toLowerCase()) ? cardBox(IT.find((c) => c.type === 'upgrade' && c.name.toLowerCase() === String(getP(path)).trim().toLowerCase()).id) : '');
 
   // ---- Aventuriers de base (adventurers.js) : choix, stats affichées tout de suite ----
   const ADV = window.MiddaraAdventurers || [];
   const ADVD = Object.fromEntries(ADV.map((a) => [a.id, a]));
   const SKN = { presence: 'Presence', lore: 'Lore', agility: 'Agility', perception: 'Perception', strength: 'Strength' };
-  const advStats = (a) => 'PV ' + a.hp + ' · Défense ' + a.def + ' · Mouvement ' + a.mov + ' · SP ' + a.sp + ' par tour, ' + a.spMax + ' max';
+  const advStats = (a) => T('PV ') + a.hp + T(' · Défense ') + a.def + T(' · Mouvement ') + a.mov + ' · SP ' + a.sp + T(' par tour, ') + a.spMax + ' max';
   const advSkills = (s) => Object.keys(SKN).map((k) => SKN[k] + ' ' + s[k]).join(' · ');
-  const dieN = (c) => (c ? CI[c][1].toLowerCase() : 'aucun');
+  const dieN = (c) => (c ? CI[c][1].toLowerCase() : T('aucun'));
   function advBox(h) {
     const a = ADVD[h.adv]; if (!a) return '';
-    return '<div class="cbox"><button type="button" class="thumb wide" data-zoomsrc="' + a.img + '" aria-label="Agrandir la carte de ' + esc(a.name) + '"><img src="' + a.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(a.name) + '</b>'
-      + '<small>Carte V' + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + '</small><small>Conviction ' + a.conv.map(dieN).join(' + ') + ' · Incantation ' + dieN(a.cast) + '</small>'
-      + '<details><summary>Capacité</summary>' + a.ability.map(([n, c, t]) => '<p><b style="display:inline;font-size:14px">' + esc(n) + '</b>' + (c ? ' (' + c + ')' : '') + ' : ' + esc(t) + '</p>').join('') + '</details></div></div>';
+    return '<div class="cbox"><button type="button" class="thumb wide" data-zoomsrc="' + a.img + T('" aria-label="Agrandir la carte de ') + esc(a.name) + '"><img src="' + a.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(a.name) + '</b>'
+      + T('<small>Carte V') + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Conviction ') + a.conv.map(dieN).join(' + ') + T(' · Incantation ') + dieN(a.cast) + '</small>'
+      + T('<details><summary>Capacité</summary>') + a.ability.map(([n, c, t]) => '<p><b style="display:inline;font-size:14px">' + esc(n) + '</b>' + (c ? ' (' + c + ')' : '') + ' : ' + esc(t) + '</p>').join('') + '</details></div></div>';
   }
   // Compétences et SP : petites cases modifiables (valeurs de la carte d'aventurier).
-  const miniH = (rows) => '<div class="bon">' + rows.map(([p, lab]) => '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + ' moins">−</button><input data-dk="' + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>').join('') + '</div>';
+  const miniH = (rows) => '<div class="bon">' + rows.map(([p, lab]) => '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + T(' moins">−</button><input data-dk="') + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>').join('') + '</div>';
 
   function drawDeck() {
     const d = pg.deck, L = MD.LIMITS, gg = GG(), hands = MD.handsUsed(d, gg);
-    let h = '<fieldset><legend>Personnage (Adventurer)</legend>' + advBox(d.hero) + '<div class="ln">' + tx('hero.name', 'Nom du personnage') + '<button type="button" class="btn2" data-act="pickadv">' + (d.hero.adv ? 'Changer d\'aventurier' : 'Choisir un aventurier') + '</button></div>'
-      + stepH('hero.hp', 'Points de vie (HP)', 'valeur de base de la carte') + stepH('hero.def', 'Défense de base (Defense)') + stepH('hero.mov', 'Mouvement (Movement)')
-      + '<div class="slot">Stamina (SP) · points rouges et total de la barre (p. 25)</div>' + miniH([['hero.sp', 'SP par tour'], ['hero.spMax', 'SP maximum']])
-      + '<div class="slot">Compétences (Skills)</div>' + miniH(Object.keys(SKN).map((k) => ['hero.skills.' + k, SKN[k]]))
-      + '<div class="slot">Dé d\'incantation (Casting) · imprimé sur la carte, 1 violet en général (p. 33) ; repris par l\'onglet Sort</div><div class="dchips">' + (d.hero.cast ? '<button type="button" class="dchip" data-act="rmcast" aria-label="Retirer le dé ' + CI[d.hero.cast][1].toLowerCase() + '" style="--dc:' + CI[d.hero.cast][2] + ';--dt:' + CI[d.hero.cast][3] + '">✕</button>' : '<span class="muted">aucun dé</span>') + '</div>'
+    let h = T('<fieldset><legend>Personnage (Adventurer)</legend>') + advBox(d.hero) + '<div class="ln">' + tx('hero.name', T('Nom du personnage')) + '<button type="button" class="btn2" data-act="pickadv">' + (d.hero.adv ? T('Changer d\'aventurier') : T('Choisir un aventurier')) + '</button></div>'
+      + stepH('hero.hp', T('Points de vie (HP)'), T('valeur de base de la carte')) + stepH('hero.def', T('Défense de base (Defense)')) + stepH('hero.mov', T('Mouvement (Movement)'))
+      + T('<div class="slot">Stamina (SP) · points rouges et total de la barre (p. 25)</div>') + miniH([['hero.sp', T('SP par tour')], ['hero.spMax', T('SP maximum')]])
+      + T('<div class="slot">Compétences (Skills)</div>') + miniH(Object.keys(SKN).map((k) => ['hero.skills.' + k, SKN[k]]))
+      + T('<div class="slot">Dé d\'incantation (Casting) · imprimé sur la carte, 1 violet en général (p. 33) ; repris par l\'onglet Sort</div><div class="dchips">') + (d.hero.cast ? T('<button type="button" class="dchip" data-act="rmcast" aria-label="Retirer le dé ') + CI[d.hero.cast][1].toLowerCase() + '" style="--dc:' + CI[d.hero.cast][2] + ';--dt:' + CI[d.hero.cast][3] + '">✕</button>' : T('<span class="muted">aucun dé</span>')) + '</div>'
       + '<div class="dchips" style="margin-top:6px">' + swatches('setcast', '').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'
-      + '<div class="slot">Dés de Conviction (Conviction) · imprimés sur la carte, 2 violets en général (p. 33)</div><div class="dchips">' + (d.hero.conv.map((c, k) => '<button type="button" class="dchip" data-act="rmconv" data-k="' + k + '" aria-label="Retirer le dé ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || '<span class="muted">aucun dé</span>') + '</div>'
+      + T('<div class="slot">Dés de Conviction (Conviction) · imprimés sur la carte, 2 violets en général (p. 33)</div><div class="dchips">') + (d.hero.conv.map((c, k) => '<button type="button" class="dchip" data-act="rmconv" data-k="' + k + T('" aria-label="Retirer le dé ') + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || T('<span class="muted">aucun dé</span>')) + '</div>'
       + '<div class="dchips" style="margin-top:6px">' + swatches('addconv', '').replace(/<button[^>]*data-c="black"[^>]*><\/button>/, '') + '</div>'
-      + '<div class="ln">' + tx('hero.note', 'Capacité, notes…', 200, 'note-in') + '</div><p class="note" id="heroTot" style="margin:6px 0 0"></p></fieldset>';
-    h += '<fieldset><legend>Armes (Weapons) · ' + hands + ' / 2 mains' + (gg ? ' · Gigas Grip' : '') + '</legend>' + (gg ? '<p class="note" style="margin:0 0 6px">Gigas Grip : une arme à 2 mains de mêlée ou « * » compte pour 1 main ; pour attaquer, 2 dés au choix parmi les deux armes (p. 75).</p>' : '');
+      + '<div class="ln">' + tx('hero.note', T('Capacité, notes…'), 200, 'note-in') + '</div><p class="note" id="heroTot" style="margin:6px 0 0"></p></fieldset>';
+    h += T('<fieldset><legend>Armes (Weapons) · ') + hands + T(' / 2 mains') + (gg ? ' · Gigas Grip' : '') + '</legend>' + (gg ? T('<p class="note" style="margin:0 0 6px">Gigas Grip : une arme à 2 mains de mêlée ou « * » compte pour 1 main ; pour attaquer, 2 dés au choix parmi les deux armes (p. 75).</p>') : '');
     d.weapons.forEach((w, i) => {
       const P = 'weapons.' + i;
-      h += '<div class="it">' + head('Arme ' + (i + 1) + ' · ' + w.hands + ' main' + (w.hands > 1 ? 's' : ''), ['weapons', i]) + cardBox(w.card)
-        + '<div class="ln">' + tx(P + '.name', 'Nom de l\'arme') + selH(P + '.tier', TIER, 'Rang') + pickBtn('weapons', i, w.card ? 'Changer de carte' : 'Choisir une carte') + '</div>'
+      h += '<div class="it">' + head(T('Arme ') + (i + 1) + ' · ' + w.hands + T(' main') + (w.hands > 1 ? 's' : ''), ['weapons', i]) + cardBox(w.card)
+        + '<div class="ln">' + tx(P + '.name', T('Nom de l\'arme')) + selH(P + '.tier', TIER, T('Rang')) + pickBtn('weapons', i, w.card ? T('Changer de carte') : T('Choisir une carte')) + '</div>'
         + (w.card ? modsH(P, wStats(w, P), wMods(w, i, P)) : wMods(w, i, P))
-        + w.upg.map((u, k) => upgH(P + '.upg.' + k, 'Amélioration ' + (k + 1) + ' (Weapon Upgrade)', 'weapon')).join('')
-        + '<div class="ln">' + tx(P + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
+        + w.upg.map((u, k) => upgH(P + '.upg.' + k, T('Amélioration ') + (k + 1) + ' (Weapon Upgrade)', 'weapon')).join('')
+        + '<div class="ln">' + tx(P + '.note', T('Vos notes…'), 200, 'note-in') + '</div></div>';
     });
-    h += '<div class="bar">' + pickBtn('weapons', null, '+ Arme (carte)').replace('>+', (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+') + '<button type="button" class="btn2" data-act="addw" data-h="1"' + (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+ 1 main (à la main)</button><button type="button" class="btn2" data-act="addw" data-h="2"' + ((gg ? hands > 1 || d.weapons.length > 1 : hands) ? ' disabled' : '') + '>+ 2 mains (à la main)</button></div></fieldset>';
-    const single = (slot, title, ph, fields) => '<div class="it">' + head(title) + cardBox(d[slot].card) + '<div class="ln">' + tx(slot + '.name', ph) + (slot === 'familiar' ? '' : selH(slot + '.tier', TIER, 'Rang')) + pickBtn(slot, null, d[slot].card ? 'Changer de carte' : 'Choisir une carte') + (d[slot].name ? '<button type="button" class="x" data-act="clear" data-slot="' + slot + '">Vider</button>' : '') + '</div>' + fields + '<div class="ln">' + tx(slot + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>';
-    h += '<fieldset><legend>Armure et cœur (Armor, Core)</legend>'
-      + single('armor', 'Armure', 'Nom de l\'armure', bonusH('armor') + upgH('armor.upg', 'Amélioration (Armor Upgrade)', 'armor'))
-      + single('core', 'Cœur', 'Nom du cœur', bonusH('core') + upgH('core.upg', 'Amélioration (Core Upgrade)', 'core')) + '</fieldset>';
-    h += '<fieldset><legend>Accessoire, familier, compagnon</legend>' + single('accessory', 'Accessoire (Accessory)', 'Nom de l\'accessoire', bonusH('accessory'))
-      + single('familiar', 'Familier (Familiar)', 'Nom du familier', bonusH('familiar'))
-      + '<div class="it">' + head('Compagnon (Companion)') + '<div class="ln">' + tx('companion.name', 'Nom du compagnon') + tx('companion.note', 'Capacités, notes…', 200, 'note-in') + '</div></div></fieldset>';
+    h += '<div class="bar">' + pickBtn('weapons', null, T('+ Arme (carte)')).replace('>+', (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + '>+') + '<button type="button" class="btn2" data-act="addw" data-h="1"' + (hands > 1 || d.weapons.length > 1 ? ' disabled' : '') + T('>+ 1 main (à la main)</button><button type="button" class="btn2" data-act="addw" data-h="2"') + ((gg ? hands > 1 || d.weapons.length > 1 : hands) ? ' disabled' : '') + T('>+ 2 mains (à la main)</button></div></fieldset>');
+    const single = (slot, title, ph, fields) => '<div class="it">' + head(title) + cardBox(d[slot].card) + '<div class="ln">' + tx(slot + '.name', ph) + (slot === 'familiar' ? '' : selH(slot + '.tier', TIER, T('Rang'))) + pickBtn(slot, null, d[slot].card ? T('Changer de carte') : T('Choisir une carte')) + (d[slot].name ? '<button type="button" class="x" data-act="clear" data-slot="' + slot + T('">Vider</button>') : '') + '</div>' + fields + '<div class="ln">' + tx(slot + '.note', T('Vos notes…'), 200, 'note-in') + '</div></div>';
+    h += T('<fieldset><legend>Armure et cœur (Armor, Core)</legend>')
+      + single('armor', T('Armure'), T('Nom de l\'armure'), bonusH('armor') + upgH('armor.upg', T('Amélioration (Armor Upgrade)'), 'armor'))
+      + single('core', T('Cœur'), T('Nom du cœur'), bonusH('core') + upgH('core.upg', T('Amélioration (Core Upgrade)'), 'core')) + '</fieldset>';
+    h += T('<fieldset><legend>Accessoire, familier, compagnon</legend>') + single('accessory', T('Accessoire (Accessory)'), T('Nom de l\'accessoire'), bonusH('accessory'))
+      + single('familiar', T('Familier (Familiar)'), T('Nom du familier'), bonusH('familiar'))
+      + '<div class="it">' + head(T('Compagnon (Companion)')) + '<div class="ln">' + tx('companion.name', T('Nom du compagnon')) + tx('companion.note', T('Capacités, notes…'), 200, 'note-in') + '</div></div></fieldset>';
     const list = (slot, legend, label, max, extra) => '<fieldset><legend>' + legend + ' · ' + d[slot].length + ' / ' + max + '</legend>' + (extra || '')
-      + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', 'Nom') + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, 'Rang') : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, 'Type') : '') + pickBtn(slot, i, r.card ? 'Changer de carte' : 'Choisir une carte') + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', 'Vos notes…', 200, 'note-in') + '</div></div>').join('')
-      + '<div class="bar">' + pickBtn(slot, null, '+ ' + label + ' (carte)').replace('>+', (d[slot].length >= max ? ' disabled' : '') + '>+') + add(slot, label, d[slot].length >= max) + '</div></fieldset>';
-    h += list('relics', 'Reliques (Relics)', 'Relique', L.relics);
-    h += list('consumables', 'Consommables (Consumables)', 'Consommable', MD.consumableLimit(d));
-    h += list('pack', 'Sac (Pack)', 'Objet', L.pack, '<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>');
-    h += '<fieldset><legend>Or et expérience</legend>' + stepH('gold', 'Or (Gold)') + stepH('xp', 'Expérience (XP)') + '</fieldset>';
-    h += '<fieldset><legend>Autres disciplines</legend><p class="note" style="margin:0">Cartes pas encore dans le calculateur : gardées dans la fiche, sans effet sur les calculs.</p>' + d.otherDisc.map((n, i) => '<div class="it">' + head('Discipline', ['otherDisc', i]) + '<div class="ln">' + tx('otherDisc.' + i, 'Nom de la carte') + '</div></div>').join('') + '<div class="bar">' + add('otherDisc', 'Autre discipline', d.otherDisc.length >= 40) + '</div></fieldset>';
+      + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', T('Nom')) + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, T('Rang')) : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, T('Type')) : '') + pickBtn(slot, i, r.card ? T('Changer de carte') : T('Choisir une carte')) + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', T('Vos notes…'), 200, 'note-in') + '</div></div>').join('')
+      + '<div class="bar">' + pickBtn(slot, null, '+ ' + label + T(' (carte)')).replace('>+', (d[slot].length >= max ? ' disabled' : '') + '>+') + add(slot, label, d[slot].length >= max) + '</div></fieldset>';
+    h += list('relics', T('Reliques (Relics)'), T('Relique'), L.relics);
+    h += list('consumables', T('Consommables (Consumables)'), T('Consommable'), MD.consumableLimit(d));
+    h += list('pack', T('Sac (Pack)'), 'Objet', L.pack, T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
+    h += T('<fieldset><legend>Or et expérience</legend>') + stepH('gold', T('Or (Gold)')) + stepH('xp', T('Expérience (XP)')) + '</fieldset>';
+    h += T('<fieldset><legend>Autres disciplines</legend><p class="note" style="margin:0">Cartes pas encore dans le calculateur : gardées dans la fiche, sans effet sur les calculs.</p>') + d.otherDisc.map((n, i) => '<div class="it">' + head('Discipline', ['otherDisc', i]) + '<div class="ln">' + tx('otherDisc.' + i, T('Nom de la carte')) + '</div></div>').join('') + '<div class="bar">' + add('otherDisc', T('Autre discipline'), d.otherDisc.length >= 40) + '</div></fieldset>';
     $('deckBody').innerHTML = h;
     drawUse();
   }
@@ -769,16 +792,16 @@ main.full .resw{display:none}
   function drawUse() {
     const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
     $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast;
-    $('dUseNote').textContent = (lo.dice.length ? 'Attaque : ' + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? ', perce-armure ' + lo.pierce : '') + ')' : 'Attaque : équipez une arme avec des dés')
-      + ' · Sort : ' + (cast ? 'dé ' + CI[cast][1].toLowerCase() : "choisissez un dé d'incantation") + ' · ' + nd + ' discipline' + (nd > 1 ? 's' : '') + ' appliquée' + (nd > 1 ? 's' : '') + '.';
+    $('dUseNote').textContent = (lo.dice.length ? T('Attaque : ') + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? T(', perce-armure ') + lo.pierce : '') + ')' : T('Attaque : équipez une arme avec des dés'))
+      + T(' · Sort : ') + (cast ? T('dé ') + CI[cast][1].toLowerCase() : T("choisissez un dé d'incantation")) + ' · ' + nd + T(' discipline') + (nd > 1 ? 's' : '') + T(' appliquée') + sA(nd) + '.';
   }
 
   // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
   let picking = null, ovTier = 'all';
   function openPicker(p) {
     picking = p; ovTier = p.adv ? '1.2' : 'all'; $('ovQ').value = '';
-    $('ovQ').placeholder = p.adv ? 'Chercher un nom ou une capacité…' : 'Chercher un nom, un tag, un mot du texte…';
-    $('ovT').textContent = p.adv ? 'Choisir un aventurier' : p.kind ? 'Choisir une amélioration' : 'Choisir : ' + SLOT[p.slot][1].toLowerCase();
+    $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
+    $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
   }
   function closeOv() { $('cardOv').hidden = true; $('zoomOv').hidden = true; document.body.style.overflow = ''; picking = null; }
@@ -787,23 +810,23 @@ main.full .resw{display:none}
     const q = $('ovQ').value.trim().toLowerCase();
     if (p.adv) {
       // Version des cartes d'aventurier : V1.2 (actuelle) ou V1.1.
-      $('ovTier').innerHTML = [['1.2', 'V1.2 (actuelle)'], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
-      $('ovGrid').innerHTML = ADV.filter((a) => a.ver === ovTier).filter((a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q)).map((a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + '</span><small>Carte V' + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + '</small><small>Capacité : ' + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>').join('');
+      $('ovTier').innerHTML = [['1.2', T('V1.2 (actuelle)')], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
+      $('ovGrid').innerHTML = ADV.filter((a) => a.ver === ovTier).filter((a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q)).map((a) => '<button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>').join('');
       return;
     }
     // Mains libres ; une arme à 2 mains de mêlée ou « * » ne prend qu'une main avec Gigas Grip (p. 75).
     const gg = GG(), cost = (w) => MD.handsUsed({ weapons: [w] }, gg);
     const room = p.slot === 'weapons' ? 2 - MD.handsUsed({ weapons: pg.deck.weapons.filter((w, i) => i !== p.i) }, gg) - (p.i === undefined && pg.deck.weapons.length >= 2 ? 9 : 0) : 9;
     let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0]));
-    const tiers = [['all', 'Tous'], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', 'Unique']] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k))];
+    const tiers = [['all', T('Tous')], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', T('Unique')]] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k))];
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
     cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
     const so = (c) => (c.src === 'loot' ? 1 : c.src === 'story' ? 2 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
-      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? ' disabled title="Pas assez de mains libres"' : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + ' or' : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + ' or' : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
-      || '<p class="note">Aucune carte ne correspond.</p>';
+      return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')
+      || T('<p class="note">Aucune carte ne correspond.</p>');
   }
   $('ovQ').addEventListener('input', drawPicker2);
   $('ovTier').addEventListener('click', (e) => { const b = e.target.closest('[data-tier]'); if (!b) return; ovTier = b.dataset.tier; drawPicker2(); });
@@ -866,29 +889,29 @@ main.full .resw{display:none}
   // Met à jour la ligne de stats d'un bloc replié quand on change un réglage dedans.
   function modsSum(el) {
     const m = el.closest('details.mods'); if (!m) return; const P = m.dataset.mods;
-    m.querySelector('summary').innerHTML = (/^weapons[.]/.test(P) ? wStats(SAN(pg.deck).weapons[+P.split('.')[1]], P) : 'Bonus de la carte : ' + (bonusTxt(P) || 'aucun')) + ' <small>· modifier</small>';
+    m.querySelector('summary').innerHTML = (/^weapons[.]/.test(P) ? wStats(SAN(pg.deck).weapons[+P.split('.')[1]], P) : T('Bonus de la carte : ') + (bonusTxt(P) || T('aucun'))) + T(' <small>· modifier</small>');
   }
 
   // Résumé de la fiche dans le panneau de droite.
   function deckView() {
     const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES);
-    const nm = (o, empty) => (o.name ? esc(o.name) : '<span class="muted">' + (empty || 'vide') + '</span>');
-    const list = (a) => a.length ? a.map((o) => esc(o.name || 'sans nom')).join(', ') : '<span class="muted">aucun</span>';
+    const nm = (o, empty) => (o.name ? esc(o.name) : '<span class="muted">' + (empty || T('vide')) + '</span>');
+    const list = (a) => a.length ? a.map((o) => esc(o.name || T('sans nom'))).join(', ') : T('<span class="muted">aucun</span>');
     // Chaque stat avec ses sources : carte d'aventurier, puis chaque objet ou amélioration qui la donne.
-    const src = MD.statSources(d, IT, pg.disc), SN = { hp: 'Points de vie (HP)', def: 'Défense (Defense)', armor: 'Armure (Armor)', mov: 'Mouvement (Movement)' };
-    const why = (k) => src[k].length ? src[k].map(([n, v]) => esc(n) + ' ' + v).join(' + ') : 'aucune source';
-    const dd = MD.deckDice(d, IT), sqs = (a) => (a.length ? a.map(dsq).join('') : '<span class="muted">aucun</span>');
-    $('heroTot').innerHTML = 'Avec les objets : PV ' + st.hp + ' · Défense ' + st.def + ' · Armure ' + st.armor + ' · Mouvement ' + st.mov + ' · Conviction ' + sqs(dd.conv) + ' · Incantation ' + sqs(dd.cast ? [dd.cast] : []);
+    const src = MD.statSources(d, IT, pg.disc), SN = { hp: T('Points de vie (HP)'), def: T('Défense (Defense)'), armor: T('Armure (Armor)'), mov: T('Mouvement (Movement)') };
+    const why = (k) => src[k].length ? src[k].map(([n, v]) => esc(n) + ' ' + v).join(' + ') : T('aucune source');
+    const dd = MD.deckDice(d, IT), sqs = (a) => (a.length ? a.map(dsq).join('') : T('<span class="muted">aucun</span>'));
+    $('heroTot').innerHTML = T('Avec les objets : PV ') + st.hp + T(' · Défense ') + st.def + T(' · Armure ') + st.armor + T(' · Mouvement ') + st.mov + T(' · Conviction ') + sqs(dd.conv) + T(' · Incantation ') + sqs(dd.cast ? [dd.cast] : []);
     const lo = MD.weaponLoadout(d, GG(), IT, pg.disc);
-    const upW = (s) => s.length ? s.map(([n, c]) => esc(n) + ' ' + dsq(c)).join(', ') : 'dés de la carte';
+    const upW = (s) => s.length ? s.map(([n, c]) => esc(n) + ' ' + dsq(c)).join(', ') : T('dés de la carte');
     const rows = Object.keys(SN).map((k) => '<li><span>' + SN[k] + ' <small class="muted">' + why(k) + '</small></span><b>' + st[k] + '</b></li>').join('')
-      + '<li><span>Conviction <small class="muted">' + upW(dd.convSrc) + '</small></span><b class="dsqs">' + sqs(dd.conv) + '</b></li>'
-      + '<li><span>Incantation (Casting) <small class="muted">' + upW(dd.castSrc) + '</small></span><b class="dsqs">' + sqs(dd.cast ? [dd.cast] : []) + '</b></li>' + li('Mains utilisées', MD.handsUsed(d, GG()) + ' / 2' + (GG() ? ' (Gigas Grip)' : '')) + li('Armes', list(d.weapons), 'wrap')
-      + (lo.dice.length ? '<li><span>Dés d\'attaque <small class="muted">' + (lo.finesse.length ? lo.finesse.map((f) => esc(f.name) + ' ' + dsq(f.from) + ' → ' + dsq(f.to) + ' (' + esc(f.why) + ')').join(' · ') : 'dés imprimés des armes') + '</small></span><b class="dsqs">' + lo.dice.map(dsq).join('') + '</b></li>' : '') + li('Armure', nm(d.armor), 'wrap') + li('Cœur', nm(d.core), 'wrap') + li('Accessoire', nm(d.accessory), 'wrap')
-      + li('Reliques', list(d.relics), 'wrap') + li('Consommables', list(d.consumables), 'wrap') + li('Familier', nm(d.familiar), 'wrap') + li('Compagnon', nm(d.companion), 'wrap') + li('Sac', list(d.pack), 'wrap')
-      + li('Disciplines', pg.disc.length + d.otherDisc.length) + li('Or · XP', d.gold + ' · ' + d.xp)
+      + T('<li><span>Conviction <small class="muted">') + upW(dd.convSrc) + '</small></span><b class="dsqs">' + sqs(dd.conv) + '</b></li>'
+      + T('<li><span>Incantation (Casting) <small class="muted">') + upW(dd.castSrc) + '</small></span><b class="dsqs">' + sqs(dd.cast ? [dd.cast] : []) + '</b></li>' + li(T('Mains utilisées'), MD.handsUsed(d, GG()) + ' / 2' + (GG() ? ' (Gigas Grip)' : '')) + li(T('Armes'), list(d.weapons), 'wrap')
+      + (lo.dice.length ? T('<li><span>Dés d\'attaque <small class="muted">') + (lo.finesse.length ? lo.finesse.map((f) => esc(f.name) + ' ' + dsq(f.from) + ' → ' + dsq(f.to) + ' (' + esc(f.why) + ')').join(' · ') : T('dés imprimés des armes')) + '</small></span><b class="dsqs">' + lo.dice.map(dsq).join('') + '</b></li>' : '') + li(T('Armure'), nm(d.armor), 'wrap') + li(T('Cœur'), nm(d.core), 'wrap') + li(T('Accessoire'), nm(d.accessory), 'wrap')
+      + li(T('Reliques'), list(d.relics), 'wrap') + li(T('Consommables'), list(d.consumables), 'wrap') + li(T('Familier'), nm(d.familiar), 'wrap') + li(T('Compagnon'), nm(d.companion), 'wrap') + li(T('Sac'), list(d.pack), 'wrap')
+      + li('Disciplines', pg.disc.length + d.otherDisc.length) + li(T('Or · XP'), d.gold + ' · ' + d.xp)
       + issues.map((t) => '<li class="bad"><span>⚠ ' + esc(t) + '</span><span></span></li>').join('');
-    return { big: st.def, cls: 'deck', verdict: d.hero.name || 'Personnage sans nom', note: 'PV ' + st.hp + ' · Défense ' + st.def + ' · Armure ' + st.armor + ' · Mouvement ' + st.mov + (issues.length ? ' · ' + pl(issues.length, 'règle') + ' à vérifier' : ''), rows };
+    return { big: st.def, cls: 'deck', verdict: d.hero.name || T('Personnage sans nom'), note: T('PV ') + st.hp + T(' · Défense ') + st.def + T(' · Armure ') + st.armor + T(' · Mouvement ') + st.mov + (issues.length ? ' · ' + pl(issues.length, T('règle')) + T(' à vérifier') : ''), rows };
   }
 
   // ---- Export / import JSON ----
@@ -901,37 +924,37 @@ main.full .resw{display:none}
     const name = deckFile(), txt = deckJson();
     const inClaude = window.claude && typeof window.claude.use === 'function';
     if (!dl && inClaude) { try { dl = await window.claude.use('downloads'); } catch (err) { dl = null; } }
-    if (!dl && inClaude) { dmsg('Enregistrement indisponible ici : utilisez « Copier le JSON ».', true); return; }
+    if (!dl && inClaude) { dmsg(T('Enregistrement indisponible ici : utilisez « Copier le JSON ».'), true); return; }
     if (dl) {
-      try { await dl.save({ filename: name, data: txt }); dmsg('Fiche enregistrée : ' + name); }
-      catch (err) { dmsg(err && err.code === 'declined' ? 'Enregistrement annulé.' : 'Enregistrement impossible ici : utilisez « Copier le JSON ».', err && err.code !== 'declined'); }
+      try { await dl.save({ filename: name, data: txt }); dmsg(T('Fiche enregistrée : ') + name); }
+      catch (err) { dmsg(err && err.code === 'declined' ? T('Enregistrement annulé.') : T('Enregistrement impossible ici : utilisez « Copier le JSON ».'), err && err.code !== 'declined'); }
       return;
     }
     try {
       const url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      dmsg('Fiche exportée : ' + name);
-    } catch (err) { dmsg('Export impossible ici : utilisez « Copier le JSON ».', true); }
+      dmsg(T('Fiche exportée : ') + name);
+    } catch (err) { dmsg(T('Export impossible ici : utilisez « Copier le JSON ».'), true); }
   }
   function importText(txt) {
     try {
       const r = MD.importDeck(txt, M.DISCIPLINES);
-      const page = { ...blank(r.name || 'Personnage'), view: 'deck', deck: r.deck, disc: r.disc.map((x) => ({ id: x.id, on: false, amt: DD[x.id].amt && DD[x.id].amt.def || 0, amt2: DD[x.id].amt2 && DD[x.id].amt2.def || 0 })) };
+      const page = { ...blank(r.name || T('Personnage')), view: 'deck', deck: r.deck, disc: r.disc.map((x) => ({ id: x.id, on: false, amt: DD[x.id].amt && DD[x.id].amt.def || 0, amt2: DD[x.id].amt2 && DD[x.id].amt2.def || 0 })) };
       db.pages.push(page); db.cur = db.pages.length - 1; load();
-      dmsg('Fiche importée dans une nouvelle page : ' + page.name + ' (' + pl(r.disc.length, 'discipline') + (r.unknown.length ? ' ; pas dans le calculateur : ' + r.unknown.join(', ') : '') + ').');
+      dmsg(T('Fiche importée dans une nouvelle page : ') + page.name + ' (' + pl(r.disc.length, 'discipline') + (r.unknown.length ? T(' ; pas dans le calculateur : ') + r.unknown.join(', ') : '') + ').');
     } catch (err) { dmsg(err.message, true); }
   }
   $('dExp').addEventListener('click', exportDeck);
   $('dImpBtn').addEventListener('click', () => $('dImp').click());
   $('dImp').addEventListener('change', () => {
     const f = $('dImp').files[0]; if (!f) return;
-    f.text().then(importText, () => dmsg('Lecture du fichier impossible.', true));
+    f.text().then(importText, () => dmsg(T('Lecture du fichier impossible.'), true));
     $('dImp').value = '';
   });
   $('dCopy').addEventListener('click', () => {
     const txt = deckJson();
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => dmsg('JSON copié dans le presse-papiers.'), () => dmsg('Copie refusée par le navigateur.', true));
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => dmsg(T('JSON copié dans le presse-papiers.')), () => dmsg(T('Copie refusée par le navigateur.'), true));
   });
 
   // ---- Ennemis : cartes Large Cards V1.2, une catégorie par fichier (foes.js, enemies.js) ----
@@ -940,27 +963,27 @@ main.full .resw{display:none}
   const openGrp = new Set();
   try { foeCat = localStorage.getItem(KEY + '-foecat') || 'ic'; } catch (e) {}
   if (foeCat !== 'all' && !FO.CATS.some((c) => c[0] === foeCat)) foeCat = 'ic';
-  const dsqs = (a) => a.map((c) => (c === '*' ? '<i class="dsq" style="--dc:var(--panel)" title="Dé de l\'invocateur" role="img" aria-label="dé de l\'invocateur">*</i>' : dsq(c))).join('') || '<span class="muted">aucun</span>';
+  const dsqs = (a) => a.map((c) => (c === '*' ? T('<i class="dsq" style="--dc:var(--panel)" title="Dé de l\'invocateur" role="img" aria-label="dé de l\'invocateur">*</i>') : dsq(c))).join('') || T('<span class="muted">aucun</span>');
   const stv = (v) => (v === '' || v === undefined ? '–' : esc(v));
   // Ligne d'info sous le sélecteur de cible : ce qui a été repris et ce qu'il faut régler à la main.
   // Miniature de la carte de l'ennemi choisi (touchez pour l'agrandir), à gauche de sa ligne d'info.
-  const foeShot = (e, txt) => '<span class="foechosen"><button type="button" class="thumb fmini" data-zoomsrc="' + e.img + '" aria-label="Agrandir la carte de ' + esc(e.name) + '"><img src="' + e.img + '" alt="' + esc(e.name) + '" loading="lazy"></button><span>' + txt + '</span></span>';
+  const foeShot = (e, txt) => '<span class="foechosen"><button type="button" class="thumb fmini" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte de ') + esc(e.name) + '"><img src="' + e.img + '" alt="' + esc(e.name) + '" loading="lazy"></button><span>' + txt + '</span></span>';
   function foeInfo(e, spell) {
     if (!e) return '';
     const t = FO.target(e), w = [];
-    if (t.vary.length) w.push(t.vary.join(', ') + ' : valeur de l\'aventurier invocateur, à régler (p. 72)');
-    if (t.resCond) w.push('Résistance ' + esc(e.resist.replace(/\s*\(cond\)/i, '')) + ' sous condition : voir la carte');
-    if (t.resOther) w.push('Résistance aux attaques à distance : cochez Physique et Magique si l\'attaque est à distance (p. 93)');
-    const base = spell ? 'Conviction ' + (t.conv.length ? t.conv.map(dsq).join('') : '?') + (t.resMagic ? ' · Résistance magique' : '')
-      : 'Défense ' + (t.defense ?? '?') + ' · Armure ' + (t.armor ?? '?') + (t.resPhys ? ' · Résistance physique' : '') + (t.resMagic ? ' · Résistance magique' : '');
-    return foeShot(e, 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
+    if (t.vary.length) w.push(t.vary.join(', ') + T(' : valeur de l\'aventurier invocateur, à régler (p. 72)'));
+    if (t.resCond) w.push(T('Résistance ') + esc(e.resist.replace(/\s*\(cond\)/i, '')) + T(' sous condition : voir la carte'));
+    if (t.resOther) w.push(T('Résistance aux attaques à distance : cochez Physique et Magique si l\'attaque est à distance (p. 93)'));
+    const base = spell ? T('Conviction ') + (t.conv.length ? t.conv.map(dsq).join('') : '?') + (t.resMagic ? T(' · Résistance magique') : '')
+      : T('Défense ') + (t.defense ?? '?') + T(' · Armure ') + (t.armor ?? '?') + (t.resPhys ? T(' · Résistance physique') : '') + (t.resMagic ? T(' · Résistance magique') : '');
+    return foeShot(e, T('Choisi : <b>') + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
   // Sélecteur d'ennemi en deux temps : d'abord le niveau de butin, puis les ennemis de ce niveau, groupés par catégorie.
   // « Sans niveau » a la valeur « - » (la valeur vide sert à « Niveau… »). Le niveau choisi est gardé par onglet.
   const lvKey = (v) => (v === '-' ? '' : v);
-  const lvOpts = (cur) => '<option value="">Niveau…</option>' + FO.byLevel(EN).map(([l]) => '<option value="' + (l || '-') + '"' + ((l || '-') === cur ? ' selected' : '') + '>' + esc(Object.fromEntries(FO.LEVELS)[l]) + '</option>').join('');
-  const foeOpts = (lv) => (lv ? '<option value="">Choisir l\'ennemi…</option>' + FO.CATS.map(([k, n]) => { const list = EN.filter((e) => e.cat === k && (e.loot || '') === lvKey(lv)); return list.length ? '<optgroup label="' + n + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>' : ''; }).join('')
-    : '<option value="">Choisir d\'abord le niveau</option>');
+  const lvOpts = (cur) => T('<option value="">Niveau…</option>') + FO.byLevel(EN).map(([l]) => '<option value="' + (l || '-') + '"' + ((l || '-') === cur ? ' selected' : '') + '>' + esc(Object.fromEntries(FO.LEVELS)[l]) + '</option>').join('');
+  const foeOpts = (lv) => (lv ? T('<option value="">Choisir l\'ennemi…</option>') + FO.CATS.map(([k, n]) => { const list = EN.filter((e) => e.cat === k && (e.loot || '') === lvKey(lv)); return list.length ? '<optgroup label="' + n + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>' : ''; }).join('')
+    : T('<option value="">Choisir d\'abord le niveau</option>'));
   const foeLv = {};
   for (const k of ['A', 'S', 'D']) {
     try { foeLv[k] = localStorage.getItem(KEY + '-foelv' + k) || ''; } catch (e) { foeLv[k] = ''; }
@@ -992,12 +1015,12 @@ main.full .resw{display:none}
     drawPool('defPool'); drawLinks(); update();
   }
   function foeInfoD(e) {
-    if (!e) return 'Sans ennemi choisi, ajoutez ses dés à la main : aucun symbole n\'est alors compté.';
+    if (!e) return T('Sans ennemi choisi, ajoutez ses dés à la main : aucun symbole n\'est alors compté.');
     const w = [];
-    if (FO.parseDice(e.dice).includes('*')) w.push('Dé étoile : dé de l\'aventurier invocateur, à ajouter à la main (p. 72)');
-    if (/DODGE/.test(e.kw || '')) w.push('Cet ennemi peut esquiver (DODGE) quand vous l\'attaquez');
-    return foeShot(e, 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · dés <span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>'
-      + (e.notes ? '<br>Notes : ' + FO.rich(e.notes, (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
+    if (FO.parseDice(e.dice).includes('*')) w.push(T('Dé étoile : dé de l\'aventurier invocateur, à ajouter à la main (p. 72)'));
+    if (/DODGE/.test(e.kw || '')) w.push(T('Cet ennemi peut esquiver (DODGE) quand vous l\'attaquez'));
+    return foeShot(e, T('Choisi : <b>') + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + T(' · dés <span class="dsqs">') + dsqs(FO.parseDice(e.dice)) + '</span>'
+      + (e.notes ? T('<br>Notes : ') + FO.rich(T(e.notes), (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
   $('foeSelD').addEventListener('change', () => { foeToDef($('foeSelD').value); $('foeSelD').value = ''; });
   $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
@@ -1017,22 +1040,22 @@ main.full .resw{display:none}
       return '<span class="bar1">' + ic + (m[2] ? ' ' + esc(m[2]) : '') + '</span>'; }).join('') + '</span>';
   }
   const LVN = Object.fromEntries(FO.LEVELS);
-  const foeCard = (e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + '</small><small>PV ' + stv(e.hp) + ' · Déf ' + stv(e.def) + ' · Arm ' + stv(e.armor) + '</small></button>';
+  const foeCard = (e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + T('</small><small>PV ') + stv(e.hp) + T(' · Déf ') + stv(e.def) + T(' · Arm ') + stv(e.armor) + '</small></button>';
   let lastQ = '';
   function drawFoes() {
     // Garde les groupes ouverts à la main (pas ceux ouverts par une recherche).
     if (!lastQ) for (const d of $('foeGrid').querySelectorAll('details[data-grp]')) { if (d.open) openGrp.add(d.dataset.grp); else openGrp.delete(d.dataset.grp); }
     const q = $('foeQ').value; lastQ = q.trim();
-    $('foeCats').innerHTML = FO.CATS.concat([['all', 'Toutes']]).map(([k, n]) => '<button type="button" class="pg" data-fcat="' + k + '" aria-current="' + (foeCat === k) + '">' + n + ' <small>' + (k === 'all' ? EN.length : EN.filter((e) => e.cat === k).length) + '</small></button>').join('');
+    $('foeCats').innerHTML = FO.CATS.concat([['all', T('Toutes')]]).map(([k, n]) => '<button type="button" class="pg" data-fcat="' + k + '" aria-current="' + (foeCat === k) + '">' + n + ' <small>' + (k === 'all' ? EN.length : EN.filter((e) => e.cat === k).length) + '</small></button>').join('');
     const inCat = FO.filter(EN, foeCat, '');
-    const lv = [['all', 'Tous niveaux']].concat(FO.byLevel(inCat).map(([k, l]) => [k, LVN[k]]));
+    const lv = [['all', T('Tous niveaux')]].concat(FO.byLevel(inCat).map(([k, l]) => [k, LVN[k]]));
     if (!lv.some(([k]) => k === foeLvl)) foeLvl = 'all';
     $('foeLvl').innerHTML = lv.map(([k, n]) => '<button type="button" class="pg" data-flvl="' + k + '" aria-current="' + (foeLvl === k) + '">' + n + '</button>').join('');
     // Cartes groupées par niveau de butin (Mundane → Rare), un titre par niveau.
     const groups = FO.byLevel(FO.filter(EN, foeCat, q, foeLvl));
     // Un groupe repliable par niveau, replié au départ ; ouvert pendant une recherche. Les groupes ouverts restent ouverts.
-    $('foeGrid').innerHTML = groups.map(([k, l]) => { const key = foeCat + '|' + k; return '<details class="fgrp" data-grp="' + key + '"' + (q.trim() || openGrp.has(key) ? ' open' : '') + '><summary>' + LVN[k] + ' <small>' + l.length + ' carte' + (l.length > 1 ? 's' : '') + '</small></summary><div class="cgrid foes">' + l.map(foeCard).join('') + '</div></details>'; }).join('')
-      || '<p class="note">Aucune carte ne correspond.</p>';
+    $('foeGrid').innerHTML = groups.map(([k, l]) => { const key = foeCat + '|' + k; return '<details class="fgrp" data-grp="' + key + '"' + (q.trim() || openGrp.has(key) ? ' open' : '') + '><summary>' + LVN[k] + ' <small>' + l.length + T(' carte') + (l.length > 1 ? 's' : '') + '</small></summary><div class="cgrid foes">' + l.map(foeCard).join('') + '</div></details>'; }).join('')
+      || T('<p class="note">Aucune carte ne correspond.</p>');
     const e = END[pg.foe];
     $('foeBox').hidden = !e;
     if (!e) { $('foeBody').innerHTML = ''; return; }
@@ -1041,27 +1064,27 @@ main.full .resw{display:none}
     const rich = (x) => FO.rich(x, (c) => (c === '*' ? '*' : dsq(c)));
     const sib = FO.levels(EN, e);
     // Étiquette d'un niveau : le niveau (ou la catégorie si la carte n'en a pas), puis les figurines si deux cartes ont le même niveau.
-    const sibLab = (o, all) => (o.loot ? LVN[o.loot] : FO.CATS.find((c) => c[0] === o.cat)[1]) + (o.loot && all.filter((x) => x.loot === o.loot && x.cat === o.cat).length > 1 ? ' · fig. ' + ((String(o.notes).match(/[Ff]igurines? (\d+(?:-\d+)?)/) || [])[1] || o.id.slice(3)) : '') + (o.loot && o.cat !== e.cat ? ' · ' + FO.CATS.find((c) => c[0] === o.cat)[1] : '');
-    $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + '" aria-label="Agrandir la carte"><img src="' + e.img + '" alt="' + esc(e.name) + '"></button><div class="ctext">'
-      + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && 'Type : ' + e.type, e.loot && 'Niveau : ' + LVN[e.loot], FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
-      + (sib.length > 1 ? '<div class="flv"><span>Niveaux</span>' + sib.map((o) => '<button type="button" class="pg" data-foe="' + o.id + '" aria-current="' + (o.id === e.id) + '">' + esc(sibLab(o, sib)) + '</button>').join('') + '</div>' : '')
-      + '<div class="fst"><div><small>PV</small><b>' + stv(e.hp) + '</b></div><div><small>Défense</small><b>' + stv(e.def) + '</b></div><div><small>Mouvement</small><b>' + stv(e.mov) + '</b></div><div><small>Armure</small><b>' + stv(e.armor) + '</b></div></div>'
-      + kv('Dés de combat', '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + kv('Conviction', '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
-      + kv('Incantation', cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : 'aucune (ne lance pas de sort)')
-      + kv('Résistance', esc(e.resist)) + kv('Immunité', esc(e.immune)) + kv('Mots-clés', esc(e.kw)) + kv('Symboles', foeBarH(e.bar))
-      + (e.pass && e.pass.length ? '<div class="fpass"><span class="fpt">Passifs (Passive)</span>' + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
-      + kv('Notes', rich(e.notes))
-      + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + ' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>' : '')
-      + '</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button><button type="button" class="btn2" id="foeDef">Attaque contre vous</button></div>';
+    const sibLab = (o, all) => (o.loot ? LVN[o.loot] : FO.CATS.find((c) => c[0] === o.cat)[1]) + (o.loot && all.filter((x) => x.loot === o.loot && x.cat === o.cat).length > 1 ? T(' · fig. ') + ((String(o.notes).match(/[Ff]igurines? (\d+(?:-\d+)?)/) || [])[1] || o.id.slice(3)) : '') + (o.loot && o.cat !== e.cat ? ' · ' + FO.CATS.find((c) => c[0] === o.cat)[1] : '');
+    $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte"><img src="') + e.img + '" alt="' + esc(e.name) + '"></button><div class="ctext">'
+      + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && T('Type : ') + e.type, e.loot && T('Niveau : ') + LVN[e.loot], FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
+      + (sib.length > 1 ? T('<div class="flv"><span>Niveaux</span>') + sib.map((o) => '<button type="button" class="pg" data-foe="' + o.id + '" aria-current="' + (o.id === e.id) + '">' + esc(sibLab(o, sib)) + '</button>').join('') + '</div>' : '')
+      + T('<div class="fst"><div><small>PV</small><b>') + stv(e.hp) + T('</b></div><div><small>Défense</small><b>') + stv(e.def) + T('</b></div><div><small>Mouvement</small><b>') + stv(e.mov) + T('</b></div><div><small>Armure</small><b>') + stv(e.armor) + '</b></div></div>'
+      + kv(T('Dés de combat'), '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + kv(T('Conviction'), '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
+      + kv(T('Incantation'), cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : T('aucune (ne lance pas de sort)'))
+      + kv(T('Résistance'), esc(e.resist)) + kv(T('Immunité'), esc(e.immune)) + kv(T('Mots-clés'), esc(T(e.kw))) + kv(T('Symboles'), foeBarH(e.bar))
+      + (e.pass && e.pass.length ? T('<div class="fpass"><span class="fpt">Passifs (Passive)</span>') + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
+      + kv(T('Notes'), rich(T(e.notes)))
+      + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + T(' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>') : '')
+      + T('</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button><button type="button" class="btn2" id="foeDef">Attaque contre vous</button></div>');
   }
   function foeView() {
     const e = END[pg.foe];
-    if (!e) return { big: '–', cls: 'deck', verdict: 'Aucun ennemi choisi', note: 'Touchez une carte pour voir ses valeurs.', rows: '' };
+    if (!e) return { big: '–', cls: 'deck', verdict: T('Aucun ennemi choisi'), note: T('Touchez une carte pour voir ses valeurs.'), rows: '' };
     const t = FO.target(e);
-    return { big: t.defense ?? '*', cls: 'deck', verdict: e.name, note: 'Défense ' + stv(e.def) + ' · Armure ' + stv(e.armor) + ' · PV ' + stv(e.hp),
-      rows: li('Catégorie', FO.CATS.find((c) => c[0] === e.cat)[1]) + (e.loot ? li('Butin (Loot)', esc(e.loot)) : '') + li('Points de vie (HP)', stv(e.hp)) + li('Défense (Defense)', stv(e.def)) + li('Armure (Armor)', stv(e.armor)) + li('Mouvement (Movement)', stv(e.mov))
-        + li('Dés de combat', '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + li('Conviction', '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
-        + li('Résistance', e.resist ? esc(e.resist) : 'aucune', 'wrap') + (e.immune ? li('Immunité', esc(e.immune), 'wrap') : '') };
+    return { big: t.defense ?? '*', cls: 'deck', verdict: e.name, note: T('Défense ') + stv(e.def) + T(' · Armure ') + stv(e.armor) + T(' · PV ') + stv(e.hp),
+      rows: li(T('Catégorie'), FO.CATS.find((c) => c[0] === e.cat)[1]) + (e.loot ? li(T('Butin (Loot)'), esc(e.loot)) : '') + li(T('Points de vie (HP)'), stv(e.hp)) + li(T('Défense (Defense)'), stv(e.def)) + li(T('Armure (Armor)'), stv(e.armor)) + li(T('Mouvement (Movement)'), stv(e.mov))
+        + li(T('Dés de combat'), '<span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>') + li(T('Conviction'), '<span class="dsqs">' + dsqs(FO.parseDice(e.conv)) + '</span>')
+        + li(T('Résistance'), e.resist ? esc(e.resist) : T('aucune'), 'wrap') + (e.immune ? li(T('Immunité'), esc(e.immune), 'wrap') : '') };
   }
   $('foeCats').addEventListener('click', (e) => { const b = e.target.closest('[data-fcat]'); if (!b) return; foeCat = b.dataset.fcat; try { localStorage.setItem(KEY + '-foecat', foeCat); } catch (err) {} drawFoes(); });
   $('foeQ').addEventListener('input', drawFoes);
@@ -1083,22 +1106,22 @@ main.full .resw{display:none}
   function drawLinks() {
     const d = pg.deck, lo = MD.weaponLoadout(d, GG(), IT, pg.disc), who = esc(d.hero.name || pg.name);
     $('atkLink').hidden = !lo.dice.length;
-    $('atkLink').innerHTML = lo.dice.length ? '<span>Armes de <b>' + who + '</b> : ' + lo.names.map(esc).join(' + ') + (lo.choice ? '<small style="display:block">Gigas Grip : 2 dés au choix parmi ' + lo.choice.map((c) => CI[c][1].toLowerCase()).join(', ') + ' (p. 75). Les 2 plus forts sont pris ; changez-les dans le sélecteur si besoin.</small>' : '') + '</span><button type="button" class="btn2" id="useW">Prendre ces armes</button>' : '';
+    $('atkLink').innerHTML = lo.dice.length ? T('<span>Armes de <b>') + who + T('</b> : ') + lo.names.map(esc).join(' + ') + (lo.choice ? T('<small style="display:block">Gigas Grip : 2 dés au choix parmi ') + lo.choice.map((c) => CI[c][1].toLowerCase()).join(', ') + T(' (p. 75). Les 2 plus forts sont pris ; changez-les dans le sélecteur si besoin.</small>') : '') + T('</span><button type="button" class="btn2" id="useW">Prendre ces armes</button>') : '';
     const cd = MD.deckDice(SAN(d), IT).cast;
     $('castLink').hidden = !cd;
-    $('castLink').innerHTML = cd ? '<span>Dé d\'incantation de <b>' + who + '</b> : ' + CI[cd][1].toLowerCase() + '</span><button type="button" class="btn2" id="useC">Prendre ce dé</button>' : '';
+    $('castLink').innerHTML = cd ? T('<span>Dé d\'incantation de <b>') + who + T('</b> : ') + CI[cd][1].toLowerCase() + T('</span><button type="button" class="btn2" id="useC">Prendre ce dé</button>') : '';
     const ds = MD.deckStats(SAN(d), IT, pg.disc), hasD = !!(d.hero.name || ds.def || ds.armor);
     $('defLink').hidden = !hasD;
-    $('defLink').innerHTML = hasD ? '<span>Fiche de <b>' + who + '</b> : Défense ' + ds.def + ' · Armure ' + ds.armor + '<small style="display:block">Deck : carte d\'aventurier et objets équipés</small></span><button type="button" class="btn2" id="useD">Prendre ces valeurs</button>' : '';
+    $('defLink').innerHTML = hasD ? T('<span>Fiche de <b>') + who + T('</b> : Défense ') + ds.def + T(' · Armure ') + ds.armor + T('<small style="display:block">Deck : carte d\'aventurier et objets équipés</small></span><button type="button" class="btn2" id="useD">Prendre ces valeurs</button>') : '';
     $('foeInfoD').innerHTML = foeInfoD(END[pg.dFoe]);
-    $('defSyms').innerHTML = END[pg.dFoe] && END[pg.dFoe].bar ? foeBarH(END[pg.dFoe].bar) : '<p class="note" style="margin:4px 0 0">Aucun : choisissez un ennemi pour reprendre la barre de symboles de sa carte.</p>';
+    $('defSyms').innerHTML = END[pg.dFoe] && END[pg.dFoe].bar ? foeBarH(END[pg.dFoe].bar) : T('<p class="note" style="margin:4px 0 0">Aucun : choisissez un ennemi pour reprendre la barre de symboles de sa carte.</p>');
     $('foeInfoA').innerHTML = foeInfo(END[pg.foeA], false); $('foeInfoS').innerHTML = foeInfo(END[pg.foeS], true);
     const others = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && (p.deck.hero.name || p.deck.hero.def || MD.deckStats(SAN(p.deck), IT, p.disc).armor));
     $('tgtLink').hidden = !others.length;
     const conv = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && p.deck.hero.name);
     $('convLink').hidden = !conv.length;
-    $('convSel').innerHTML = '<option value="">Choisir…</option>' + conv.map(([p, i]) => '<option value="' + i + '">' + esc(p.deck.hero.name) + ' · Conviction ' + MD.deckDice(SAN(p.deck), IT).conv.map((c) => CI[c][1].toLowerCase()).join(' + ') + '</option>').join('');
-    $('tgtSel').innerHTML = '<option value="">Choisir…</option>' + others.map(([p, i]) => { const st = MD.deckStats(SAN(p.deck), IT, p.disc); return '<option value="' + i + '">' + esc(p.deck.hero.name || p.name) + ' · Défense ' + st.def + ' · Armure ' + st.armor + '</option>'; }).join('');
+    $('convSel').innerHTML = T('<option value="">Choisir…</option>') + conv.map(([p, i]) => '<option value="' + i + '">' + esc(p.deck.hero.name) + T(' · Conviction ') + MD.deckDice(SAN(p.deck), IT).conv.map((c) => CI[c][1].toLowerCase()).join(' + ') + '</option>').join('');
+    $('tgtSel').innerHTML = T('<option value="">Choisir…</option>') + others.map(([p, i]) => { const st = MD.deckStats(SAN(p.deck), IT, p.disc); return '<option value="' + i + '">' + esc(p.deck.hero.name || p.name) + T(' · Défense ') + st.def + T(' · Armure ') + st.armor + '</option>'; }).join('');
   }
   // Charge les armes de la fiche dans l'onglet Attaque : dés, perce-armure, valeur des symboles.
   function useWeapons() {
@@ -1141,26 +1164,26 @@ main.full .resw{display:none}
   });
 
   function drawDodge() {
-    $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + '">Aucune</button>'
+    $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + T('">Aucune</button>')
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
   }
   function drawDDodge() {
-    $('dDodge').innerHTML = '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + '">Aucune</button>'
+    $('dDodge').innerHTML = '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + T('">Aucune</button>')
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dDodge, i, pg.dDodge === i, 'data-ddg="' + i + '"')).join('');
   }
   $('dDodge').addEventListener('click', (e) => { const b = e.target.closest('[data-ddg]'); if (!b) return; pg.dDodge = b.dataset.ddg === '' ? null : +b.dataset.ddg; drawDDodge(); update(); });
   // Effets (p. 95) : liste pg.fx partagée par les onglets Attaque et Sort ; l'onglet Défense a la sienne (pg.dfx, data-list).
-  const SIDE = { self: 'vous', target: 'cible' };
+  const SIDE = { self: T('vous'), target: T('cible') };
   function drawFx() {
     pg.fx = pg.fx.filter((id) => M.EFFECTS.some((e) => e.id === id));
     pg.dfx = pg.dfx.filter((id) => M.EFFECTS.some((e) => e.id === id && e.tabs.includes('def')));
     for (const box of document.querySelectorAll('[data-fx]')) {
       const tab = box.dataset.fx, side = box.dataset.side, lk = box.dataset.list || 'fx', list = M.EFFECTS.filter((e) => e.tabs.includes(tab) && (!side || e.on === side));
       const on = list.filter((e) => pg[lk].includes(e.id)), off = list.filter((e) => !pg[lk].includes(e.id));
-      const who = lk === 'dfx' ? { self: 'ennemi', target: 'vous' } : SIDE;
+      const who = lk === 'dfx' ? { self: T('ennemi'), target: T('vous') } : SIDE;
       const grp = (side, lab) => { const o = off.filter((e) => e.on === side); return o.length ? '<optgroup label="' + lab + '">' + o.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') + '</optgroup>' : ''; };
-      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxl="' + lk + '" data-fxrm="' + e.id + '" aria-label="Retirer ' + e.name + ' (' + who[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
-        + (off.length ? '<select class="sel" data-fxadd aria-label="Ajouter un effet"><option value="">+ Ajouter un effet…</option>' + (side ? off.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') : grp('self', 'Sur vous') + grp('target', 'Sur la cible')) + '</select>' : '');
+      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxl="' + lk + '" data-fxrm="' + e.id + T('" aria-label="Retirer ') + e.name + ' (' + who[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
+        + (off.length ? T('<select class="sel" data-fxadd aria-label="Ajouter un effet"><option value="">+ Ajouter un effet…</option>') + (side ? off.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') : grp('self', T('Sur vous')) + grp('target', T('Sur la cible'))) + '</select>' : '');
     }
   }
   document.addEventListener('click', (e) => {
@@ -1188,9 +1211,9 @@ main.full .resw{display:none}
       $(box).innerHTML = list.map((e) => {
         const v = pg.ifx[e.id];
         const ctl = !e.ok ? '<span class="muted">COMBO non rempli</span>'
-          : e.mode === 'tog' ? '<button type="button" class="tg" data-ifx="' + e.id + '" aria-pressed="' + !!v + '">' + (v ? 'Activée' : 'Activer') + '</button>'
-          : e.mode === 'amt' ? '<span class="step"><button type="button" data-ifxd="' + e.id + '" data-d="-1" aria-label="moins">−</button><input data-ifxv="' + e.id + '" type="number" inputmode="numeric" min="0" max="' + e.max + '" aria-label="' + esc(e.card) + '" value="' + (+v || 0) + '"><button type="button" data-ifxd="' + e.id + '" data-d="1" aria-label="plus">+</button></span>'
-          : '<span class="muted">' + (e.eff && e.eff.when ? 'Selon l\'attaque' : 'Appliquée') + '</span>';
+          : e.mode === 'tog' ? '<button type="button" class="tg" data-ifx="' + e.id + '" aria-pressed="' + !!v + '">' + (v ? T('Activée') : T('Activer')) + '</button>'
+          : e.mode === 'amt' ? '<span class="step"><button type="button" data-ifxd="' + e.id + T('" data-d="-1" aria-label="moins">−</button><input data-ifxv="') + e.id + '" type="number" inputmode="numeric" min="0" max="' + e.max + '" aria-label="' + esc(e.card) + '" value="' + (+v || 0) + '"><button type="button" data-ifxd="' + e.id + '" data-d="1" aria-label="plus">+</button></span>'
+          : '<span class="muted">' + (e.eff && e.eff.when ? T('Selon l\'attaque') : T('Appliquée')) + '</span>';
         return '<div class="row"><span>' + esc(e.card) + '<small>' + esc(e.t) + '</small></span>' + ctl + '</div>';
       }).join('');
     }
@@ -1209,8 +1232,8 @@ main.full .resw{display:none}
   });
   // Position (p. 21, 22, 43, 50) : bascules qui ajoutent ou retirent 1 au jet.
   function drawSit() {
-    $('sit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-sit="' + s.id + '" aria-pressed="' + pg.sit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
-    $('dsit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-dsit="' + s.id + '" aria-pressed="' + pg.dsit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
+    $('sit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-sit="' + s.id + '" aria-pressed="' + pg.sit.includes(s.id) + '" title="' + s.name + T(' (livre p. ') + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
+    $('dsit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-dsit="' + s.id + '" aria-pressed="' + pg.dsit.includes(s.id) + '" title="' + s.name + T(' (livre p. ') + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
   }
   $('dsit').addEventListener('click', (e) => {
     const b = e.target.closest('[data-dsit]'); if (!b) return;
@@ -1226,7 +1249,7 @@ main.full .resw{display:none}
     for (const b of document.querySelectorAll('[data-res]')) {
       const on = !!pg[b.dataset.res];
       b.setAttribute('aria-pressed', String(on));
-      if (!b.closest('.res-tg')) b.textContent = on ? 'Oui' : 'Non';
+      if (!b.closest('.res-tg')) b.textContent = on ? T('Oui') : T('Non');
     }
   }
   document.addEventListener('click', (e) => {
@@ -1235,7 +1258,7 @@ main.full .resw{display:none}
   });
   $('dodge').addEventListener('click', (e) => { const b = e.target.closest('[data-dg]'); if (!b) return; pg.dodge = b.dataset.dg === '' ? null : +b.dataset.dg; drawDodge(); update(); });
 
-  $('syms').innerHTML = SYM.map(([k, name]) => '<div class="row"><label class="lab" for="sv-' + k + '">' + IC[k] + name + '</label><span class="symrow"><span class="step" data-sym="' + k + '"><button type="button" data-d="-1" aria-label="moins">−</button><input id="sv-' + k + '" type="number" inputmode="numeric" min="0" value="0"><button type="button" data-d="1" aria-label="plus">+</button></span><select class="sel" id="st-' + k + '" aria-label="' + name + ' ajoute au"><option value="dmg">dégâts</option><option value="roll">jet</option></select></span></div>').join('');
+  $('syms').innerHTML = SYM.map(([k, name]) => '<div class="row"><label class="lab" for="sv-' + k + '">' + IC[k] + name + '</label><span class="symrow"><span class="step" data-sym="' + k + T('"><button type="button" data-d="-1" aria-label="moins">−</button><input id="sv-') + k + '" type="number" inputmode="numeric" min="0" value="0"><button type="button" data-d="1" aria-label="plus">+</button></span><select class="sel" id="st-' + k + '" aria-label="' + name + T(' ajoute au"><option value="dmg">dégâts</option><option value="roll">jet</option></select></span></div>')).join('');
   for (const [k] of SYM) {
     document.querySelector('[data-sym="' + k + '"]').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -1245,7 +1268,7 @@ main.full .resw{display:none}
 
   function drawPages() {
     $('pages').innerHTML = db.pages.map((p, i) => '<button type="button" class="pg" data-pg="' + i + '" aria-current="' + (i === db.cur) + '"></button>').join('')
-      + '<button type="button" class="pg new" id="padd">+ Nouvelle page</button>';
+      + T('<button type="button" class="pg new" id="padd">+ Nouvelle page</button>');
     $('pages').querySelectorAll('[data-pg]').forEach((b) => { b.textContent = db.pages[+b.dataset.pg].name; });
     $('pname').value = pg.name;
     $('pdel').hidden = db.pages.length < 2;
@@ -1266,11 +1289,11 @@ main.full .resw{display:none}
   };
   function drawGloss() {
     const q = $('glsQ').value, CN = Object.fromEntries(GL.CATS.map((c) => [c[0], c[1]]));
-    $('glsCats').innerHTML = [['all', 'Tous']].concat(GL.CATS).map(([k, n]) => '<button type="button" class="pg" data-gcat="' + k + '" aria-current="' + (glCat === k) + '">' + n + ' <small>' + (k === 'all' ? GL.ENTRIES.length : GL.ENTRIES.filter((e) => e.cat === k).length) + '</small></button>').join('');
+    $('glsCats').innerHTML = [['all', T('Tous')]].concat(GL.CATS).map(([k, n]) => '<button type="button" class="pg" data-gcat="' + k + '" aria-current="' + (glCat === k) + '">' + n + ' <small>' + (k === 'all' ? GL.ENTRIES.length : GL.ENTRIES.filter((e) => e.cat === k).length) + '</small></button>').join('');
     const list = GL.filter(GL.ENTRIES, q, glCat);
-    $('glsN').textContent = list.length ? list.length + (list.length > 1 ? ' mots-clés' : ' mot-clé') + (q.trim() ? ' pour « ' + q.trim() + ' »' : '') : 'Aucun mot-clé ne correspond' + (glCat !== 'all' ? ' dans cette catégorie' : '') + '.';
-    $('glsList').innerHTML = list.map((e) => '<article class="gl"><h3>' + glMark(esc(e.k), q) + ' <small>' + glMark(esc(e.fr), q) + '</small></h3><p>'
-      + glMark(esc(e.txt).replace(/\{(\w+)\}/g, (m, k) => glTok[k] || m), q) + '</p><span class="gp">' + CN[e.cat] + ' · livre p. ' + e.p + '</span></article>').join('');
+    $('glsN').textContent = list.length ? list.length + (list.length > 1 ? T(' mots-clés') : T(' mot-clé')) + (q.trim() ? T(' pour « ') + q.trim() + T(' »') : '') : T('Aucun mot-clé ne correspond') + (glCat !== 'all' ? T(' dans cette catégorie') : '') + '.';
+    $('glsList').innerHTML = list.map((e) => '<article class="gl"><h3>' + glMark(esc(e.k), q) + ' <small>' + glMark(esc(FR ? e.fr : (e.fr.includes(' · ') ? T(e.fr.split(' · ')[1]) : '')), q) + '</small></h3><p>'
+      + glMark(esc(e.txt).replace(/\{(\w+)\}/g, (m, k) => glTok[k] || m), q) + '</p><span class="gp">' + CN[e.cat] + T(' · livre p. ') + e.p + '</span></article>').join('');
   }
   $('glsQ').addEventListener('input', (e) => { e.stopPropagation(); drawGloss(); });
   $('glsCats').addEventListener('click', (e) => { const b = e.target.closest('[data-gcat]'); if (!b) return; glCat = b.dataset.gcat; try { localStorage.setItem(KEY + '-glcat', glCat); } catch (err) {} drawGloss(); });
@@ -1286,16 +1309,16 @@ main.full .resw{display:none}
   }
   $('pages').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'padd') { db.pages.push(blank('Page ' + (db.pages.length + 1))); db.cur = db.pages.length - 1; load(); $('pname').select(); return; }
+    if (b.id === 'padd') { db.pages.push(blank(T('Page ') + (db.pages.length + 1))); db.cur = db.pages.length - 1; load(); $('pname').select(); return; }
     db.cur = +b.dataset.pg; load();
   });
   $('pname').addEventListener('input', () => {
-    pg.name = $('pname').value.trim() || 'Page ' + (db.cur + 1);
+    pg.name = $('pname').value.trim() || T('Page ') + (db.cur + 1);
     const b = $('pages').querySelector('[data-pg="' + db.cur + '"]'); if (b) b.textContent = pg.name;
     save();
   });
   let armT = 0;
-  function disarm() { clearTimeout(armT); $('pdel').classList.remove('armed'); $('pdel').textContent = 'Supprimer'; }
+  function disarm() { clearTimeout(armT); $('pdel').classList.remove('armed'); $('pdel').textContent = T('Supprimer'); }
   $('pdel').addEventListener('click', () => {
     const b = $('pdel');
     if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmer'; armT = setTimeout(disarm, 3000); return; }
@@ -1309,45 +1332,48 @@ main.full .resw{display:none}
 
   const li = (a, b, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + a + '</span><span>' + b + '</span></li>';
   const sg = (x) => (x < 0 ? '− ' + (-x) : '+ ' + x);
-  const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const EN_PL = { damage: 'damage', die: 'dice', 'Damage token': 'Damage tokens' };
+  const pl = (n, w) => n + ' ' + (n > 1 ? (FR ? w + 's' : EN_PL[w] || w + 's') : w);
+  // Dégâts magiques : « 3 dégâts magiques » / « 3 magic damage ».
+  const plMag = (n) => (FR ? pl(n, 'dégât') + ' magique' + sA(n) : n + ' magic damage');
   const unset = (name) => pg[name].filter((d) => d.f === null || d.f === undefined).length;
-  const warn = (n) => n ? '<span style="color:var(--red)">' + pl(n, 'dé') + ' sans face</span>' : '';
+  const warn = (n) => n ? '<span style="color:var(--red)">' + pl(n, T('dé')) + T(' sans face</span>') : '';
   let last = '';
 
   // Onglet Défense : l'ennemi attaque le personnage (calc.js enemyAttack, livre p. 41).
   const SYMI2 = (c) => ['shield', 'book', 'burst'].map((k) => IC[k].repeat(c[k] || 0)).join('');
-  const EFFN = { phys: 'physique', magic: 'magique', pierce: 'perce-armure', roll: 'au jet' };
+  const EFFN = { phys: T('physique'), magic: T('magique'), pierce: T('perce-armure'), roll: T('au jet') };
   function defView() {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
     const R = M.enemyAttack({ pool: pg.defPool, abilities, dodge: pg.dDodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
-    const r = R.atk, p = R.pool, missing = unset('defPool'), who = e ? e.name : 'L\'ennemi';
-    const fe = (id) => R.fx.find((x) => x.id === id), fl = (id) => { const x = fe(id); return x ? li('dont ' + x.name + ' (vous)', x.t) : ''; };
-    $('defTally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
+    const r = R.atk, p = R.pool, missing = unset('defPool'), who = e ? e.name : T('L\'ennemi');
+    const fe = (id) => R.fx.find((x) => x.id === id), fl = (id) => { const x = fe(id); return x ? li(T('dont ') + x.name + T(' (vous)'), x.t) : ''; };
+    $('defTally').innerHTML = T('Dés : ') + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
     const none = !pg.defPool.length;
     const big = none ? 0 : r.final;
     const cls = none ? 'miss' : r.hit && r.final ? '' : 'ok';
-    const verdict = none ? 'Aucun dé' : r.autoMiss ? 'Raté (crâne)' : r.hit ? (r.final ? 'Touché — vous subissez ' + pl(r.final, 'dégât') : 'Touché — aucun dégât') : (R.dodge ? 'Esquivé' : 'Raté');
-    let note = none ? 'Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.' : missing ? 'Choisissez la face de chaque dé.'
-      : r.autoMiss ? 'Le crâne du dé noir de l\'ennemi rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre votre Défense ' + r.def + '.' : r.final ? 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur votre carte.' : 'Votre armure absorbe tout.';
-    if (!none && !missing && r.counter) note += ' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).';
+    const verdict = none ? T('Aucun dé') : r.autoMiss ? T('Raté (crâne)') : r.hit ? (r.final ? T('Touché — vous subissez ') + pl(r.final, T('dégât')) : T('Touché — aucun dégât')) : (R.dodge ? T('Esquivé') : T('Raté'));
+    let note = none ? T('Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.') : missing ? T('Choisissez la face de chaque dé.')
+      : r.autoMiss ? T('Le crâne du dé noir de l\'ennemi rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre votre Défense ') + r.def + '.' : r.final ? T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur votre carte.') : T('Votre armure absorbe tout.');
+    if (!none && !missing && r.counter) note += T(' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).');
     const used = R.used.map((a) => (a.times > 1 ? a.times + ' × ' : '') + SYMI2(a.cost) + ' ' + esc(a.t)).join(' · ');
     const left = { shield: p.shield, book: p.book, burst: p.burst };
     for (const a of R.used) for (const k of Object.keys(left)) left[k] -= a.times * (a.cost[k] || 0);
     const fu = abilities.filter((a) => a.eff === 'other' && !/\*/.test(a.t) && Object.keys(left).every((k) => left[k] >= a.cost[k]));
     const arm = num('dArmor') + (fe('barrier') ? 1 : 0);
-    let rows = li('Dés de ' + esc(who), p.sum) + (fe('courage') ? li('Courage (ennemi)', fe('courage').t) : '') + (R.sym.roll ? li('Symboles au jet', sg(R.sym.roll)) : '')
-      + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li('Autre bonus / malus', sg(num('dRollBonus'))) : '') + (fe('darkness') ? li('Darkness (ennemi)', '− 1') : '') + li('Jet de l\'ennemi', r.total, 'tot')
-      + li('Votre Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
+    let rows = li(T('Dés de ') + esc(who), p.sum) + (fe('courage') ? li(T('Courage (ennemi)'), fe('courage').t) : '') + (R.sym.roll ? li(T('Symboles au jet'), sg(R.sym.roll)) : '')
+      + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li(T('Autre bonus / malus'), sg(num('dRollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (ennemi)'), '− 1') : '') + li(T('Jet de l\'ennemi'), r.total, 'tot')
+      + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
     if (r.hit) {
-      rows += li('Écart', '+ ' + r.margin) + (R.sym.phys ? li('Symboles aux dégâts physiques', '+ ' + R.sym.phys) : '') + (num('dPhys') ? li('Dégâts physiques en plus', sg(num('dPhys'))) : '')
-        + li('Votre armure ' + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure ' + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
-        + (r.reduced ? li('Réduction des dégâts physiques', '− ' + r.reduced) : '')
-        + R.items.map((x) => li('dont ' + esc(x.name), x.reduce ? (x.reduce > 99 ? 'ignore les dégâts physiques' : '− ' + x.reduce + ' physiques') : x.resPhys ? 'Résistance physique' : 'Résistance magique')).join('')
-        + (r.magic ? li('Magiques' + (R.sym.magic ? ' (dont symboles ' + R.sym.magic + ')' : ''), '+ ' + r.magic) : '') + (r.resist ? li('Votre Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
-        + fl('wilt') + fl('nemesis') + li('Dégâts subis', r.final, 'tot');
+      rows += li(T('Écart'), '+ ' + r.margin) + (R.sym.phys ? li(T('Symboles aux dégâts physiques'), '+ ' + R.sym.phys) : '') + (num('dPhys') ? li(T('Dégâts physiques en plus'), sg(num('dPhys'))) : '')
+        + li(T('Votre armure ') + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure ') + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
+        + (r.reduced ? li(T('Réduction des dégâts physiques'), '− ' + r.reduced) : '')
+        + R.items.map((x) => li(T('dont ') + esc(x.name), x.reduce ? (x.reduce > 99 ? T('ignore les dégâts physiques') : '− ' + x.reduce + T(' physiques')) : x.resPhys ? T('Résistance physique') : T('Résistance magique'))).join('')
+        + (r.magic ? li(T('Magiques') + (R.sym.magic ? T(' (dont symboles ') + R.sym.magic + ')' : ''), '+ ' + r.magic) : '') + (r.resist ? li(T('Votre Résistance (moitié, arrondi au-dessus)'), '− ' + r.resist) : '') + (r.irreducible ? li(T('Irréductibles'), '+ ' + r.irreducible) : '')
+        + fl('wilt') + fl('nemesis') + li(T('Dégâts subis'), r.final, 'tot');
     }
-    if (used) rows += li('Symboles dépensés (le plus de dégâts, p. 57)', used, 'wrap');
-    if (r.hit && fu.length) rows += li('Symboles restants : capacités FU possibles', fu.map((a) => SYMI2(a.cost) + ' ' + esc(a.t)).join(' · '), 'wrap');
+    if (used) rows += li(T('Symboles dépensés (le plus de dégâts, p. 57)'), used, 'wrap');
+    if (r.hit && fu.length) rows += li(T('Symboles restants : capacités FU possibles'), fu.map((a) => SYMI2(a.cost) + ' ' + esc(a.t)).join(' · '), 'wrap');
     return { big, cls, verdict, note, rows };
   }
 
@@ -1360,69 +1386,69 @@ main.full .resw{display:none}
     if (pg.view === 'atk') {
       const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('atk') }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
-      const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li('dont ' + e.name + ' (' + (id === 'vow' ? 'vous' : 'cible') + ')', e.t) : ''; };
+      const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li(T('dont ') + e.name + ' (' + (id === 'vow' ? T('vous') : T('cible')) + ')', e.t) : ''; };
       const arm = num('armor') + (fe('barrier') ? 1 : 0);
       const missing = unset('pool');
-      $('tally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
+      $('tally').innerHTML = T('Dés : ') + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
       const af = pg.pool.length && !missing ? R.after : null;
       big = r.final + (af ? af.final : 0);
       cls = (r.hit || af) && pg.pool.length ? '' : 'miss';
-      verdict = !pg.pool.length ? 'Aucun dé' : r.autoMiss ? 'Raté (crâne)' : r.hit ? 'Touché — ' + pl(r.final, 'dégât') : 'Raté';
-      note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
-      if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
-      if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
+      verdict = !pg.pool.length ? T('Aucun dé') : r.autoMiss ? T('Raté (crâne)') : r.hit ? T('Touché — ') + pl(r.final, T('dégât')) : T('Raté');
+      note = !pg.pool.length ? T('Ajoutez les dés de combat de votre arme.') : missing ? T('Choisissez la face de chaque dé.') : r.autoMiss ? T('Le crâne du dé noir rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre Défense ') + r.def + '.' : T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur la cible.');
+      if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += T(' La cible peut contre-attaquer (Counter).');
+      if (m.self) note += T(' Vous subissez ') + m.self + T(' dégâts irréductibles.');
       const selfIt = ifxList('atk').filter((e) => e.self && e.ok).reduce((t, e) => t + Math.min(e.max, +pg.ifx[e.id] || 0), 0);
-      if (selfIt) note += ' Unholy Chains : vous vous infligez ' + selfIt + ' dégâts irréductibles.';
-      if (af) note += ' Blot out the Sun : ' + pl(af.final, 'dégât') + ' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).';
-      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li('Autre bonus / malus', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
-        + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
+      if (selfIt) note += T(' Unholy Chains : vous vous infligez ') + selfIt + T(' dégâts irréductibles.');
+      if (af) note += T(' Blot out the Sun : ') + pl(af.final, T('dégât')) + T(' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).');
+      rows = li(T('Dés') + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li(T('Courage (vous)'), fe('courage').t) : '') + (sb.roll ? li(T('Symboles au jet'), sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li(T('Autre bonus / malus'), sg(num('rollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (vous)'), '− 1') : '') + li(T('Jet'), r.total, 'tot')
+        + li(T('Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (m.ignoreDodge ? T(' (esquive impossible)') : fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
       if (r.hit) {
-        rows += li('Écart', '+ ' + r.margin) + (sb.dmg ? li('Symboles aux dégâts', '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li('Dégâts physiques en plus', sg(num('physBonus'))) : '')
-          + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
-          + (r.magic ? li('Magiques', '+ ' + r.magic) : '') + (r.resist ? li('Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
+        rows += li(T('Écart'), '+ ' + r.margin) + (sb.dmg ? li(T('Symboles aux dégâts'), '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li(T('Dégâts physiques en plus'), sg(num('physBonus'))) : '')
+          + li(m.ignoreArmor ? T('Armure ignorée') : T('Armure ') + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure → ') + r.armorEff : ''), '− ' + r.blocked)
+          + (r.magic ? li(T('Magiques'), '+ ' + r.magic) : '') + (r.resist ? li(T('Résistance (moitié, arrondi au-dessus)'), '− ' + r.resist) : '') + (r.irreducible ? li(T('Irréductibles'), '+ ' + r.irreducible) : '')
           + R.items.map((e) => li(esc(e.name), e.t)).join('')
           + fl('wilt') + fl('nemesis') + fl('vow')
-          + li(af ? 'Dégâts de l\'attaque' : 'Dégâts finaux', r.final, 'tot');
+          + li(af ? T('Dégâts de l\'attaque') : T('Dégâts finaux'), r.final, 'tot');
       }
-      if (af) rows += li('Blot out the Sun : X dégâts physiques après l\'attaque', '+ ' + af.raw) + li('Armure ' + (num('armor') + (fe('barrier') ? 1 : 0)) + ' (sans perce-armure)', '− ' + af.blocked)
-        + (af.raw - af.blocked !== af.final ? li('Résistance (moitié, arrondi au-dessus)', '− ' + (af.raw - af.blocked - af.final)) : '') + li('Dégâts finaux (attaque + après)', big, 'tot');
-      if (m.used.length) rows += li('Disciplines appliquées', m.used.join(', '));
-      $('reset').textContent = 'Nouvelle attaque';
+      if (af) rows += li(T('Blot out the Sun : X dégâts physiques après l\'attaque'), '+ ' + af.raw) + li(T('Armure ') + (num('armor') + (fe('barrier') ? 1 : 0)) + T(' (sans perce-armure)'), '− ' + af.blocked)
+        + (af.raw - af.blocked !== af.final ? li(T('Résistance (moitié, arrondi au-dessus)'), '− ' + (af.raw - af.blocked - af.final)) : '') + li(T('Dégâts finaux (attaque + après)'), big, 'tot');
+      if (m.used.length) rows += li(T('Disciplines appliquées'), m.used.join(', '));
+      $('reset').textContent = T('Nouvelle attaque');
     } else if (pg.view === 'def') {
       ({ big, cls, verdict, note, rows } = defView());
-      $('reset').textContent = 'Nouvelle attaque ennemie';
+      $('reset').textContent = T('Nouvelle attaque ennemie');
     } else if (pg.view === 'foe') {
       ({ big, cls, verdict, note, rows } = foeView());
-      $('reset').textContent = 'Cible d\'une attaque';
+      $('reset').textContent = T('Cible d\'une attaque');
     } else if (pg.view === 'deck') {
       ({ big, cls, verdict, note, rows } = deckView());
-      $('reset').textContent = 'Exporter la fiche (JSON)';
+      $('reset').textContent = T('Exporter la fiche (JSON)');
     } else {
       const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('spl') }, pg.disc);
       const r = R.spell, st = R.staff && !(unset('castPool') + unset('convPool')) ? R.staff : null, dmg = R.damage + (st ? st.final : 0);
       const mc = unset('castPool'), mv = unset('convPool');
       $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
-      $('castTally').innerHTML = 'Dé d\'incantation : ' + R.cv.best + (R.cv.books ? ' + ' + R.cv.books + ' livre' + (R.cv.books > 1 ? 's' : '') + ' du noir' : '') + (R.cv.skull ? ' <span style="color:var(--red)">crâne</span>' : '') + (R.cv.extra ? ' <span style="color:var(--red)">un seul dé d\'incantation compte : retirez ' + (R.cv.extra > 1 ? 'les autres' : 'l\'autre') + '</span>' : '') + warn(mc);
-      $('convTally').innerHTML = 'Conviction : ' + R.convRoll + (R.conviction !== R.convRoll ? ' → ' + R.conviction + ' (Ineptitude)' : '') + warn(mv);
+      $('castTally').innerHTML = T('Dé d\'incantation : ') + R.cv.best + (R.cv.books ? ' + ' + R.cv.books + T(' livre') + (R.cv.books > 1 ? 's' : '') + T(' du noir') : '') + (R.cv.skull ? T(' <span style="color:var(--red)">crâne</span>') : '') + (R.cv.extra ? T(' <span style="color:var(--red)">un seul dé d\'incantation compte : retirez ') + (R.cv.extra > 1 ? T('les autres') : T('l\'autre')) + '</span>' : '') + warn(mc);
+      $('convTally').innerHTML = T('Conviction : ') + R.convRoll + (R.conviction !== R.convRoll ? ' → ' + R.conviction + ' (Ineptitude)' : '') + warn(mv);
       big = (r.success || st) && dmg ? dmg : r.power;
       cls = r.success || (st && dmg) ? (dmg ? '' : 'ok') : 'miss';
       const nm = R.spellName ? R.spellName + ' : ' : '';
-      verdict = !r.success && st && dmg ? (r.autoFail ? 'Sort raté (crâne)' : nm + 'le sort échoue') + ' — ' + st.name + ' : ' + pl(dmg, 'dégât') : r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + (R.irr ? '' : ' magique' + (dmg > 1 ? 's' : '')) : 'le sort agit') : nm + 'le sort échoue';
-      note = mc + mv ? 'Choisissez la face de chaque dé.'
-        : r.autoFail ? 'Le lanceur subit 3 dégâts irréductibles.'
-        : r.success ? 'Conviction ' + R.conviction + ' sous la Force ' + r.power + ' : appliquez l\'effet du sort.' + (dmg ? ' L\'armure ne réduit pas les dégâts magiques.' : '')
-        : 'La cible a obtenu ' + R.conviction + ', au moins la Force ' + r.power + '.';
-      if (R.m.self) note += ' Vous subissez ' + R.m.self + ' dégâts irréductibles.';
-      if (st) note += ' ' + st.name + ' : ' + pl(st.final, 'dégât') + ' magique' + (st.final > 1 ? 's' : '') + ' avant le test de Conviction (EXHAUST, 1 SP).';
-      rows = li('Force imprimée' + (R.spellName ? ' (' + R.spellName + ')' : ''), R.force) + R.m.by.force.map((e) => li(e.name, sg(e.v))).join('') + li('Dé d\'incantation', sg(R.cv.best)) + (R.cv.books ? li('Livres du dé noir (Empower)', sg(R.cv.books)) : '') + li('Force finale', r.power, 'tot') + li('Conviction de la cible', R.conviction)
-        + (r.success && R.resisted ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + R.resisted) : '') + (r.success && dmg ? (R.irr ? li('Dégâts magiques', R.magicDmg) + li('Irréductibles', '+ ' + R.irr) : '') + R.fx.map((e) => li('dont ' + e.name + ' (' + (e.id === 'vow' ? 'vous' : 'cible') + ')', e.t)).join('') + li(R.irr ? 'Dégâts finaux' : 'Dégâts magiques', dmg, 'tot') : '') + (r.autoFail ? li('Dégâts irréductibles au lanceur', r.selfDamage, 'tot') : '');
-      if (st) rows += li(esc(st.name) + ' : dé de dégâts magiques (avant le test)', '+ ' + st.raw) + (st.raw !== st.final ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + (st.raw - st.final)) : '') + li(r.success && R.damage ? 'Total (sort + bâton)' : 'Dégâts du bâton', dmg, 'tot');
-      if (R.m.used.length) rows += li('Disciplines appliquées', R.m.used.join(', '));
-      $('reset').textContent = 'Nouveau sort';
+      verdict = !r.success && st && dmg ? (r.autoFail ? T('Sort raté (crâne)') : nm + T('le sort échoue')) + ' — ' + st.name + ' : ' + pl(dmg, T('dégât')) : r.autoFail ? T('Sort raté (crâne)') : r.success ? nm + (dmg ? (R.irr ? pl(dmg, T('dégât')) : plMag(dmg)) : T('le sort agit')) : nm + T('le sort échoue');
+      note = mc + mv ? T('Choisissez la face de chaque dé.')
+        : r.autoFail ? T('Le lanceur subit 3 dégâts irréductibles.')
+        : r.success ? T('Conviction ') + R.conviction + T(' sous la Force ') + r.power + T(' : appliquez l\'effet du sort.') + (dmg ? T(' L\'armure ne réduit pas les dégâts magiques.') : '')
+        : T('La cible a obtenu ') + R.conviction + T(', au moins la Force ') + r.power + '.';
+      if (R.m.self) note += T(' Vous subissez ') + R.m.self + T(' dégâts irréductibles.');
+      if (st) note += ' ' + st.name + ' : ' + plMag(st.final) + T(' avant le test de Conviction (EXHAUST, 1 SP).');
+      rows = li(T('Force imprimée') + (R.spellName ? ' (' + R.spellName + ')' : ''), R.force) + R.m.by.force.map((e) => li(e.name, sg(e.v))).join('') + li(T('Dé d\'incantation'), sg(R.cv.best)) + (R.cv.books ? li(T('Livres du dé noir (Empower)'), sg(R.cv.books)) : '') + li(T('Force finale'), r.power, 'tot') + li(T('Conviction de la cible'), R.conviction)
+        + (r.success && R.resisted ? li(T('Résistance magique (moitié, arrondi au-dessus)'), '− ' + R.resisted) : '') + (r.success && dmg ? (R.irr ? li(T('Dégâts magiques'), R.magicDmg) + li(T('Irréductibles'), '+ ' + R.irr) : '') + R.fx.map((e) => li(T('dont ') + e.name + ' (' + (e.id === 'vow' ? T('vous') : T('cible')) + ')', e.t)).join('') + li(R.irr ? T('Dégâts finaux') : T('Dégâts magiques'), dmg, 'tot') : '') + (r.autoFail ? li(T('Dégâts irréductibles au lanceur'), r.selfDamage, 'tot') : '');
+      if (st) rows += li(esc(st.name) + T(' : dé de dégâts magiques (avant le test)'), '+ ' + st.raw) + (st.raw !== st.final ? li(T('Résistance magique (moitié, arrondi au-dessus)'), '− ' + (st.raw - st.final)) : '') + li(r.success && R.damage ? T('Total (sort + bâton)') : T('Dégâts du bâton'), dmg, 'tot');
+      if (R.m.used.length) rows += li(T('Disciplines appliquées'), R.m.used.join(', '));
+      $('reset').textContent = T('Nouveau sort');
     }
     // Effets STATUS (Poison, Condemn) : rappel, hors calcul des dégâts.
-    if (pg.view === 'atk' || pg.view === 'spl') for (const e of M.EFFECTS) if (e.status && pg.fx.includes(e.id)) rows += li(e.name + ' (cible)', e.t);
-    if (pg.view === 'def') for (const e of M.EFFECTS) if (e.status && pg.dfx.includes(e.id)) rows += li(e.name + ' (vous)', e.t.replace('son tour', 'votre tour'));
+    if (pg.view === 'atk' || pg.view === 'spl') for (const e of M.EFFECTS) if (e.status && pg.fx.includes(e.id)) rows += li(e.name + T(' (cible)'), e.t);
+    if (pg.view === 'def') for (const e of M.EFFECTS) if (e.status && pg.dfx.includes(e.id)) rows += li(e.name + T(' (vous)'), e.t.replace(T('son tour'), T('votre tour')));
     $('big').textContent = big;
     tok.className = 'tok ' + cls;
     $('verdict').textContent = verdict;
@@ -1456,7 +1482,7 @@ main.full .resw{display:none}
   $('f').addEventListener('input', update);
   $('f').addEventListener('change', update);
   $('f').addEventListener('submit', (e) => e.preventDefault());
-  $('more').addEventListener('click', () => { const o = $('res').classList.toggle('open'); $('more').textContent = o ? 'Masquer le détail' : 'Voir le détail'; });
+  $('more').addEventListener('click', () => { const o = $('res').classList.toggle('open'); $('more').textContent = o ? T('Masquer le détail') : T('Voir le détail'); });
   $('reset').addEventListener('click', () => {
     if (pg.view === 'deck') { exportDeck(); return; }
     if (pg.view === 'foe') { if (END[pg.foe]) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); } return; }
