@@ -362,7 +362,7 @@ test('FINESSE « paired » : deux Flintlock, une seule passe en teal', () => {
 test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, familiers', () => {
   const ITEMS = require('./items.js'), C = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
   const count = (f) => ITEMS.filter(f).length;
-  assert.equal(count((i) => i.tier === 'rare' && !i.unique), 52);
+  assert.equal(count((i) => i.tier === 'rare' && !i.unique && i.type !== 'accessory'), 52);
   assert.equal(count((i) => i.src === 'loot'), 25);
   assert.equal(count((i) => i.src === 'story'), 30);
   assert.equal(count((i) => i.type === 'familiar'), 4);
@@ -476,4 +476,12 @@ test('aventuriers de l\'histoire : rangés dans l\'ordre où ils rejoignent le g
   const st = ADV.filter((a) => a.story);
   assert.deepEqual(st.map((a) => a.um), [9, 13, 19, 25, 40, 44, 45]);
   assert.deepEqual(st.map((a) => a.ch), ['2', '2', '3', '3', '4', '4', '4']);
+});
+
+test('accessoires : rang du paquet d\'origine (manifeste Act 1 V1.0)', () => {
+  const ITEMS = require('./items.js'), C = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+  const want = { 'accessory-001': 'mundane', 'accessory-002': 'mundane', 'accessory-003': 'mundane', 'accessory-004': 'common', 'accessory-005': 'common',
+    'accessory-006': 'uncommon', 'accessory-007': 'uncommon', 'accessory-008': 'rare', 'accessory-009': 'rare' };
+  for (const [id, t] of Object.entries(want)) assert.equal(C[id].tier, t, C[id].name);
+  assert.ok(ITEMS.filter((i) => i.type === 'accessory' && !i.src).every((i) => i.tier), 'tout accessoire hors butin/objet caché a un rang');
 });
