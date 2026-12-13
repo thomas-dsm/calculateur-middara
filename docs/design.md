@@ -74,7 +74,15 @@ Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `d
 
 ## Écran
 - **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
-- Quatre onglets, **Attaque**, **Sort**, **Deck** et **Ennemis**.
+- Cinq onglets, **Attaque**, **Sort**, **Deck**, **Ennemis** et **Glossaire**.
+### Glossaire (onglet Glossaire)
+108 mots-clés résumés en français d'après le livre V1.2, avec la page : conditions (p. 90), tags (p. 92-94), tags de combattants (p. 91, et Intelligent / Command p. 58), jetons d'effet et de capacité (p. 95), icônes et valeurs (p. 89). Données et recherche dans `glossary.js` (testé par `glossary.test.js`).
+- Recherche sans accents ni majuscules, en anglais ou en français ; le mot-clé qui commence par la recherche passe devant, puis ceux qui la contiennent, puis les définitions qui la citent. Le texte trouvé est surligné.
+- Filtre par catégorie, gardé dans le navigateur. Tri alphabétique sans tenir compte du préfixe « +(X) ».
+- Les icônes lues sur les pages en image : ARCANE annule bouclier, livre et éclat ; INCORPOREAL ignore les dégâts physiques sur 4 livres ou 4 boucliers du dé noir ; NIMBLE +1 sans crâne ; Barrier +1 Armure ; Courage donne un bouclier et un livre sur une attaque (mêlée ou distance).
+- Dans le texte, `{shield}`, `{book}`, `{burst}`, `{skull}` deviennent des icônes et `{black}`, `{purple}` des carrés de dé.
+- Pas de résultat à droite sur cet onglet : la liste prend toute la largeur.
+
 - Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
 - **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
 - Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.

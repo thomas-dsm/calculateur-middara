@@ -228,7 +228,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .fst small{font-size:12px;color:var(--soft)}
 .fkv{margin:2px 0;font-size:15px}
 .fkv > span:first-child{color:var(--red);font:700 13px Cinzel,serif;margin-right:6px}
-@media (max-width:480px){.cbox.foe{flex-direction:column}.thumb.foe{width:100%}.tabs button{padding:10px 9px;font-size:16px}}
+@media (max-width:480px){.cbox.foe{flex-direction:column}.thumb.foe{width:100%}.tabs{gap:1px}.tabs button{padding:10px 4px;font-size:15px}}
+@media (max-width:370px){.tabs button{padding:10px 3px;font-size:13.5px}}
 .zoom img{max-width:min(480px,100%);max-height:100%;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media (max-width:760px){
 main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
@@ -243,6 +244,19 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
 .src{display:none}
 .more{display:inline-block}
 }
+main.full{grid-template-columns:minmax(0,1fr)}
+main.full .resw{display:none}
+.tabs{overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none}
+.gq{display:block;width:100%;margin:0 0 8px}
+.gl{border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent);padding:10px 0}
+.gl:first-child{border-top:0}
+.gl h3{margin:0;font:700 17px/1.3 Cinzel,serif;color:var(--ink);overflow-wrap:anywhere}
+.gl h3 small{font:500 15px "Alegreya Sans",sans-serif;color:var(--soft);margin-left:2px}
+.gl p{margin:3px 0 0}
+.gl .gp{display:block;font-size:13px;color:var(--gold);margin-top:2px}
+.gl svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
+.gl mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.tok{transition:none}}
 </style>
 </head>
@@ -257,6 +271,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
     <button id="tab-spl" role="tab" aria-selected="false" data-v="spl">Sort</button>
     <button id="tab-deck" role="tab" aria-selected="false" data-v="deck">Deck</button>
     <button id="tab-foe" role="tab" aria-selected="false" data-v="foe">Ennemis</button>
+    <button id="tab-gls" role="tab" aria-selected="false" data-v="gls">Glossaire</button>
   </div>
 </header>
 <main>
@@ -331,6 +346,15 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
         <div id="foeGrid"></div>
       </fieldset>
     </section>
+    <section class="view" id="v-gls" hidden>
+      <fieldset><legend>Glossaire des mots-clés</legend>
+        <p class="note" style="margin:0 0 6px">Ce que veut dire chaque mot-clé des cartes (SWARM, ARCANE, NIMBLE…), résumé d'après le livre de règles V1.2, avec la page.</p>
+        <input class="tx gq" id="glsQ" type="search" placeholder="Chercher : swarm, essaim, poison…" aria-label="Chercher un mot-clé" autocomplete="off">
+        <div class="pages foecats" id="glsCats" aria-label="Catégorie de mots-clés"></div>
+        <p class="note" id="glsN" role="status" style="margin:0 0 6px"></p>
+        <div id="glsList"></div>
+      </fieldset>
+    </section>
     <fieldset id="discs"><legend>Disciplines</legend>
       <button type="button" class="pick-tg" id="pickTg" aria-expanded="true" aria-controls="picker">Replier le choix des cartes</button>
       <div id="picker">
@@ -367,6 +391,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
 <script src="deck.js"></script>
 <script src="enemies.js"></script>
 <script src="foes.js"></script>
+<script src="glossary.js"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1027,12 +1052,36 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
   }
   function load() {
     pg = db.pages[db.cur];
+  // ---- Onglet Glossaire : mots-clés du livre V1.2 (glossary.js)
+  const GL = window.MiddaraGloss;
+  let glCat = 'all';
+  try { glCat = localStorage.getItem(KEY + '-glcat') || 'all'; } catch (e) {}
+  if (glCat !== 'all' && !GL.CATS.some((c) => c[0] === glCat)) glCat = 'all';
+  const glTok = { shield: IC.shield, book: IC.book, burst: IC.burst, skull: IC.skull, black: dsq('black'), purple: dsq('purple') };
+  const glMark = (html, q) => {
+    const n = GL.norm(q).trim(); if (n.length < 2) return html;
+    // Surligne la recherche dans le texte (hors balises), sans tenir compte des accents.
+    return html.replace(/(^|>)([^<]+)/g, (m, a, t) => { const nt = GL.norm(t); let out = '', i = 0, j;
+      while ((j = nt.indexOf(n, i)) >= 0) { out += t.slice(i, j) + '<mark>' + t.slice(j, j + n.length) + '</mark>'; i = j + n.length; }
+      return a + out + t.slice(i); });
+  };
+  function drawGloss() {
+    const q = $('glsQ').value, CN = Object.fromEntries(GL.CATS.map((c) => [c[0], c[1]]));
+    $('glsCats').innerHTML = [['all', 'Tous']].concat(GL.CATS).map(([k, n]) => '<button type="button" class="pg" data-gcat="' + k + '" aria-current="' + (glCat === k) + '">' + n + ' <small>' + (k === 'all' ? GL.ENTRIES.length : GL.ENTRIES.filter((e) => e.cat === k).length) + '</small></button>').join('');
+    const list = GL.filter(GL.ENTRIES, q, glCat);
+    $('glsN').textContent = list.length ? list.length + (list.length > 1 ? ' mots-clés' : ' mot-clé') + (q.trim() ? ' pour « ' + q.trim() + ' »' : '') : 'Aucun mot-clé ne correspond' + (glCat !== 'all' ? ' dans cette catégorie' : '') + '.';
+    $('glsList').innerHTML = list.map((e) => '<article class="gl"><h3>' + glMark(esc(e.k), q) + ' <small>' + glMark(esc(e.fr), q) + '</small></h3><p>'
+      + glMark(esc(e.txt).replace(/\{(\w+)\}/g, (m, k) => glTok[k] || m), q) + '</p><span class="gp">' + CN[e.cat] + ' · livre p. ' + e.p + '</span></article>').join('');
+  }
+  $('glsQ').addEventListener('input', (e) => { e.stopPropagation(); drawGloss(); });
+  $('glsCats').addEventListener('click', (e) => { const b = e.target.closest('[data-gcat]'); if (!b) return; glCat = b.dataset.gcat; try { localStorage.setItem(KEY + '-glcat', glCat); } catch (err) {} drawGloss(); });
+
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
     drawDodge(); drawPages(); drawRes();
     drawDeck();
-    show(['spl', 'deck', 'foe'].includes(pg.view) ? pg.view : 'atk');
+    show(['spl', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
   }
   $('pages').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1068,6 +1117,7 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
     const tok = $('tok');
     let big, verdict, note, rows, cls;
+    if (pg.view === 'gls') { save(); return; }
     if (pg.view === 'atk') {
       const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
@@ -1133,10 +1183,13 @@ main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
     $('v-spl').hidden = v !== 'spl';
     $('v-deck').hidden = v !== 'deck';
     $('v-foe').hidden = v !== 'foe';
-    $('discs').hidden = v === 'foe';
+    $('v-gls').hidden = v !== 'gls';
+    $('discs').hidden = v === 'foe' || v === 'gls';
+    document.querySelector('main').classList.toggle('full', v === 'gls');
     if (v === 'foe') drawFoes();
     drawLinks();
     drawDisc();
+    if (v === 'gls') drawGloss();
     update();
   }
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });

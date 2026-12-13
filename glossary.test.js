@@ -1,0 +1,47 @@
+// Tests du glossaire (glossary.js) : node --test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const G = require('./glossary.js');
+
+const find = (k) => G.ENTRIES.find((e) => e.k === k);
+
+test('chaque entrée a un mot-clé, un nom français, une catégorie connue, une page et un texte', () => {
+  const cats = new Set(G.CATS.map((c) => c[0]));
+  for (const e of G.ENTRIES) {
+    assert.ok(e.k && e.fr && e.txt, e.k);
+    assert.ok(cats.has(e.cat), e.k + ' : catégorie ' + e.cat);
+    assert.ok(Number.isInteger(e.p) && e.p >= 30 && e.p <= 95, e.k + ' : page ' + e.p);
+  }
+  assert.equal(new Set(G.ENTRIES.map((e) => e.k)).size, G.ENTRIES.length, 'pas de doublon');
+});
+
+test('les mots-clés demandés et ceux des cartes sont présents', () => {
+  for (const k of ['SWARM', 'ARCANE', 'NIMBLE', 'HULKING', 'ELUSIVE', 'COUNTER', 'CRUSH', 'INCORPOREAL', 'PROTECTION', 'FINESSE : (DIE)', 'RESISTANCE : (TYPE)', 'INTELLIGENT', 'Courage', 'Barrier', 'Vow', 'EXHAUST'])
+    assert.ok(find(k), k);
+});
+
+test('les règles de calcul suivent le livre V1.2', () => {
+  assert.match(find('RESISTANCE : (TYPE)').txt, /arrondi au-dessus/);
+  assert.equal(find('RESISTANCE : (TYPE)').p, 93);
+  assert.match(find('ARCANE').txt, /\{shield\}, \{book\} et \{burst\}/);
+  assert.match(find('Barrier').txt, /\+1 Armure/);
+  assert.match(find('SWARM').txt, /dernier de son groupe/);
+});
+
+test('recherche sans accents ni majuscules, mot-clé avant définition', () => {
+  const r = G.filter(G.ENTRIES, 'resistance', 'all');
+  assert.equal(r[0].k, 'RESISTANCE : (TYPE)');
+  assert.ok(r.some((e) => e.k === 'Wilt'), 'Wilt cite les Résistances');
+  assert.equal(G.filter(G.ENTRIES, 'essaim', 'all')[0].k, 'SWARM');
+  assert.equal(G.filter(G.ENTRIES, 'armor piercing', 'all')[0].k, '+(X) ARMOR PIERCING');
+  assert.deepEqual(G.filter(G.ENTRIES, 'zzzz', 'all'), []);
+});
+
+test('filtre par catégorie et tri alphabétique sans le préfixe +(X)', () => {
+  const eff = G.filter(G.ENTRIES, '', 'eff');
+  assert.ok(eff.length > 5 && eff.every((e) => e.cat === 'eff'));
+  const tags = G.filter(G.ENTRIES, '', 'tag').map((e) => e.k);
+  assert.equal(tags[0], 'ARCANE');
+  assert.ok(tags.indexOf('+(X) ARMOR PIERCING') < tags.indexOf('ASSEMBLAGE · CRUOR · MARTIAL · SANCTUS · SUBTERFUGE'));
+  assert.equal(G.filter(G.ENTRIES, '', 'all').length, G.ENTRIES.length);
+});
