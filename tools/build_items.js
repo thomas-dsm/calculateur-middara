@@ -19,6 +19,8 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   const tag = (re) => { const m = text.match(re); if (m) text = text.replace(m[0], '').trim(); return m; };
   const t = tag(/\[TIER (\w+)\]\s*/); if (t) tier = t[1];
   const any = tag(/\[ANY\]\s*/);
+  // Extension d'origine (bounties) : csq = The Cave Sickle Queen, pb = The Pit Boss.
+  const exp = tag(/\[EXP (\w+)\]\s*/);
   const hp = tag(/\[HP\+(\d+)\]\s*/), mv = tag(/\[MV\+(\d+)\]\s*/), rg = tag(/\[RANGE (\d+)\]\s*/);
   // Barre de symboles : « 2S:+2P 1B:+1P » → coût et gain ; valeur par symbole pour le calculateur.
   const bars = [], sym = { shield: 0, burst: 0, book: 0 }, symRoll = { shield: 0, burst: 0, book: 0 };
@@ -39,6 +41,7 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
     armor: +armor, def: +def, hp: hp ? +hp[1] : 0, mov: mv ? +mv[1] : 0, range: rg ? +rg[1] : 0, ap: +ap, tags: tags === '-' ? '' : tags,
     bars, sym, symRoll, text, img: 'cards/' + id + '.jpg' };
   if (src) it.src = src;
+  if (exp) it.exp = exp[1];
   // Type d'attaque (icônes p. 89) : arc + nombre = distance, dague = mêlée, « * » = prend le type de l'arme associée.
   if (type === 'weapon') it.atk = it.range ? 'ranged' : any ? 'any' : 'melee';
   // Améliorations des dés de Conviction et d'incantation (p. 33).

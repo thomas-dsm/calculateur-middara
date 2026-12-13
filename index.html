@@ -871,8 +871,11 @@ main.full .resw{display:none}
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
-    $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
-      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; }).join('')
+    const ctH = (c) => { const no = c.type === 'weapon' && cost(c) > room;
+      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
+    // Améliorations : rangées par origine (jeu de base, puis chaque bounty).
+    const EXPN = [['', T('Jeu de base')], ['csq', 'The Cave Sickle Queen'], ['pb', 'The Pit Boss']];
+    $('ovGrid').innerHTML = (p.kind ? EXPN.map(([k, v]) => { const g = cards.filter((c) => (c.exp || '') === k); return g.length ? '<p class="ghead">' + v + '</p>' + g.map(ctH).join('') : ''; }).join('') : cards.map(ctH).join(''))
       || T('<p class="note">Aucune carte ne correspond.</p>');
   }
   $('ovQ').addEventListener('input', drawPicker2);

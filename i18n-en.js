@@ -62,6 +62,7 @@ window.MiddaraEN = {
   "Objet du sac": "Pack item",
   "Histoire (objet caché)": "Story (hidden item)",
   "Sans rang": "No rarity",
+  "Jeu de base": "Base game",
   " or": " gold",
   " main": " hand",
   "portée ": "range ",
