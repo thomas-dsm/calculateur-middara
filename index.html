@@ -329,7 +329,6 @@ main.full .resw{display:none}
       </fieldset>
       <fieldset><legend>Cible</legend>
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><span class="foepick"><select class="sel foelv" id="foeLvA" data-k="A" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></span></div>
-        <div class="link" id="tgtLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="tgtSel" aria-label="Prendre la Défense et l'Armure d'un personnage"></select></div>
         <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
@@ -357,7 +356,6 @@ main.full .resw{display:none}
       </fieldset>
       <fieldset><legend>Cible</legend>
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><span class="foepick"><select class="sel foelv" id="foeLvS" data-k="S" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></span></div>
-        <div class="link" id="convLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="convSel" aria-label="Prendre les dés de Conviction d'un personnage"></select></div>
         <div class="pool" id="convPool"></div>
         <div class="add" id="addConv" data-p="convPool"><span>Dés de Conviction de la cible : touchez leur couleur, puis la face</span></div>
         <div class="tally" id="convTally"></div>
@@ -404,10 +402,10 @@ main.full .resw{display:none}
     <section class="view" id="v-deck" hidden>
       <fieldset><legend>Utiliser ce personnage</legend>
         <p class="note" style="margin:0" id="dUseNote"></p>
-        <div class="bar"><button type="button" class="btn2" id="dAtk">Calculer une attaque</button><button type="button" class="btn2" id="dSpl">Calculer un sort</button></div>
+        <div class="bar"><button type="button" class="btn2" id="dAtk">Calculer une attaque</button><button type="button" class="btn2" id="dSpl">Calculer un sort</button><button type="button" class="btn2" id="dDef">Calculer une défense</button></div>
       </fieldset>
       <fieldset><legend>Fichier de la fiche</legend>
-        <p class="note" style="margin:0">Le deck appartient à cette page : les onglets Attaque et Sort reprennent ses armes, son dé d'incantation et ses disciplines.</p>
+        <p class="note" style="margin:0">Le deck appartient à cette page : les onglets Attaque, Sort et Défense reprennent ses armes, son dé d'incantation, sa Défense, son Armure et ses disciplines. Importer une fiche remplace le deck de la page actuelle.</p>
         <div class="bar"><button type="button" class="btn2" id="dExp">Exporter (JSON)</button><button type="button" class="btn2" id="dImpBtn">Importer (JSON)</button><button type="button" class="btn2" id="dCopy">Copier le JSON</button><input type="file" id="dImp" accept=".json,application/json" hidden></div>
         <p class="msg" id="dMsg" role="status"></p>
       </fieldset>
@@ -807,10 +805,11 @@ main.full .resw{display:none}
     $('deckBody').innerHTML = h;
     drawUse();
   }
-  // Bloc « Utiliser ce personnage » : ce qui sera chargé dans les onglets Attaque et Sort.
+  // Bloc « Utiliser ce personnage » : ce qui sera chargé dans les onglets Attaque, Sort et Défense.
   function drawUse() {
     const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
-    $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast;
+    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc);
+    $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast; $('dDef').disabled = !(pg.deck.hero.name || ds.def || ds.armor);
     $('dUseNote').textContent = (lo.dice.length ? T('Attaque : ') + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? T(', perce-armure ') + lo.pierce : '') + ')' : T('Attaque : équipez une arme avec des dés'))
       + T(' · Sort : ') + (cast ? T('dé ') + CI[cast][1].toLowerCase() : T("choisissez un dé d'incantation")) + ' · ' + nd + T(' discipline') + (nd > 1 ? 's' : '') + T(' appliquée') + sA(nd) + '.';
   }
@@ -988,9 +987,9 @@ main.full .resw{display:none}
   function importText(txt) {
     try {
       const r = MD.importDeck(txt, M.DISCIPLINES);
-      const page = { ...blank(r.name || T('Personnage')), view: 'deck', deck: r.deck, disc: r.disc.map((x) => ({ id: x.id, on: false, amt: DD[x.id].amt && DD[x.id].amt.def || 0, amt2: DD[x.id].amt2 && DD[x.id].amt2.def || 0 })) };
-      db.pages.push(page); db.cur = db.pages.length - 1; load();
-      dmsg(T('Fiche importée dans une nouvelle page : ') + page.name + ' (' + pl(r.disc.length, 'discipline') + (r.unknown.length ? T(' ; pas dans le calculateur : ') + r.unknown.join(', ') : '') + ').');
+      Object.assign(pg, { name: r.name || pg.name, view: 'deck', deck: r.deck, disc: r.disc.map((x) => ({ id: x.id, on: false, amt: DD[x.id].amt && DD[x.id].amt.def || 0, amt2: DD[x.id].amt2 && DD[x.id].amt2.def || 0 })) });
+      load();
+      dmsg(T('Fiche importée dans cette page : ') + pg.name + ' (' + pl(r.disc.length, 'discipline') + (r.unknown.length ? T(' ; pas dans le calculateur : ') + r.unknown.join(', ') : '') + ').');
     } catch (err) { dmsg(err.message, true); }
   }
   $('dExp').addEventListener('click', exportDeck);
@@ -1164,12 +1163,6 @@ main.full .resw{display:none}
     $('foeInfoD').innerHTML = foeInfoD(END[pg.dFoe]);
     $('defSyms').innerHTML = END[pg.dFoe] && END[pg.dFoe].bar ? foeBarH(END[pg.dFoe].bar) : T('<p class="note" style="margin:4px 0 0">Aucun : choisissez un ennemi pour reprendre la barre de symboles de sa carte.</p>');
     $('foeInfoA').innerHTML = foeInfo(END[pg.foeA], false); $('foeInfoS').innerHTML = foeInfo(END[pg.foeS], true);
-    const others = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && (p.deck.hero.name || p.deck.hero.def || MD.deckStats(SAN(p.deck), IT, p.disc).armor));
-    $('tgtLink').hidden = !others.length;
-    const conv = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && p.deck.hero.name);
-    $('convLink').hidden = !conv.length;
-    $('convSel').innerHTML = T('<option value="">Choisir…</option>') + conv.map(([p, i]) => '<option value="' + i + '">' + esc(p.deck.hero.name) + T(' · Conviction ') + MD.deckDice(SAN(p.deck), IT).conv.map((c) => CI[c][1].toLowerCase()).join(' + ') + '</option>').join('');
-    $('tgtSel').innerHTML = T('<option value="">Choisir…</option>') + others.map(([p, i]) => { const st = MD.deckStats(SAN(p.deck), IT, p.disc); return '<option value="' + i + '">' + esc(p.deck.hero.name || p.name) + T(' · Défense ') + st.def + T(' · Armure ') + st.armor + '</option>'; }).join('');
   }
   // Charge les armes de la fiche dans l'onglet Attaque : dés, perce-armure, valeur des symboles.
   function useWeapons() {
@@ -1199,18 +1192,7 @@ main.full .resw{display:none}
   // Depuis l'onglet Deck : charger le personnage puis ouvrir le calculateur.
   $('dAtk').addEventListener('click', () => { useWeapons(); show('atk'); window.scrollTo(0, 0); });
   $('dSpl').addEventListener('click', () => { useCast(); show('spl'); window.scrollTo(0, 0); });
-  // Dés de Conviction (avec améliorations) d'un personnage d'une autre page, pour la cible d'un sort.
-  $('convSel').addEventListener('change', () => {
-    const p = db.pages[+$('convSel').value]; if (!p) return;
-    pg.convPool = MD.deckDice(SAN(p.deck), IT).conv.map((c) => ({ c, f: null }));
-    $('convSel').value = ''; drawPool('convPool'); update();
-  });
-  $('tgtSel').addEventListener('change', () => {
-    const p = db.pages[+$('tgtSel').value]; if (!p) return;
-    const st = MD.deckStats(SAN(p.deck), IT, p.disc);
-    $('defense').value = st.def; $('armor').value = st.armor; $('tgtSel').value = ''; update();
-  });
-
+  $('dDef').addEventListener('click', () => { useDefStats(); show('def'); window.scrollTo(0, 0); });
   function drawDodge() {
     $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + T('">Aucune</button>')
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
