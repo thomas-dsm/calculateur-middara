@@ -10,7 +10,8 @@ test('chaque entrée a un mot-clé, un nom français, une catégorie connue, une
   for (const e of G.ENTRIES) {
     assert.ok(e.k && e.fr && e.txt, e.k);
     assert.ok(cats.has(e.cat), e.k + ' : catégorie ' + e.cat);
-    assert.ok(Number.isInteger(e.p) && e.p >= 30 && e.p <= 95, e.k + ' : page ' + e.p);
+    if (e.src) assert.ok(G.SRC[e.src] && Number.isInteger(e.p) && e.p >= 1 && e.p <= 60, e.k + ' : ' + e.src + ' p. ' + e.p);
+    else assert.ok(Number.isInteger(e.p) && e.p >= 30 && e.p <= 95, e.k + ' : page ' + e.p);
   }
   assert.equal(new Set(G.ENTRIES.map((e) => e.k)).size, G.ENTRIES.length, 'pas de doublon');
 });
@@ -26,6 +27,21 @@ test('les règles de calcul suivent le livre V1.2', () => {
   assert.match(find('ARCANE').txt, /\{shield\}, \{book\} et \{burst\}/);
   assert.match(find('Barrier').txt, /\+1 Armure/);
   assert.match(find('SWARM').txt, /dernier de son groupe/);
+});
+
+test('mots-clés des extensions The Pit Boss et The Cave Sickle Queen, avec leur livre de primes', () => {
+  for (const k of ['Sedate', 'Miasma', 'CARRY (X)', 'MIMICRY', 'Itlum Shard', 'Ladder', 'Miasma Geyser', 'Itlum Deposit', 'AUGMENTED TERRAIN'])
+    assert.equal(find(k) && find(k).src, 'pb', k);
+  for (const k of ['Latched · LATCH', 'Sickle Egg', 'Bug Creep', 'ALTERNATE (X)'])
+    assert.equal(find(k) && find(k).src, 'csq', k);
+  assert.match(find('Sedate').txt, /moitié/);
+  assert.equal(find('Sedate').p, 49);
+  assert.match(find('Bug Creep').txt, /\+1 en Défense/);
+  assert.ok(G.SRC.pb && G.SRC.csq);
+  // La recherche par nom d'extension retrouve ses mots-clés.
+  assert.ok(G.filter(G.ENTRIES, 'pit boss', 'all').some((e) => e.k === 'Sedate'));
+  assert.ok(G.filter(G.ENTRIES, 'sickle queen', 'all').every((e) => e.src === 'csq' || /sickle queen/i.test(e.txt)));
+  assert.equal(G.filter(G.ENTRIES, 'sedate', 'all')[0].k, 'Sedate');
 });
 
 test('recherche sans accents ni majuscules, mot-clé avant définition', () => {

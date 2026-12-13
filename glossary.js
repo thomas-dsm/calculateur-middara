@@ -9,7 +9,8 @@
     ['foe', T('Combattants'), 'Combatant Tags'],
     ['eff', T('Effets'), 'Effect Tokens'],
     ['tok', T('Jetons'), 'Ability Tokens'],
-    ['ico', T('Icônes et valeurs'), 'Icons']
+    ['ico', T('Icônes et valeurs'), 'Icons'],
+    ['ter', T('Terrains'), 'Terrain Types']
   ];
 
   // [mot-clé, nom français, catégorie, page, définition]
@@ -132,10 +133,33 @@
     ['Armor', 'Armure', 'ico', 89, T("Dégâts physiques retirés chaque fois que la figure subit des dégâts, quelle qu'en soit la source ; c'est aussi l'étape « soustraire l'armure » d'une attaque (p. 41). Objets, disciplines et effets donnent de l'Armure. L'Armure totale = valeur de base de la carte d'aventurier (souvent 0) + effets et objets équipés qui en donnent.")],
     ['Movement', 'Mouvement', 'ico', 89, T('Points de mouvement reçus lors d\'une action de mouvement.')],
     ['Presence · Lore · Agility · Perception · Strength', 'compétences', 'ico', 89, T('Présence (se faire remarquer), Savoir (connaissances), Agilité (réflexes, athlétisme), Perception (attention à l\'entourage), Force physique (muscle).')],
-    ['Scaling (*)', 'valeur variable', 'ico', 89, T('Une étoile à la place d\'un nombre, d\'une icône ou d\'un dé : le combattant prend la valeur de la carte d\'un aventurier. Voir p. 72.')]
+    ['Scaling (*)', 'valeur variable', 'ico', 89, T('Une étoile à la place d\'un nombre, d\'une icône ou d\'un dé : le combattant prend la valeur de la carte d\'un aventurier. Voir p. 72.')],
+
+    // ---- Extension The Cave Sickle Queen (Bounty Book BE1 : p. 8, 9, 43)
+    ['ALTERNATE (X)', 'variante (X)', 'foe', 8, T("Combattant assez fort pour remplacer plusieurs combattants de base. Il n'entre dans les apparitions possibles (Possible Spawns) que si l'on doit faire apparaître au moins X combattants de base ; il en remplace alors X. Exemple : pour 3 Cave Sickles, un Cave Sickle Defender (ALTERNATE 2) en remplace 2, puis on tire pour le dernier. Au premier passage du Bounty, on ignore ALTERNATE et VARIATION."), 'csq'],
+    [T('ALTERNATE et VARIATION organiques'), 'variante de règle', 'foe', 9, T("Variante facultative : au lieu de mélanger les cartes ALTERNATE et VARIATION avec le combattant de base, lancez 2 dés blancs. 4-7 : VARIATION ; 8-11 : combattant de base ; 12-14 : ALTERNATE. Tirez alors une carte du tag obtenu pour ce combattant. Aussi dans The Pit Boss (p. 7)."), 'csq'],
+    ['Latched · LATCH', 'agrippé · jeton (Bounty)', 'tok', 43, T("Une figure qui s'agrippe (LATCH) quitte le plateau et se pose sur sa cible avec un jeton Latched. La cible ne peut plus esquiver (DODGE) et divise par deux le Mouvement imprimé sur sa carte. La figure agrippée occupe la case de sa cible : contre une attaque, sa Défense est la plus haute des deux ; un sort qui la vise vise aussi sa cible (les deux font le test de Conviction). Pour s'en libérer : action de rencontre, test de Force 10, puis posez la figure agrippée à 4 cases au plus comme avec PUSH 4. Le jeton part aussi si la figure agrippée est vaincue, ou avec Refresh ou Restore."), 'csq'],
+    ['Sickle Egg', 'œuf de Sickle · jeton (Bounty)', 'tok', 43, T("Compte comme une figure : Défense 8, Conviction 2 dés {purple}, IMMUNITY : EFFECTS. Détruit par une attaque ou un sort qui inflige 4 dégâts ou plus en une action. Ne bouge jamais. Si un combattant de type Sickle est sur le plateau, sa Défense et sa Conviction valent les plus hautes de ces cartes. Les Sickles peuvent partager sa case ; il ne peut alors pas être ciblé. Éclosion : en début de manche, s'il y a moins de 6 Sicklings, lancez le dé {black} ; sur le {skull}, retournez jusqu'à 3 œufs (les plus proches des aventuriers) et faites apparaître les combattants indiqués. Un œuf attaqué mais pas détruit éclot aussi. Ne donne pas de butin."), 'csq'],
+    ['Unusual Sickle Egg', 'œuf étrange · jeton (Bounty)', 'tok', 43, T('Jeton de rencontre posé seulement par les diagrammes. Ses règles sont dans les rencontres qui l\'utilisent.'), 'csq'],
+    ['Bug Creep', 'grouillement d\'insectes · terrain', 'ter', 43, T("Terrain spécial. Pendant un test de Conviction, les combattants de type Sickle et Insect qui s'y trouvent gagnent +1 en Défense et +1 au jet ; toutes les autres figures ont −1 en Défense et −1 au jet. Remplace tout terrain sauf l'infranchissable. Certains combattants en posent, même hors de ce Bounty."), 'csq'],
+
+    // ---- Extension The Pit Boss (Bounty Book BE2 : p. 7, 48, 49)
+    ['Sedate', 'sédation · effet négatif', 'eff', 49, T('PASSIVE : pendant une action de mouvement (MOVE), vous ne gagnez que la moitié de vos points de Mouvement (arrondi au-dessus). Les bonus de Mouvement ajoutés à cette action sont aussi divisés par deux (arrondi au-dessus).'), 'pb'],
+    ['CARRY (X)', 'porter', 'tag', 49, T("Pendant un MOVE, la figure peut téléporter (WARP) sur sa carte jusqu'à X alliés adjacents. À la fin du mouvement, ils sont posés sur des cases libres adjacentes. Si la figure est vaincue en les portant, ou si un allié ne peut pas être posé, cet allié est vaincu."), 'pb'],
+    ['MIMICRY', 'mimétisme', 'foe', 49, T("Menace cachée, qui apparaît par le texte caché d'un jeton de butin ou une règle spéciale de rencontre. Vaincue, elle donne un objet Wandering au hasard (sinon 2 consommables au hasard du niveau de butin de la rencontre) au lieu de la carte Combatant Loot."), 'pb'],
+    ['Mimicry Loot', 'butin mimétique · jeton (Bounty)', 'tok', 48, T("Mélangé avec les jetons Random Loot (Unintentional Malum Acte 1). Révélé : remplacez-le par un autre jeton Random Loot, puis faites apparaître un combattant MIMICRY sur une case libre adjacente. Un seul par rencontre."), 'pb'],
+    ['Obscuring', 'jeton masquant', 'tok', 48, T("Débris, nuages… On ne trace la ligne de vue que jusque dans sa case, pas à travers. Quitter sa case ne provoque pas d'attaque d'opportunité. Il ne bouge pas, ne subit pas de dégâts, ignore les courants et les capacités qui ne le nomment pas. Il s'ajoute au terrain (case non infranchissable). Un jeton du même type ne peut pas y être posé ; d'un autre type, il remplace l'ancien."), 'pb'],
+    ['Miasma', 'miasme · jeton (Bounty)', 'tok', 48, T("Jeton masquant (Obscuring). En plus, on ne trace la SOI que jusque dans sa case, pas à travers. Une figure qui y entre, y finit son tour ou s'y trouve quand on y pose du Miasma subit 1 dégât irréductible, puis fait un test de Lore + Presence 15 : si elle le rate, elle a Sedate."), 'pb'],
+    ['Itlum Shard', 'éclat d\'Itlum · jeton (Bounty)', 'tok', 48, T('Jeton de suivi des combattants de type Adlet et des Conduits. Leurs cartes disent quand en gagner et quand les utiliser.'), 'pb'],
+    ['Ladder', 'échelle · jeton (Bounty)', 'tok', 48, T("Permet de changer d'élévation pendant une action de mouvement : si l'échelle est sur la case de départ ou d'arrivée, dépensez autant de points de Mouvement en plus que l'écart d'élévation. Pas avec un mouvement libre. Se pose sur une case qui a une case adjacente d'élévation différente ; ne bloque pas la ligne de vue et partage la case. Retirée si le terrain lui inflige des dégâts."), 'pb'],
+    ['AUGMENTED TERRAIN', 'terrain augmenté', 'ter', 7, T("Jeton de terrain suivi d'un type entre parenthèses, par exemple Miasma Geyser (Obstructing Terrain) : il fonctionne comme ce type, avec des règles en plus. Une figure qui ignore ce terrain n'ignore que les règles en plus, pas le type entre parenthèses."), 'pb'],
+    ['Itlum Deposit', 'gisement d\'Itlum · terrain', 'ter', 49, T("Terrain infranchissable. Chaque fois qu'un Adlet le mine (MINE), lancez le dé {black} : sur le {skull}, le gisement est vide et un Miasma Geyser apparaît à côté de l'Adlet. S'il y a déjà 4 geysers, le gisement explose : il devient infranchissable et les figures adjacentes subissent un dé blanc de dégâts irréductibles."), 'pb'],
+    ['Miasma Geyser', 'geyser de miasme · terrain', 'ter', 49, T("Terrain infranchissable. Posé ouvert : il met du Miasma sur toutes les cases adjacentes, puis 1 de plus à chaque fin de manche. Action de rencontre : test de Force 10 adjacent pour le fermer ; en cas d'échec, les figures adjacentes subissent un dé blanc de dégâts irréductibles et ont Sedate. Fermé, il retire le Miasma adjacent, puis le reste au début de la manche suivante, et devient un simple terrain infranchissable. Limite 4."), 'pb']
   ];
 
-  const ENTRIES = RAW.map(([k, fr, cat, p, txt], i) => ({ id: 'g' + i, k, fr, cat, p, txt }));
+  // Livres de primes (Bounty Books) des extensions : la page renvoie à ce livre, pas au livre de règles.
+  const SRC = { csq: 'The Cave Sickle Queen', pb: 'The Pit Boss' };
+  const ENTRIES = RAW.map(([k, fr, cat, p, txt, src], i) => (src ? { id: 'g' + i, k, fr, cat, p, txt, src } : { id: 'g' + i, k, fr, cat, p, txt }));
 
   // Retire accents et casse pour chercher « resistance » comme « Résistance ».
   const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -151,13 +175,13 @@
       const k = sk(e), f = norm(e.fr);
       if (k.startsWith(n) || f.startsWith(n)) return 0;
       if (k.includes(n) || f.includes(n)) return 1;
-      if (norm(e.txt).includes(n)) return 2;
+      if (norm(e.txt).includes(n) || (e.src && norm(SRC[e.src]).includes(n))) return 2;
       return -1;
     };
     return pool.map((e) => [rank(e), e]).filter(([r]) => r >= 0).sort((a, b) => a[0] - b[0] || sk(a[1]).localeCompare(sk(b[1]))).map(([, e]) => e);
   }
 
-  const api = { CATS, ENTRIES, filter, norm };
+  const api = { CATS, SRC, ENTRIES, filter, norm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraGloss = api;
 })(typeof self !== 'undefined' ? self : this);
