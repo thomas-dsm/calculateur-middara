@@ -892,5 +892,17 @@ window.MiddaraEN = {
   "Dé violet lancé (1 à 7)": "Purple die rolled (1 to 7)",
   "FU : + un dé violet de dégâts physiques (puis soin égal aux dégâts infligés)": "FU: + a purple die of physical damage (then HEAL equal to the damage dealt)",
   "\" aria-label=\"Lire la carte ": "\" aria-label=\"Read the card ",
-  "\" title=\"Lire la carte\">": "\" title=\"Read the card\">"
+  "\" title=\"Lire la carte\">": "\" title=\"Read the card\">",
+  "Reliques ARROW : ": "ARROW relics: ",
+  " équipées, ": " equipped, ",
+  " au plus": " at most",
+  " (2 avec Quiver)": " (2 with Quiver)",
+  "Une arme ne peut être équipée en relique qu'avec Swashbuckler's Garb": "A weapon can only be equipped as a relic with Swashbuckler's Garb",
+  "Swashbuckler's Garb : une seule arme équipée en relique": "Swashbuckler's Garb: only one weapon equipped as a relic",
+  "Swashbuckler's Garb : seule une arme à 1 main peut être équipée en relique": "Swashbuckler's Garb: only a 1-handed weapon can be equipped as a relic",
+  "Quiver : la relique en plus doit être une ARROW": "Quiver: the extra relic must be an ARROW",
+  "Swashbuckler's Garb : la relique en plus doit être une arme à 1 main": "Swashbuckler's Garb: the extra relic must be a 1-handed weapon",
+  "Seraphim Sidekick : +1 relique et +1 consommable.": "Seraphim Sidekick: +1 relic and +1 consumable.",
+  "Quiver : +1 relique, réservée à une ARROW ; 2 ARROW au plus, du même nom possible.": "Quiver: +1 relic, for an ARROW only; 2 ARROWs at most, same name allowed.",
+  "Swashbuckler's Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.": "Swashbuckler's Garb: +1 relic, for a 1-handed weapon only. Its text is blank; it gives a Conviction Upgrade of its die colour."
 };

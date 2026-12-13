@@ -503,3 +503,57 @@ test("The Joining : −1 PV et Résistance magique en Défense ; The Feasting : 
   assert.deepEqual(D.itemEffect(fx[0], true), { name: 'The Joining', resMagic: true });
   assert.equal(D.itemEffects(d, [], [], 'def').length, 0);
 });
+
+// Emplacements de relique en plus : Seraphim Sidekick (cœur), Quiver et Swashbuckler's Garb (accessoires).
+test('Seraphim Sidekick : « may Equip an additional Consumable and Relic » → 4 reliques, 4 consommables', () => {
+  const five = ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name }));
+  assert.equal(D.sanitizeDeck({ relics: five }).relics.length, 3);
+  const s = D.sanitizeDeck({ core: D.cardToItem(card('Seraphim Sidekick'), 'core'), relics: five, consumables: five });
+  assert.equal(D.relicLimit(s), 4);
+  assert.equal(s.relics.length, 4);
+  assert.equal(D.consumableLimit(s), 4);
+  assert.deepEqual(D.deckIssues(s, [], DISCIPLINES, ITEMS), []);
+  // Rook + Seraphim : 5 consommables.
+  const r = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook')), core: D.cardToItem(card('Seraphim Sidekick'), 'core') });
+  assert.equal(D.consumableLimit(r), 5);
+});
+
+test('Quiver : 1 relique ARROW hors emplacement, 2 ARROW au plus, du même nom possible', () => {
+  const rel = (n) => D.cardToItem(card(n), 'relics');
+  const q = D.cardToItem(card('Quiver'), 'accessory');
+  const plain = ['Fate Engine', 'Enchanted Piercings', 'Fight Drive'].map(rel);
+  // Sans Quiver : 1 ARROW au plus.
+  const two = D.sanitizeDeck({ relics: [rel('Barbed Arrows'), rel('Blaque Arrows')] });
+  assert.match(D.deckIssues(two, [], DISCIPLINES, ITEMS).join(), /ARROW/);
+  // Avec Quiver : 3 reliques + 1 ARROW, sans alerte ; deux fois la même flèche autorisée.
+  const ok = D.sanitizeDeck({ accessory: q, relics: plain.concat([rel('Barbed Arrows')]) });
+  assert.equal(D.relicLimit(ok), 4);
+  assert.deepEqual(D.deckIssues(ok, [], DISCIPLINES, ITEMS), []);
+  const same = D.sanitizeDeck({ accessory: q, relics: [rel('Barbed Arrows'), rel('Barbed Arrows')] });
+  assert.deepEqual(D.deckIssues(same, [], DISCIPLINES, ITEMS), []);
+  // La 4e place est réservée à une ARROW.
+  const four = D.sanitizeDeck({ accessory: q, relics: plain.concat([rel('Ring of Blood')]) });
+  assert.match(D.deckIssues(four, [], DISCIPLINES, ITEMS).join(), /Quiver/);
+  // 3 ARROW : trop, même avec Quiver.
+  const three = D.sanitizeDeck({ accessory: q, relics: ['Barbed Arrows', 'Blaque Arrows', 'Ghost Arrows'].map(rel) });
+  assert.match(D.deckIssues(three, [], DISCIPLINES, ITEMS).join(), /ARROW/);
+});
+
+test("Swashbuckler's Garb : arme à 1 main en relique, texte effacé, Conviction Upgrade de son dé", () => {
+  const g = D.cardToItem(card("Swashbuckler's Garb"), 'accessory');
+  const ls = card('Long Sword');
+  const w = D.cardToItem(ls, 'relics');
+  assert.deepEqual([w.bonus.armor, w.bonus.def, w.bonus.hp, w.bonus.mov, w.bonus.conv], [0, 0, 0, 0, 'white']);
+  const plain = ['Ring of Blood', 'Markings of Strength', 'Fight Drive'].map((n) => D.cardToItem(card(n), 'relics'));
+  const d = D.sanitizeDeck({ accessory: g, relics: plain.concat([w]) });
+  assert.equal(D.relicLimit(d), 4);
+  assert.deepEqual(D.deckIssues(d, [], DISCIPLINES, ITEMS), []);
+  // Amélioration de Conviction comptée ; aucun effet de l'arme (texte effacé).
+  assert.ok(D.deckDice(d, ITEMS).convSrc.some(([n, c]) => n === 'Long Sword' && c === 'white'));
+  assert.ok(!D.itemEffects(d, ITEMS, [], 'atk').some((e) => e.card === 'Long Sword'));
+  // Sans la tenue : arme en relique refusée.
+  assert.match(D.deckIssues(D.sanitizeDeck({ relics: [w] }), [], DISCIPLINES, ITEMS).join(), /Swashbuckler/);
+  // Arme à 2 mains : refusée.
+  const two = ITEMS.find((i) => i.type === 'weapon' && i.hands === 2);
+  assert.match(D.deckIssues(D.sanitizeDeck({ accessory: g, relics: [D.cardToItem(two, 'relics')] }), [], DISCIPLINES, ITEMS).join(), /1 main/);
+});

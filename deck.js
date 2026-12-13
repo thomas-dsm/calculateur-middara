@@ -45,8 +45,17 @@
     companion: (o) => ({ name: str(o.name), note: note(o.note) })
   };
 
+  // Objets qui donnent un emplacement de relique en plus.
+  // Seraphim Sidekick (cœur) : « You may Equip an additional Consumable and Relic ».
+  // Quiver : « You may Equip an ARROW Item as though it did not take up a Relic Slot. Your Equipped ARROW limit
+  //   is increased to 2 and they may be the same named Relic » ; Swashbuckler's Garb : « You can equip a 1-HANDED
+  //   weapon as a Relic, it doesn't take up a Relic slot ». Un seul accessoire : jamais les deux à la fois.
+  const SERAPHIM = 'rare-053', QUIVER = 'accessory-003', GARB = 'accessory-004';
+  const seraphim = (d) => !!(d.core && d.core.card === SERAPHIM);
+  const freeSlot = (d) => (d.accessory && (d.accessory.card === QUIVER || d.accessory.card === GARB) ? d.accessory.card : '');
   // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
-  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0);
+  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0);
+  const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0);
   // Carte d'aventurier de base → valeurs de la fiche (la capacité reste lisible sur la carte).
   function adventurerToHero(a) {
     return { adv: a.id, name: a.name, hp: a.hp, def: a.def, mov: a.mov, sp: a.sp, spMax: a.spMax, skills: { ...a.skills }, conv: a.conv.slice(), cast: a.cast, note: '' };
@@ -70,7 +79,7 @@
       // pierce : perce-armure ; sym / symRoll : dégâts physiques / bonus au jet par symbole. Repris par l'onglet Attaque.
       d.weapons.push({ ...item(w), hands, dice: arr(w.dice).filter((c) => COLORS.includes(c)).slice(0, 8), upg: arr(w.upg).map((u) => str(u)).slice(0, hands), atk, pierce: int(w.pierce), sym: syms(w.sym), symRoll: syms(w.symRoll) });
     }
-    d.relics = arr(r.relics).map(obj).map(item).slice(0, LIMITS.relics);
+    d.relics = arr(r.relics).map(obj).map(item).slice(0, relicLimit(d));
     d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: cardId(c.card) })).slice(0, consumableLimit(d));
     d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, LIMITS.pack);
     d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
@@ -96,7 +105,7 @@
   // Objets équipés avec leur carte du catalogue (le sac ne compte pas, p. 24).
   function equipped(d, items) {
     const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
-    return d.weapons.concat([d.armor, d.core, d.accessory, d.familiar], d.relics).map((o) => ({ o, c: C[o.card] })).filter((x) => x.o.name || x.c);
+    return d.weapons.concat([d.armor, d.core, d.accessory, d.familiar], d.relics).map((o) => ({ o, c: C[o.card] && !(d.relics.includes(o) && C[o.card].type === 'weapon') ? C[o.card] : null })).filter((x) => x.o.name || x.c);
   }
   // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
   function statSources(d, items, sel) {
@@ -144,6 +153,9 @@
     if (slot === 'armor' || slot === 'core') return { ...base, upg: '', bonus: b };
     if (slot === 'pack') return { name: c.name, type: PACK_TYPES.includes(c.type) ? c.type : 'other', note: '', card: c.id };
     if (slot === 'consumables') return { name: c.name, note: '', card: c.id };
+    // Arme portée en relique (Swashbuckler's Garb) : « all the text on the weapon is blank and you Gain a Conviction
+    // Upgrade: X. Where X equals the Combat Dice of the weapon » ; on prend son dé de combat (hors noir).
+    if (slot === 'relics' && c.type === 'weapon') return { ...base, bonus: { armor: 0, def: 0, hp: 0, mov: 0, conv: c.dice.find((x) => x !== 'black') || '', cast: '' } };
     return { ...base, bonus: b };
   }
 
@@ -350,15 +362,31 @@
   const RANK = { white: 1, purple: 1, grey: 1, orange: 2, teal: 2, green: 3, red: 3, blue: 4, black: 0 };
   const SCHOOL = { subterfuge: 'Subterfuge', sanctus: 'Sanctus', martial: 'Martial', cruor: 'Cruor', assemblage: 'Assemblage' };
 
-  function deckIssues(d, sel, catalog) {
+  // items (catalogue d'objets, facultatif) : contrôle des reliques ARROW et des armes portées en relique.
+  function deckIssues(d, sel, catalog, items) {
     const out = [];
+    const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
+    const isArrow = (r) => !!(C[r.card] && C[r.card].tags.split(' • ').includes('ARROWS'));
+    const isWeapon = (r) => !!(C[r.card] && C[r.card].type === 'weapon');
+    const free = freeSlot(d), base = LIMITS.relics + (seraphim(d) ? 1 : 0);
+    const arrows = d.relics.filter(isArrow).length, arms = d.relics.filter(isWeapon);
+    // « You are limited to having 1 ARROW Item Equipped » (2 avec Quiver).
+    const arrowMax = free === QUIVER ? 2 : 1;
+    if (arrows > arrowMax) out.push(T('Reliques ARROW : ') + arrows + T(' équipées, ') + arrowMax + T(' au plus') + (free === QUIVER ? ' (Quiver)' : T(' (2 avec Quiver)')));
+    if (arms.length && free !== GARB) out.push(T('Une arme ne peut être équipée en relique qu\'avec Swashbuckler\'s Garb'));
+    else if (arms.length > 1) out.push(T('Swashbuckler\'s Garb : une seule arme équipée en relique'));
+    if (free === GARB && arms.some((w) => C[w.card].hands !== 1)) out.push(T('Swashbuckler\'s Garb : seule une arme à 1 main peut être équipée en relique'));
+    // L'emplacement en plus ne prend qu'une ARROW (Quiver) ou une arme (Swashbuckler's Garb).
+    const fits = free === QUIVER ? arrows > 0 : free === GARB ? arms.length > 0 : false;
+    if (d.relics.length > base && !fits) out.push(free === QUIVER ? T('Quiver : la relique en plus doit être une ARROW') : T('Swashbuckler\'s Garb : la relique en plus doit être une arme à 1 main'));
     const gigas = hasGigas(sel), hands = handsUsed(d, gigas);
     if (hands > LIMITS.hands) out.push(T('Armes : ') + hands + T(' mains sur 2') + (handsUsed(d, true) <= LIMITS.hands ? T(' — deux armes à 2 mains demandent Gigas Grip (Martial, p. 75)') : ' (p. 24)'));
     // « Weapons with the Melee Icon may not be paired with Weapons with the Ranged Icon » (p. 89)
     if (d.weapons.some((w) => w.atk === 'melee') && d.weapons.some((w) => w.atk === 'ranged')) out.push(T('Une arme de mêlée et une arme à distance ne peuvent pas être équipées ensemble (p. 89)'));
     // « limited to 1 copy of any given Relic either equipped or in their Pack » (p. 24)
     const seen = new Map();
-    for (const r of d.relics.concat(d.pack.filter((p) => p.type === 'relic'))) {
+    // Quiver : les ARROW équipées « may be the same named Relic ».
+    for (const r of d.relics.filter((x) => !(free === QUIVER && isArrow(x))).concat(d.pack.filter((p) => p.type === 'relic'))) {
       const k = r.name.trim().toLowerCase(); if (!k) continue;
       if (seen.has(k)) { if (seen.get(k)) { out.push(T('Relique en double : ') + seen.get(k) + T(' (une seule copie, équipée ou dans le sac, p. 24)')); seen.set(k, ''); } }
       else seen.set(k, r.name.trim());
@@ -399,7 +427,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

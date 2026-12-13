@@ -474,8 +474,8 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261213d"></script>
-<script src="i18n-en.js?v=20261213d"></script>
+<script src="i18n.js?v=20261213e"></script>
+<script src="i18n-en.js?v=20261213e"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -495,13 +495,13 @@ main.full .resw{display:none}
   }
 }
 </script>
-<script src="calc.js?v=20261213d"></script>
-<script src="items.js?v=20261213d"></script>
-<script src="adventurers.js?v=20261213d"></script>
-<script src="deck.js?v=20261213d"></script>
-<script src="enemies.js?v=20261213d"></script>
-<script src="foes.js?v=20261213d"></script>
-<script src="glossary.js?v=20261213d"></script>
+<script src="calc.js?v=20261213e"></script>
+<script src="items.js?v=20261213e"></script>
+<script src="adventurers.js?v=20261213e"></script>
+<script src="deck.js?v=20261213e"></script>
+<script src="enemies.js?v=20261213e"></script>
+<script src="foes.js?v=20261213e"></script>
+<script src="glossary.js?v=20261213e"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -834,7 +834,11 @@ main.full .resw{display:none}
     const list = (slot, legend, label, max, extra) => '<fieldset><legend>' + legend + ' · ' + d[slot].length + ' / ' + max + '</legend>' + (extra || '')
       + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', T('Nom')) + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, T('Rang')) : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, T('Type')) : '') + pickBtn(slot, i, r.card ? T('Changer de carte') : T('Choisir une carte')) + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', T('Vos notes…'), 200, 'note-in') + '</div></div>').join('')
       + '<div class="bar">' + pickBtn(slot, null, '+ ' + label + T(' (carte)')).replace('>+', (d[slot].length >= max ? ' disabled' : '') + '>+') + add(slot, label, d[slot].length >= max) + '</div></fieldset>';
-    h += list('relics', T('Reliques (Relics)'), T('Relique'), L.relics);
+    // Emplacement de relique en plus : Seraphim Sidekick, Quiver, Swashbuckler's Garb (deck.js, relicLimit).
+    const acc = d.accessory.card, xr = [d.core.card === 'rare-053' && T('Seraphim Sidekick : +1 relique et +1 consommable.'),
+      acc === 'accessory-003' && T('Quiver : +1 relique, réservée à une ARROW ; 2 ARROW au plus, du même nom possible.'),
+      acc === 'accessory-004' && T('Swashbuckler\'s Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.')].filter(Boolean);
+    h += list('relics', T('Reliques (Relics)'), T('Relique'), MD.relicLimit(d), xr.length ? '<p class="note" style="margin:0">' + xr.join(' ') + '</p>' : '');
     h += list('consumables', T('Consommables (Consumables)'), T('Consommable'), MD.consumableLimit(d));
     h += list('pack', T('Sac (Pack)'), 'Objet', L.pack, T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
     h += T('<fieldset><legend>Or et expérience</legend>') + stepH('gold', T('Or (Gold)')) + stepH('xp', T('Expérience (XP)')) + '</fieldset>';
@@ -894,14 +898,16 @@ main.full .resw{display:none}
     // Mains libres ; une arme à 2 mains de mêlée ou « * » ne prend qu'une main avec Gigas Grip (p. 75).
     const gg = GG(), cost = (w) => MD.handsUsed({ weapons: [w] }, gg);
     const room = p.slot === 'weapons' ? 2 - MD.handsUsed({ weapons: pg.deck.weapons.filter((w, i) => i !== p.i) }, gg) - (p.i === undefined && pg.deck.weapons.length >= 2 ? 9 : 0) : 9;
-    let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0]));
+    // Swashbuckler's Garb : les armes à 1 main peuvent aussi aller dans les reliques.
+    const garb = p.slot === 'relics' && pg.deck.accessory.card === 'accessory-004';
+    let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0] || (garb && c.type === 'weapon' && c.hands === 1)));
     const tiers = [['all', T('Tous')], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', T('Unique')]] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k))];
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
     cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
-    const ctH = (c) => { const no = c.type === 'weapon' && cost(c) > room;
+    const ctH = (c) => { const no = p.slot === 'weapons' && c.type === 'weapon' && cost(c) > room;
       return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
     // Améliorations : rangées par origine (jeu de base, puis chaque bounty).
     const EXPN = [['', T('Jeu de base')], ['csq', 'The Cave Sickle Queen'], ['pb', 'The Pit Boss']];
@@ -990,7 +996,7 @@ main.full .resw{display:none}
 
   // Résumé de la fiche dans le panneau de droite.
   function deckView() {
-    const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES);
+    const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES, IT);
     const nm = (o, empty) => (o.name ? esc(o.name) : '<span class="muted">' + (empty || T('vide')) + '</span>');
     const list = (a) => a.length ? a.map((o) => esc(o.name || T('sans nom'))).join(', ') : T('<span class="muted">aucun</span>');
     // Chaque stat avec ses sources : carte d'aventurier, puis chaque objet ou amélioration qui la donne.
