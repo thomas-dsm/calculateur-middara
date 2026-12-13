@@ -88,6 +88,14 @@ Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
 - Passifs extraits des PDF par `tools/passifs.py` (`tools/ennemis_passifs.json`) : nom en gras, description avec les mots-clés en gras. Les icônes au milieu du texte ne sont pas reprises (voir l'image).
 - Dans les notes, les dés s'écrivent entre crochets (`[wk]`) et s'affichent en carrés de couleur ; la barre de symboles s'affiche avec les icônes bouclier, livre, éclat.
 
+### Défense (onglet Défense)
+Un ennemi attaque le personnage de la page (`enemyAttack` de calc.js, mêmes étapes que l'attaque, p. 41).
+- Choisir l'ennemi reprend ses dés de combat (faces à choisir) et sa barre de symboles (`symAbilities` de foes.js : S bouclier, K livre, B éclat ; « K+S » = les deux ensemble ; « S(4) » = 4 boucliers). Le bouton « Attaque contre vous » de l'onglet Ennemis fait de même. Un dé étoile (invocation) s'ajoute à la main.
+- Symboles : p. 57 « Intelligent Combatants will always use Symbol Abilities to deal the maximum amount of Damage possible » ; p. 60 « the players must spend as many Symbols as they can to cause the most Damage possible ». Le calculateur essaie toutes les répartitions (chaque symbole une fois) : le plus de dégâts finaux, puis le plus de symboles dépensés. Capacités au jet (TO THE ATK ROLL), dégâts physiques, magiques et perce-armure sont comptées ; les FU sont rappelées si des symboles restent.
+- Vous : Défense et Armure reprises de la fiche (Deck) à la première ouverture ou avec « Prendre ces valeurs ». Esquive (p. 41, 52) : 1 SP, +1 Défense par bouclier du dé noir, rien sur un crâne ; « Boucliers en plus à l'esquive » pour les cartes « if you don't roll a skull, add +1 shield ». « Réduction des dégâts physiques » (« Reduce PHYSICAL DMG dealt to you by X ») s'applique après l'armure, avant la Résistance.
+- Position de l'ennemi (p. 21, 22, 43, 50) et effets propres à l'onglet (`pg.dfx`) : Darkness et Courage sur l'ennemi ; Darkness (esquive impossible), Barrier, Wilt, Nemesis, Poison et Condemn (rappel) sur vous.
+- Résultat : dégâts subis ; à 0 ou en cas d'échec, rappel de COUNTER (p. 49). Les disciplines ne s'affichent pas sur cet onglet.
+
 ### Glossaire (onglet Glossaire)
 108 mots-clés résumés en français d'après le livre V1.2, avec la page : conditions (p. 90), tags (p. 92-94), tags de combattants (p. 91, et Intelligent / Command p. 58), jetons d'effet et de capacité (p. 95), icônes et valeurs (p. 89). Données et recherche dans `glossary.js` (testé par `glossary.test.js`).
 - Recherche sans accents ni majuscules, en anglais ou en français ; le mot-clé qui commence par la recherche passe devant, puis ceux qui la contiennent, puis les définitions qui la citent. Le texte trouvé est surligné.
@@ -98,7 +106,7 @@ Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
 
 ## Écran
 - **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
-- Cinq onglets, **Attaque**, **Sort**, **Deck**, **Ennemis** et **Glossaire**.
+- Six onglets, **Attaque**, **Sort**, **Défense**, **Deck**, **Ennemis** et **Glossaire**.
 - Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
 - **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
 - Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.

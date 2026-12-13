@@ -55,7 +55,25 @@
 
   const label = (e) => e.name + (e.loot ? ' (' + e.loot + ')' : '') + ' · Déf ' + e.def + ' · Arm ' + e.armor;
 
-  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label };
+  // Barre de symboles d'une carte (« S +1 PHYSICAL DMG ; K+S +2 PHYSICAL DMG ; S(4) +8 ... ») : S bouclier, K livre, B éclat,
+  // (n) = nombre de symboles imprimé sur l'icône. Effet : phys, magic, pierce (ARMOR PIERCING), roll (TO THE ATK ROLL),
+  // other (FU, symboles étoilés : rappel seulement).
+  const SYMK = { S: 'shield', K: 'book', B: 'burst' };
+  function symAbilities(bar) {
+    return String(bar || '').split(/\s*;\s*/).filter(Boolean).map((x) => {
+      const m = x.match(/^((?:[SKB](?:\*|\(\d\))?[+ ]?)+?)(?:\s+(.+))?$/);
+      const cost = { shield: 0, book: 0, burst: 0 };
+      if (!m) return { cost, eff: 'other', v: 0, t: x };
+      const toks = m[1].replace(/[+ ]/g, '').match(/[SKB](\*|\(\d\))?/g);
+      let star = false;
+      for (const t of toks) { if (t[1] === '*') star = true; cost[SYMK[t[0]]] += t[1] === '(' ? +t[2] : 1; }
+      const e = String(m[2] || '').trim(), v = (e.match(/^\+(\d+)/) || [])[1];
+      const eff = star || !v ? 'other' : /PHYSICAL DMG$/.test(e) ? 'phys' : /MAGIC DMG$/.test(e) ? 'magic' : /ARMOR PIERCING$/.test(e) ? 'pierce' : /TO THE ATK ROLL$/.test(e) ? 'roll' : 'other';
+      return { cost, eff, v: eff === 'other' ? 0 : +v, t: e || x };
+    });
+  }
+
+  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label, symAbilities };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraFoes = api;
 })(typeof self !== 'undefined' ? self : this);

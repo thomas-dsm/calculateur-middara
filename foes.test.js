@@ -77,3 +77,20 @@ test('texte riche : dés entre crochets en carrés, gras **…**', () => {
   assert.equal(r, '1 → <white><black> ; <b>NIMBLE</b>');
   assert.equal(F.rich('a < b', (c) => c), 'a &lt; b');
 });
+
+test('capacités de symboles lues sur la barre de la carte (S bouclier, K livre, B éclat)', () => {
+  const a = F.symAbilities('K+S +1 PHYSICAL DMG ; B +2 PHYSICAL DMG');
+  assert.deepEqual(a.map((x) => [x.cost, x.eff, x.v]), [[{ shield: 1, book: 1, burst: 0 }, 'phys', 1], [{ shield: 0, book: 0, burst: 1 }, 'phys', 2]]);
+  assert.deepEqual(F.symAbilities('S(4) +8 PHYSICAL DMG')[0].cost, { shield: 4, book: 0, burst: 0 });
+  assert.deepEqual(F.symAbilities('SS +3 PHYSICAL DMG')[0].cost, { shield: 2, book: 0, burst: 0 });
+  assert.deepEqual(F.symAbilities('S K +2 PHYSICAL DMG')[0].cost, { shield: 1, book: 1, burst: 0 });
+  assert.equal(F.symAbilities('K +1 TO THE ATK ROLL')[0].eff, 'roll');
+  assert.equal(F.symAbilities('K +1 ARMOR PIERCING')[0].eff, 'pierce');
+  assert.equal(F.symAbilities('B +3 MAGIC DMG')[0].eff, 'magic');
+  // FU et symboles étoilés : rappel seulement, hors calcul.
+  const fu = F.symAbilities('K(2) FU: HEAL 5');
+  assert.equal(fu[0].eff, 'other');
+  assert.deepEqual(fu[0].cost, { shield: 0, book: 2, burst: 0 });
+  assert.equal(F.symAbilities('S* K* B*')[0].eff, 'other');
+  assert.deepEqual(F.symAbilities(''), []);
+});

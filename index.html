@@ -276,6 +276,7 @@ main.full .resw{display:none}
   <div class="tabs" role="tablist">
     <button id="tab-atk" role="tab" aria-selected="true" data-v="atk">Attaque</button>
     <button id="tab-spl" role="tab" aria-selected="false" data-v="spl">Sort</button>
+    <button id="tab-def" role="tab" aria-selected="false" data-v="def">Défense</button>
     <button id="tab-deck" role="tab" aria-selected="false" data-v="deck">Deck</button>
     <button id="tab-foe" role="tab" aria-selected="false" data-v="foe">Ennemis</button>
     <button id="tab-gls" role="tab" aria-selected="false" data-v="gls">Glossaire</button>
@@ -333,6 +334,34 @@ main.full .resw{display:none}
         <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
         <div class="row"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
         <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>le jeton Vow ajoute +2 dégâts au sort (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="self"></div></div>
+      </fieldset>
+    </section>
+    <section class="view" id="v-def" hidden>
+      <fieldset><legend>Ennemi qui attaque</legend>
+        <div class="link"><span>Attaquant : un ennemi<small class="foeinfo" id="foeInfoD"></small></span><select class="sel foesel" id="foeSelD" aria-label="Prendre les dés de combat et les symboles d'un ennemi"></select></div>
+        <div class="pool" id="defPool"></div>
+        <div class="add" id="addDef" data-p="defPool"><span>Dés de combat de l'ennemi : touchez leur couleur, puis la face obtenue</span></div>
+        <div class="tally" id="defTally"></div>
+        <div class="row" style="display:block"><span>Symboles de l'ennemi (Symbol Abilities)<small>dépensés tout seuls pour faire le plus de dégâts possible, chaque symbole une seule fois (livre p. 57 et 60)</small></span><div id="defSyms"></div></div>
+        <div class="row" style="display:block"><span>Position de l'ennemi<small>terrain gênant (Hindering) p. 21 et allié sur la ligne de vue p. 43 : −1 chacun ; plus haut que vous (Elevation) p. 22 et prise en tenaille (Flanking) p. 50 : +1 chacun ; remis à zéro à chaque attaque</small></span><div class="sit-tg" id="dsit"></div></div>
+        <div class="row"><label for="dRollBonus">Autre bonus / malus à son jet<small>capacité de la carte non gérée ailleurs (Hive Mind…) ; remis à 0 à chaque attaque</small></label><span class="step" data-for="dRollBonus" data-neg="1"></span></div>
+        <div class="row" style="display:block"><span>Effets sur l'ennemi (Effects)<small>appliqués au calcul (livre p. 95) ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="def" data-side="self" data-list="dfx"></div></div>
+      </fieldset>
+      <fieldset><legend>Vous (cible)</legend>
+        <div class="link" id="defLink" hidden></div>
+        <div class="row"><label for="dDefense">Votre Défense (Defense)</label><span class="step" data-for="dDefense"></span></div>
+        <div class="row" style="display:block"><label>Esquive (Dodge) : face de votre dé noir<small>coûte 1 SP (p. 52) ; chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dDodge"></div></div>
+        <div class="row"><label for="dDodgeUp">Boucliers en plus à l'esquive<small>carte « if you don't roll a skull, add +1 shield » ; rien sur un crâne</small></label><span class="step" data-for="dDodgeUp"></span></div>
+        <div class="row"><label for="dArmor">Votre Armure (Armor)</label><span class="step" data-for="dArmor"></span></div>
+        <div class="row"><label for="dReduce">Réduction des dégâts physiques<small>carte « Reduce PHYSICAL DMG dealt to you by X », après l'armure</small></label><span class="step" data-for="dReduce"></span></div>
+        <div class="row"><span style="flex:1">Votre Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="dResPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="dResMagic" aria-pressed="false">Magique</button></span></div>
+        <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; Poison et Condemn agissent au début de votre tour, rappelés dans le détail</small></span><div class="fxbox" data-fx="def" data-side="target" data-list="dfx"></div></div>
+      </fieldset>
+      <fieldset><legend>Autres dégâts de l'ennemi</legend>
+        <div class="row"><label for="dPhys">Dégâts physiques en plus<small>passif de la carte (Merk Hound, Enslaved Spirit…)</small></label><span class="step" data-for="dPhys"></span></div>
+        <div class="row"><label for="dPierce">Perce-armure (Armor Piercing)<small>hors symboles ; cumulez toutes les sources</small></label><span class="step" data-for="dPierce"></span></div>
+        <div class="row"><label for="dMagic">Dégâts magiques en plus<small>ignorent l'armure</small></label><span class="step" data-for="dMagic"></span></div>
+        <div class="row"><label for="dIrr">Dégâts irréductibles en plus<small>ni l'armure ni la Résistance ne les réduisent</small></label><span class="step" data-for="dIrr"></span></div>
       </fieldset>
     </section>
     <section class="view" id="v-deck" hidden>
@@ -424,12 +453,14 @@ main.full .resw{display:none}
   };
   const SYM = [['shield', 'Bouclier'], ['burst', 'Éclat'], ['book', 'Livre']];
 
-  const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg'];
-  const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv' };
+  const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg', 'dRollBonus', 'dDefense', 'dDodgeUp', 'dArmor', 'dReduce', 'dPhys', 'dPierce', 'dMagic', 'dIrr'];
+  const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv', defPool: 'addDef' };
   const blank = (name) => ({
     name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
-    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0
+    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0,
+    // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
+    dFoe: null, defPool: [], dDodge: null, dsit: [], dfx: [], dRollBonus: 0, dDefense: 0, dDodgeUp: 0, dArmor: 0, dReduce: 0, dResPhys: false, dResMagic: false, dPhys: 0, dPierce: 0, dMagic: 0, dIrr: 0
   });
   // Exemples du livre au premier lancement : attaque de Remi, sort de Zeke (livre V1.2 p. 54-55).
   const sample = () => ({
@@ -444,7 +475,7 @@ main.full .resw{display:none}
     o.cfg = { ...b.cfg, ...(o.cfg || {}) };
     if (o.rollMod) { o.rollBonus = (parseInt(o.rollBonus, 10) || 0) + (parseInt(o.rollMod, 10) || 0); }
     delete o.rollMod;
-    for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit')) if (!Array.isArray(o[k])) o[k] = [];
+    for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit', 'dsit', 'dfx')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
     o.deck = SAN(o.deck);
     return o;
@@ -903,7 +934,7 @@ main.full .resw{display:none}
     return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
   }
   const foeOpts = () => '<option value="">Choisir…</option>' + FO.CATS.map(([k, n]) => FO.byLevel(EN.filter((e) => e.cat === k)).map(([l, list]) => '<optgroup label="' + n + ' · ' + Object.fromEntries(FO.LEVELS)[l] + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>').join('')).join('');
-  $('foeSelA').innerHTML = foeOpts(); $('foeSelS').innerHTML = foeOpts();
+  $('foeSelA').innerHTML = foeOpts(); $('foeSelS').innerHTML = foeOpts(); $('foeSelD').innerHTML = foeOpts();
   // Cible d'une attaque : Défense, Armure, Résistances sans condition (p. 93). Une valeur étoile laisse le champ tel quel.
   function foeToAtk(id) {
     const e = END[id]; if (!e) return; const t = FO.target(e);
@@ -917,6 +948,21 @@ main.full .resw{display:none}
     if (t.conv.length) { pg.convPool = t.conv.map((c) => ({ c, f: null })); drawPool('convPool'); }
     pg.resMagic = t.resMagic; pg.foeS = id; drawRes(); drawLinks(); update();
   }
+  // Ennemi qui attaque (onglet Défense) : ses dés de combat (faces à choisir) et ses capacités de symboles.
+  function foeToDef(id) {
+    const e = END[id]; if (!e) return;
+    pg.dFoe = id; pg.defPool = FO.parseDice(e.dice).filter((c) => c !== '*').map((c) => ({ c, f: null }));
+    drawPool('defPool'); drawLinks(); update();
+  }
+  function foeInfoD(e) {
+    if (!e) return 'Sans ennemi choisi, ajoutez ses dés à la main : aucun symbole n\'est alors compté.';
+    const w = [];
+    if (FO.parseDice(e.dice).includes('*')) w.push('Dé étoile : dé de l\'aventurier invocateur, à ajouter à la main (p. 72)');
+    if (/DODGE/.test(e.kw || '')) w.push('Cet ennemi peut esquiver (DODGE) quand vous l\'attaquez');
+    return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · dés <span class="dsqs">' + dsqs(FO.parseDice(e.dice)) + '</span>'
+      + (e.notes ? '<br>Notes : ' + FO.rich(e.notes, (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
+  }
+  $('foeSelD').addEventListener('change', () => { foeToDef($('foeSelD').value); $('foeSelD').value = ''; });
   $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
   $('foeSelS').addEventListener('change', () => { foeToSpl($('foeSelS').value); $('foeSelS').value = ''; });
 
@@ -965,7 +1011,7 @@ main.full .resw{display:none}
       + (e.pass && e.pass.length ? '<div class="fpass"><span class="fpt">Passifs (Passive)</span>' + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
       + kv('Notes', rich(e.notes))
       + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + ' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>' : '')
-      + '</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button></div>';
+      + '</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button><button type="button" class="btn2" id="foeDef">Attaque contre vous</button></div>';
   }
   function foeView() {
     const e = END[pg.foe];
@@ -989,6 +1035,7 @@ main.full .resw{display:none}
     const lb = e.target.closest('[data-foe]'); if (lb) { pg.foe = lb.dataset.foe; drawFoes(); update(); return; }
     if (e.target.closest('#foeAtk')) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); }
     if (e.target.closest('#foeSpl')) { foeToSpl(pg.foe); show('spl'); window.scrollTo(0, 0); }
+    if (e.target.closest('#foeDef')) { foeToDef(pg.foe); show('def'); window.scrollTo(0, 0); }
   });
 
   // ---- Liens du deck avec les onglets Attaque et Sort ----
@@ -999,6 +1046,11 @@ main.full .resw{display:none}
     const cd = MD.deckDice(SAN(d), IT).cast;
     $('castLink').hidden = !cd;
     $('castLink').innerHTML = cd ? '<span>Dé d\'incantation de <b>' + who + '</b> : ' + CI[cd][1].toLowerCase() + '</span><button type="button" class="btn2" id="useC">Prendre ce dé</button>' : '';
+    const ds = MD.deckStats(SAN(d), IT, pg.disc), hasD = !!(d.hero.name || ds.def || ds.armor);
+    $('defLink').hidden = !hasD;
+    $('defLink').innerHTML = hasD ? '<span>Fiche de <b>' + who + '</b> : Défense ' + ds.def + ' · Armure ' + ds.armor + '<small style="display:block">Deck : carte d\'aventurier et objets équipés</small></span><button type="button" class="btn2" id="useD">Prendre ces valeurs</button>' : '';
+    $('foeInfoD').innerHTML = foeInfoD(END[pg.dFoe]);
+    $('defSyms').innerHTML = END[pg.dFoe] && END[pg.dFoe].bar ? foeBarH(END[pg.dFoe].bar) : '<p class="note" style="margin:4px 0 0">Aucun : choisissez un ennemi pour reprendre la barre de symboles de sa carte.</p>';
     $('foeInfoA').innerHTML = foeInfo(END[pg.foeA], false); $('foeInfoS').innerHTML = foeInfo(END[pg.foeS], true);
     const others = db.pages.map((p, i) => [p, i]).filter(([p, i]) => i !== db.cur && (p.deck.hero.name || p.deck.hero.def || MD.deckStats(SAN(p.deck), IT, p.disc).armor));
     $('tgtLink').hidden = !others.length;
@@ -1025,6 +1077,12 @@ main.full .resw{display:none}
     drawPool('castPool'); update();
   }
   $('atkLink').addEventListener('click', (e) => { if (e.target.closest('#useW')) useWeapons(); });
+  // Défense et Armure du personnage de la page (carte d'aventurier + objets équipés).
+  function useDefStats() {
+    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc);
+    $('dDefense').value = ds.def; $('dArmor').value = ds.armor; update();
+  }
+  $('defLink').addEventListener('click', (e) => { if (e.target.closest('#useD')) useDefStats(); });
   $('castLink').addEventListener('click', (e) => { if (e.target.closest('#useC')) useCast(); });
   // Depuis l'onglet Deck : charger le personnage puis ouvrir le calculateur.
   $('dAtk').addEventListener('click', () => { useWeapons(); show('atk'); window.scrollTo(0, 0); });
@@ -1045,32 +1103,46 @@ main.full .resw{display:none}
     $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + '">Aucune</button>'
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
   }
-  // Effets (p. 95) : liste partagée par les onglets Attaque et Sort ; chaque onglet montre ceux qui changent son calcul.
+  function drawDDodge() {
+    $('dDodge').innerHTML = '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + '">Aucune</button>'
+      + M.FACES.black.map((_, i) => faceHtml('black', pg.dDodge, i, pg.dDodge === i, 'data-ddg="' + i + '"')).join('');
+  }
+  $('dDodge').addEventListener('click', (e) => { const b = e.target.closest('[data-ddg]'); if (!b) return; pg.dDodge = b.dataset.ddg === '' ? null : +b.dataset.ddg; drawDDodge(); update(); });
+  // Effets (p. 95) : liste pg.fx partagée par les onglets Attaque et Sort ; l'onglet Défense a la sienne (pg.dfx, data-list).
   const SIDE = { self: 'vous', target: 'cible' };
   function drawFx() {
     pg.fx = pg.fx.filter((id) => M.EFFECTS.some((e) => e.id === id));
+    pg.dfx = pg.dfx.filter((id) => M.EFFECTS.some((e) => e.id === id && e.tabs.includes('def')));
     for (const box of document.querySelectorAll('[data-fx]')) {
-      const tab = box.dataset.fx, side = box.dataset.side, list = M.EFFECTS.filter((e) => e.tabs.includes(tab) && (!side || e.on === side));
-      const on = list.filter((e) => pg.fx.includes(e.id)), off = list.filter((e) => !pg.fx.includes(e.id));
+      const tab = box.dataset.fx, side = box.dataset.side, lk = box.dataset.list || 'fx', list = M.EFFECTS.filter((e) => e.tabs.includes(tab) && (!side || e.on === side));
+      const on = list.filter((e) => pg[lk].includes(e.id)), off = list.filter((e) => !pg[lk].includes(e.id));
+      const who = lk === 'dfx' ? { self: 'ennemi', target: 'vous' } : SIDE;
       const grp = (side, lab) => { const o = off.filter((e) => e.on === side); return o.length ? '<optgroup label="' + lab + '">' + o.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') + '</optgroup>' : ''; };
-      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxrm="' + e.id + '" aria-label="Retirer ' + e.name + ' (' + SIDE[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
+      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxl="' + lk + '" data-fxrm="' + e.id + '" aria-label="Retirer ' + e.name + ' (' + who[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
         + (off.length ? '<select class="sel" data-fxadd aria-label="Ajouter un effet"><option value="">+ Ajouter un effet…</option>' + (side ? off.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') : grp('self', 'Sur vous') + grp('target', 'Sur la cible')) + '</select>' : '');
     }
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-fxrm]'); if (!b) return;
-    pg.fx = pg.fx.filter((id) => id !== b.dataset.fxrm); drawFx(); update();
+    const lk = b.dataset.fxl || 'fx'; pg[lk] = pg[lk].filter((id) => id !== b.dataset.fxrm); drawFx(); update();
   });
   document.addEventListener('change', (e) => {
     const s = e.target.closest('[data-fxadd]'); if (!s || !s.value) return;
     e.stopPropagation();
-    if (!pg.fx.includes(s.value)) pg.fx.push(s.value);
+    const box = s.closest('[data-fx]'), lk = (box && box.dataset.list) || 'fx';
+    if (!pg[lk].includes(s.value)) pg[lk].push(s.value);
     drawFx(); update();
   }, true);
   // Position (p. 21, 22, 43, 50) : bascules qui ajoutent ou retirent 1 au jet.
   function drawSit() {
     $('sit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-sit="' + s.id + '" aria-pressed="' + pg.sit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
+    $('dsit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-dsit="' + s.id + '" aria-pressed="' + pg.dsit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
   }
+  $('dsit').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dsit]'); if (!b) return;
+    const id = b.dataset.dsit; pg.dsit = pg.dsit.includes(id) ? pg.dsit.filter((x) => x !== id) : pg.dsit.concat(id);
+    drawSit(); update();
+  });
   $('sit').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sit]'); if (!b) return;
     const id = b.dataset.sit; pg.sit = pg.sit.includes(id) ? pg.sit.filter((x) => x !== id) : pg.sit.concat(id);
@@ -1134,9 +1206,9 @@ main.full .resw{display:none}
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
-    drawDodge(); drawPages(); drawRes(); drawFx(); drawSit();
+    drawDodge(); drawDDodge(); drawPages(); drawRes(); drawFx(); drawSit();
     drawDeck();
-    show(['spl', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
+    show(['spl', 'def', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
   }
   $('pages').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1167,6 +1239,42 @@ main.full .resw{display:none}
   const unset = (name) => pg[name].filter((d) => d.f === null || d.f === undefined).length;
   const warn = (n) => n ? '<span style="color:var(--red)">' + pl(n, 'dé') + ' sans face</span>' : '';
   let last = '';
+
+  // Onglet Défense : l'ennemi attaque le personnage (calc.js enemyAttack, livre p. 41).
+  const SYMI2 = (c) => ['shield', 'book', 'burst'].map((k) => IC[k].repeat(c[k] || 0)).join('');
+  const EFFN = { phys: 'physique', magic: 'magique', pierce: 'perce-armure', roll: 'au jet' };
+  function defView() {
+    const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
+    const R = M.enemyAttack({ pool: pg.defPool, abilities, dodge: pg.dDodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx });
+    const r = R.atk, p = R.pool, missing = unset('defPool'), who = e ? e.name : 'L\'ennemi';
+    const fe = (id) => R.fx.find((x) => x.id === id), fl = (id) => { const x = fe(id); return x ? li('dont ' + x.name + ' (vous)', x.t) : ''; };
+    $('defTally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
+    const none = !pg.defPool.length;
+    const big = none ? 0 : r.final;
+    const cls = none ? 'miss' : r.hit && r.final ? '' : 'ok';
+    const verdict = none ? 'Aucun dé' : r.autoMiss ? 'Raté (crâne)' : r.hit ? (r.final ? 'Touché — vous subissez ' + pl(r.final, 'dégât') : 'Touché — aucun dégât') : (R.dodge ? 'Esquivé' : 'Raté');
+    let note = none ? 'Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.' : missing ? 'Choisissez la face de chaque dé.'
+      : r.autoMiss ? 'Le crâne du dé noir de l\'ennemi rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre votre Défense ' + r.def + '.' : r.final ? 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur votre carte.' : 'Votre armure absorbe tout.';
+    if (!none && !missing && r.counter) note += ' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).';
+    const used = R.used.map((a) => (a.times > 1 ? a.times + ' × ' : '') + SYMI2(a.cost) + ' ' + esc(a.t)).join(' · ');
+    const left = { shield: p.shield, book: p.book, burst: p.burst };
+    for (const a of R.used) for (const k of Object.keys(left)) left[k] -= a.times * (a.cost[k] || 0);
+    const fu = abilities.filter((a) => a.eff === 'other' && !/\*/.test(a.t) && Object.keys(left).every((k) => left[k] >= a.cost[k]));
+    const arm = num('dArmor') + (fe('barrier') ? 1 : 0);
+    let rows = li('Dés de ' + esc(who), p.sum) + (fe('courage') ? li('Courage (ennemi)', fe('courage').t) : '') + (R.sym.roll ? li('Symboles au jet', sg(R.sym.roll)) : '')
+      + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li('Autre bonus / malus', sg(num('dRollBonus'))) : '') + (fe('darkness') ? li('Darkness (ennemi)', '− 1') : '') + li('Jet de l\'ennemi', r.total, 'tot')
+      + li('Votre Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
+    if (r.hit) {
+      rows += li('Écart', '+ ' + r.margin) + (R.sym.phys ? li('Symboles aux dégâts physiques', '+ ' + R.sym.phys) : '') + (num('dPhys') ? li('Dégâts physiques en plus', sg(num('dPhys'))) : '')
+        + li('Votre armure ' + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure ' + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
+        + (r.reduced ? li('Réduction des dégâts physiques', '− ' + r.reduced) : '')
+        + (r.magic ? li('Magiques' + (R.sym.magic ? ' (dont symboles ' + R.sym.magic + ')' : ''), '+ ' + r.magic) : '') + (r.resist ? li('Votre Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
+        + fl('wilt') + fl('nemesis') + li('Dégâts subis', r.final, 'tot');
+    }
+    if (used) rows += li('Symboles dépensés (le plus de dégâts, p. 57)', used, 'wrap');
+    if (r.hit && fu.length) rows += li('Symboles restants : capacités FU possibles', fu.map((a) => SYMI2(a.cost) + ' ' + esc(a.t)).join(' · '), 'wrap');
+    return { big, cls, verdict, note, rows };
+  }
 
   function update() {
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
@@ -1201,6 +1309,9 @@ main.full .resw{display:none}
         + (af.raw - af.blocked !== af.final ? li('Résistance (moitié, arrondi au-dessus)', '− ' + (af.raw - af.blocked - af.final)) : '') + li('Dégâts finaux (attaque + après)', big, 'tot');
       if (m.used.length) rows += li('Disciplines appliquées', m.used.join(', '));
       $('reset').textContent = 'Nouvelle attaque';
+    } else if (pg.view === 'def') {
+      ({ big, cls, verdict, note, rows } = defView());
+      $('reset').textContent = 'Nouvelle attaque ennemie';
     } else if (pg.view === 'foe') {
       ({ big, cls, verdict, note, rows } = foeView());
       $('reset').textContent = 'Cible d\'une attaque';
@@ -1230,6 +1341,7 @@ main.full .resw{display:none}
     }
     // Effets STATUS (Poison, Condemn) : rappel, hors calcul des dégâts.
     if (pg.view === 'atk' || pg.view === 'spl') for (const e of M.EFFECTS) if (e.status && pg.fx.includes(e.id)) rows += li(e.name + ' (cible)', e.t);
+    if (pg.view === 'def') for (const e of M.EFFECTS) if (e.status && pg.dfx.includes(e.id)) rows += li(e.name + ' (vous)', e.t.replace('son tour', 'votre tour'));
     $('big').textContent = big;
     tok.className = 'tok ' + cls;
     $('verdict').textContent = verdict;
@@ -1245,10 +1357,13 @@ main.full .resw{display:none}
     for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b.dataset.v === v));
     $('v-atk').hidden = v !== 'atk';
     $('v-spl').hidden = v !== 'spl';
+    $('v-def').hidden = v !== 'def';
     $('v-deck').hidden = v !== 'deck';
     $('v-foe').hidden = v !== 'foe';
     $('v-gls').hidden = v !== 'gls';
-    $('discs').hidden = v === 'foe' || v === 'gls';
+    $('discs').hidden = v === 'foe' || v === 'gls' || v === 'def';
+    // Première ouverture de la Défense : valeurs de la fiche si rien n'est saisi.
+    if (v === 'def' && !num('dDefense') && !num('dArmor')) { const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc); if (ds.def || ds.armor) { $('dDefense').value = ds.def; $('dArmor').value = ds.armor; } }
     document.querySelector('main').classList.toggle('full', v === 'gls');
     if (v === 'foe') drawFoes();
     if (v === 'gls') drawGloss();
@@ -1264,6 +1379,12 @@ main.full .resw{display:none}
   $('reset').addEventListener('click', () => {
     if (pg.view === 'deck') { exportDeck(); return; }
     if (pg.view === 'foe') { if (END[pg.foe]) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); } return; }
+    if (pg.view === 'def') {
+      for (const d of pg.defPool) d.f = null;
+      pg.dDodge = null; pg.dsit = [];
+      for (const id of ['dRollBonus', 'dPhys', 'dMagic', 'dIrr']) $(id).value = 0;
+      drawPool('defPool'); drawDDodge(); drawSit(); update(); return;
+    }
     if (pg.view === 'atk') {
       for (const d of pg.pool) d.f = null;
       pg.dodge = null;

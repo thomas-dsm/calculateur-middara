@@ -414,3 +414,59 @@ test("Position (p. 21, 22, 43, 50) : terrain gênant −1, allié −1, plus hau
   const r = attackWithDisciplines({ ...base, sit: ['high', 'flank'], rollBonus: 1 }, []);
   assert.equal(r.atk.total, 16); assert.deepEqual(r.sit.map((s) => s.v), [1, 1]);
 });
+
+// ---------- Défense : un ennemi attaque le personnage ----------
+const { enemyAttack } = require('./calc.js');
+const AB = (shield, book, burst, eff, v) => ({ cost: { shield, book, burst }, eff, v });
+
+test("Exemple de l'Animate contre Remi (V1.2 p. 61) : 8 contre Défense 7, 2 symboles → +1, armure 2 → 0", () => {
+  // Blanc 6 (face 4 : 1 bouclier, 1 livre) + violet 2 (face 1) = 8 ; « spends the two Symbols to add +1 PHYSICAL DMG ».
+  const R = enemyAttack({ pool: [{ c: 'white', f: 4 }, { c: 'purple', f: 1 }], abilities: [AB(1, 1, 0, 'phys', 1), AB(0, 0, 1, 'phys', 2)], defense: 7, armor: 2 });
+  assert.equal(R.atk.total, 8);
+  assert.equal(R.atk.hit, true);
+  assert.equal(R.atk.physical, 2);
+  assert.equal(R.atk.final, 0);
+  assert.deepEqual(R.used.map((u) => u.times), [1]);
+});
+
+test('Intelligent : les symboles sont dépensés pour le plus de dégâts (p. 60), un symbole une seule fois', () => {
+  // 2 boucliers, 1 éclat. S +1 PHYS, SS +3 PHYS : 2 boucliers → SS (+3) plutôt que 2 × S (+2).
+  const R = enemyAttack({ pool: [{ c: 'blue', f: 4 }, { c: 'blue', f: 0 }], abilities: [AB(1, 0, 0, 'phys', 1), AB(2, 0, 0, 'phys', 3)], defense: 10, armor: 0 });
+  // Bleu 9 (2 boucliers, 1 livre) + bleu 5 = 14 ; écart 4 ; + 3.
+  assert.equal(R.atk.final, 7);
+  assert.equal(R.sym.phys, 3);
+});
+
+test("Livre au jet quand il fait toucher : sans lui l'attaque rate", () => {
+  // Blanc 4 (face 2 : 1 bouclier) ... on prend vert 7 (face 3 : 1 bouclier, 1 livre) contre Défense 8.
+  const ab = [AB(0, 1, 0, 'roll', 1), AB(1, 0, 0, 'phys', 1)];
+  const R = enemyAttack({ pool: [{ c: 'green', f: 3 }], abilities: ab, defense: 8, armor: 0 });
+  assert.equal(R.atk.hit, true);
+  assert.equal(R.atk.total, 8);
+  assert.equal(R.atk.final, 1);
+});
+
+test('Esquive (p. 41, 52) : +1 Défense par bouclier du dé noir ; crâne : rien, même avec un bonus', () => {
+  const pool = [{ c: 'white', f: 5 }]; // 7
+  assert.equal(enemyAttack({ pool, defense: 6, dodge: 3 }).atk.hit, false); // 4 boucliers → Défense 10
+  assert.equal(enemyAttack({ pool, defense: 6, dodge: 5, dodgeUp: 1 }).atk.def, 6); // crâne
+  assert.equal(enemyAttack({ pool, defense: 6, dodge: 4, dodgeUp: 1 }).atk.def, 7); // 0 bouclier + 1 (amélioration d'esquive)
+  // Darkness sur vous : « You may not DODGE ».
+  assert.equal(enemyAttack({ pool, defense: 6, dodge: 3, fx: ['t_darkness'] }).atk.def, 6);
+});
+
+test("Réduction des dégâts physiques (ex. « Reduce PHYSICAL DMG dealt to you by 2 ») après l'armure, avant la Résistance", () => {
+  // Rouge 9 (face 5) contre Défense 4 : 5 physiques, armure 1 → 4, réduction 2 → 2, Résistance → 1.
+  const R = enemyAttack({ pool: [{ c: 'red', f: 5 }], abilities: [], defense: 4, armor: 1, reduce: 2, resPhys: true });
+  assert.equal(R.atk.final, 1);
+  assert.equal(R.atk.reduced, 2);
+});
+
+test('Dégâts magiques et perce-armure des symboles ; Barrier sur vous', () => {
+  // Orange 8 (face 5 : 1 bouclier, 2 livres, 1 éclat) contre Défense 8 : écart 0.
+  const ab = [AB(0, 1, 0, 'pierce', 1), AB(0, 0, 1, 'magic', 3), AB(1, 0, 0, 'phys', 1)];
+  const R = enemyAttack({ pool: [{ c: 'orange', f: 5 }], abilities: ab, defense: 8, armor: 3, fx: ['barrier'] });
+  // 1 physique, armure 3 + 1 − 2 = 2 → 0 ; 3 magiques.
+  assert.equal(R.atk.final, 3);
+  assert.equal(R.atk.armorEff, 2);
+});
