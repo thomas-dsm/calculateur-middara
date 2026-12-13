@@ -216,6 +216,101 @@
     return out;
   }
 
+  // ---- Capacités des cartes équipées qui changent une attaque ----
+  // Relevées sur le texte des cartes (items.js). mode : 'auto' (PASSIVE, COMBO, « When making an Attack, Gain »),
+  // 'tog' (EXHAUST, PER ENCOUNTER ou condition de jeu : à activer pour cette attaque), 'amt' (valeur à saisir :
+  // dé de dégâts lancé, distance, jetons). combo : tags dont un AUTRE objet équipé doit avoir l'un (p. 89).
+  // eff (onglet Attaque) : roll, phys, pierce, magic, sym { symbole: [coût, gain, type] }, when ;
+  // eff (onglet Défense) : reduce, resPhys, resMagic, when ('dodge').
+  const LS = (b) => [{ combo: ['SWORD'], t: 'COMBO SWORD : +1 dégât physique', eff: { phys: 1 } }, { combo: ['LONG SWORD'], t: 'COMBO LONG SWORD : ✶ +' + b + ' dégâts physiques', eff: { sym: { burst: [1, b, 'phys'] } } }];
+  const AXE = [{ mode: 'tog', t: 'EXHAUST : 📖 +1 dégât physique', eff: { sym: { book: [1, 1, 'phys'] } } }];
+  const BOW = [{ mode: 'tog', t: 'Pas d\'action de mouvement ce tour : +1 au jet', eff: { roll: 1 } }];
+  const DIE = (c, lo, hi) => [{ mode: 'amt', t: 'dé ' + c + ' de dégâts physiques : valeur obtenue (' + lo + ' à ' + hi + ')', max: hi, per: { phys: 1 } }];
+  const XBOW = [{ mode: 'tog', t: 'EXHAUST : +3 perce-armure', eff: { pierce: 3 } }];
+  const SHOT = (b) => [{ mode: 'amt', t: '+' + b + ' dégâts physiques, −2 par case entre vous et la cible : nombre de cases', max: 9, f: (x) => ({ phys: Math.max(0, b - 2 * x) }), def: 0 }];
+  const MELEE2 = (k, v) => [{ mode: 'tog', t: 'Attaque ' + k + ' : −' + v + ' dégâts physiques subis', eff: { reduce: v } }];
+  const IGNORE = (w) => [{ mode: 'tog', t: w + ' : ignore tous les dégâts physiques de l\'attaque', eff: { reduce: 999 } }];
+  const PLATE = [{ mode: 'tog', t: 'EXHAUST : −4 dégâts physiques subis', eff: { reduce: 4 } }];
+  const RESP = (w) => [{ mode: 'tog', t: w + ' : RESISTANCE PHYSICAL DMG', eff: { resPhys: true } }];
+  const CLUB = DIE('violet', 1, 7).map((e) => ({ ...e, t: 'Écart inférieur à votre Strength : ' + e.t }));
+  const ITEM_FX = {
+    atk: {
+      'long sword': LS(2), 'elenian edge': LS(3), "dweller's long sword": LS(4), 'soul blade of perpetuity': LS(5),
+      'war axe': AXE, 'top-heavy axe': AXE, 'war axe of svaralfar serenity': AXE, 'edge of madness': AXE,
+      'the idolator': [{ mode: 'tog', t: 'EXHAUST : 📖📖 +2 dégâts physiques', eff: { sym: { book: [2, 2, 'phys'] } } }].concat(SHOT(4)),
+      'inscribed shotgun': SHOT(6),
+      flintlock: DIE('violet', 1, 7), 'blue stone boomer': DIE('violet', 1, 7), equalizer: DIE('violet', 1, 7),
+      zanbato: DIE('blanc (EXHAUST)', 2, 7), 'the bfs': DIE('sarcelle (EXHAUST)', 3, 8), 'zanbato of the damned': DIE('vert (EXHAUST)', 4, 9),
+      'oversized club': CLUB, 'soul cleaver': CLUB,
+      'privateer crossbow': XBOW, 'repeating crossbow': XBOW,
+      'the joy wrecker': XBOW.concat([{ mode: 'amt', t: 'jetons Energy dépensés : +2 dégâts physiques chacun', max: 9, per: { phys: 2 } }]),
+      longbow: BOW, "assassin's longbow": BOW, 'cave bow': BOW, 'the subjugator': BOW, "hadrum's lost bow": BOW,
+      'bearer of justice': BOW.concat([{ mode: 'tog', t: 'La cible a blessé un allié depuis votre dernier tour : +2 dégâts physiques', eff: { phys: 2 } }]),
+      'ocean cleaver': [{ mode: 'amt', t: 'adversaires adjacents : +1 dégât physique chacun', max: 8, per: { phys: 1 } }],
+      'barbed arrows': [{ mode: 'tog', t: 'EXHAUST : +3 dégâts physiques si l\'armure n\'a rien réduit', eff: { phys: 3, when: 'noblock' } }],
+      'blaque arrows': [{ combo: ['ARCHERY'], t: 'COMBO ARCHERY : +2 perce-armure', eff: { pierce: 2 } }],
+      'loche smasher': [{ t: 'Attaque renforcée (Empower, dé noir) : +1 perce-armure', eff: { pierce: 1, when: 'empower' } }],
+      'hyde signature sledge': [{ mode: 'tog', t: 'Cible sous Paralyze : +3 dégâts physiques', eff: { phys: 3 } }],
+      'marbas threads': [{ t: 'Prise en tenaille (Flanking) : +2 dégâts physiques', eff: { phys: 2, when: 'flank' } }],
+      'morbid leather': [{ t: 'Écart de plus de 2 : +2 dégâts physiques', eff: { phys: 2, when: 'margin2' } }],
+      "virgin's fearful oath": [{ combo: ['MELEE'], t: 'COMBO MELEE : +1 au jet', eff: { roll: 1 } }],
+      'runed switchblade': [{ combo: ['KNIFE'], mode: 'tog', t: 'COMBO KNIFE, aucun autre allié à portée (SOI) : +2 dégâts physiques (+4 si l\'autre arme a BACKSTAB)', eff: { phys: 2 }, backstab: 4 }],
+      'unholy chains': [{ mode: 'amt', t: 'dégâts irréductibles que vous vous infligez avant le jet (0 à 3) : +2 dégâts physiques chacun', max: 3, per: { phys: 2 }, self: 1 }],
+      "bronson's fixer": [{ mode: 'amt', t: 'jetons Energy sur la cible (2 au plus) : +1 dégât physique chacun', max: 2, per: { phys: 1 } }],
+      'the wretched': [{ mode: 'amt', t: 'Attaque de mêlée, jetons dépensés : +1 dégât physique chacun', max: 3, per: { phys: 1 } }],
+      'the septaugint': [{ t: '+1 dégât magique en infligeant des dégâts', eff: { magic: 1 } }],
+      'runed silver musket': [{ t: 'PASSIVE : +10 dégâts magiques', eff: { magic: 10 } }],
+      otherworldly: [{ t: 'Amélioration : 📖📖 +2 dégâts magiques', eff: { sym: { book: [2, 2, 'magic'] } } }]
+    },
+    def: {
+      'bad-ass leather jacket': MELEE2('de mêlée', 2), "perpetrator's catsuit": MELEE2('de mêlée', 2), 'morbid leather': MELEE2('de mêlée', 2), 'reinforced shearling': MELEE2('de mêlée', 2),
+      'the problem solver': MELEE2('de mêlée', 1), 'hoodie of deflection': MELEE2('à distance', 2), 'magical leather dress': MELEE2('à distance', 2),
+      reinforced: [{ mode: 'tog', t: 'Amélioration, EXHAUST, attaque de mêlée : −2 dégâts physiques subis', eff: { reduce: 2 } }],
+      cuirass: IGNORE('PER ENCOUNTER'), 'barbed breastplate': IGNORE('PER ENCOUNTER'), 'brooding mantle': IGNORE('PER ENCOUNTER'), 'carapace of attunement': IGNORE('PER ENCOUNTER'), 'chipped chitin': IGNORE('FLIP'),
+      'ancient fullplate': PLATE, 'angel plate': PLATE, "hater's plate": PLATE, 'plate of superiority': PLATE,
+      'too many belts': [{ t: 'Si vous esquivez (Dodge) : −2 dégâts physiques subis', eff: { reduce: 2, when: 'dodge' } }],
+      'hidden piercings of protection': RESP('PER ENCOUNTER'), 'sylphia undergarment': RESP('EXHAUST'), 'hardcore core': RESP('EXHAUST'),
+      'apotropaic bracers': [{ t: 'PASSIVE : RESISTANCE MAGIC DMG', eff: { resMagic: true } }]
+    }
+  };
+  const baseName = (s) => String(s || '').replace(/ \(côté retourné\)$/, '').trim().toLowerCase();
+  // Capacités des objets équipés pour un onglet ('atk' ou 'def') : [{ id, card, t, mode, ok, why, eff, max, per, f }].
+  // ok = false : condition COMBO non remplie (montrée, sans effet). Les améliorations nommées comptent aussi.
+  function itemEffects(d, items, sel, tab) {
+    const T = ITEM_FX[tab] || {}, out = [], seen = {};
+    const eq = equipped(d, items);
+    const tagsOf = (x) => {
+      const t = x.c && x.c.tags ? x.c.tags.split(' • ') : [];
+      if (d.weapons.includes(x.o)) { if (x.o.atk !== 'ranged') t.push('MELEE'); if (x.o.atk !== 'melee') t.push('RANGED'); }
+      return t;
+    };
+    const src = eq.filter((x) => x.c).map((x) => ({ x, name: x.c.name, key: baseName(x.c.name), id: x.c.id }));
+    const ups = d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg).map(baseName).filter(Boolean);
+    for (const u of ups) src.push({ x: null, name: u.replace(/\b\w/g, (c) => c.toUpperCase()), key: u, id: 'upg-' + u });
+    for (const s of src) {
+      const list = T[s.key]; if (!list) continue;
+      seen[s.id] = (seen[s.id] || 0) + 1;
+      list.forEach((e, k) => {
+        const by = e.combo ? eq.find((y) => s.x && y !== s.x && tagsOf(y).some((t) => e.combo.includes(t))) : true;
+        let eff = e.eff ? { ...e.eff } : null;
+        if (e.backstab && s.x && d.weapons.includes(s.x.o) && eq.some((y) => y !== s.x && d.weapons.includes(y.o) && y.c && /BACKSTAB/.test(y.c.text))) eff = { ...eff, phys: e.backstab };
+        out.push({ id: s.id + '#' + seen[s.id] + ':' + k, card: s.name, t: e.t, mode: e.mode || 'auto', ok: !!by, eff, max: e.max, per: e.per, f: e.f, self: e.self });
+      });
+    }
+    return out;
+  }
+  // Effet d'une capacité avec l'état choisi dans l'onglet (v : true / false ou valeur saisie), pour calc.js.
+  function itemEffect(e, v) {
+    if (!e.ok) return null;
+    if (e.mode === 'tog' && !v) return null;
+    if (e.mode === 'amt') {
+      const x = Math.max(0, Math.min(e.max || 99, Math.trunc(+v || 0))); if (!x && !e.f) return null;
+      const r = e.f ? e.f(x) : Object.fromEntries(Object.entries(e.per).map(([k, m]) => [k, m * x]));
+      return { name: e.card, ...r };
+    }
+    return { name: e.card, ...e.eff };
+  }
+
   // Dés de Conviction et d'incantation (p. 25, 33) : « Conviction and Casting Upgrades will replace the dice
   // used to make these rolls » ; au plus 2 améliorations de Conviction et 1 d'incantation. On garde les meilleures.
   function deckDice(d, items) {
@@ -282,7 +377,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, deckIssues, exportDeck, importDeck };
+  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

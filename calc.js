@@ -291,14 +291,58 @@
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
     if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
     if (barrier && !m.ignoreArmor) used.push({ id: 'barrier', t: '+ 1 Armure' });
+    // Capacités des objets équipés (deck.js itemEffects) : chaque carte garde son nom dans le détail.
+    // when : 'flank' (Prise en tenaille choisie), 'empower' (dé noir lancé), 'margin2' (écart de plus de 2),
+    // 'noblock' (l'armure n'a rien réduit) ; sym : { symbole: [coût, gain, 'phys' | 'magic'] }.
+    const its = (inp.items || []).filter((e) => e && (e.when !== 'flank' || (inp.sit || []).includes('flank')) && (e.when !== 'empower' || pool.some((d) => d.c === 'black')));
+    const itemsUsed = [], itx = { pierce: 0, magic: 0, irr: 0 };
+    for (const e of its.filter((x) => !x.when || x.when === 'flank' || x.when === 'empower')) {
+      const t = [];
+      if (n(e.roll)) { m.roll += n(e.roll); m.by.roll.push({ name: e.name, v: n(e.roll) }); }
+      if (n(e.phys)) { m.phys += n(e.phys); m.by.phys.push({ name: e.name, v: n(e.phys) }); }
+      if (n(e.pierce)) { itx.pierce += n(e.pierce); t.push('+ ' + n(e.pierce) + ' perce-armure'); }
+      if (n(e.magic)) { itx.magic += n(e.magic); t.push('+ ' + n(e.magic) + ' magiques'); }
+      if (n(e.irr)) { itx.irr += n(e.irr); t.push('+ ' + n(e.irr) + ' irréductibles'); }
+      if (t.length) itemsUsed.push({ name: e.name, t: t.join(', ') });
+    }
     let args = {
       roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll + dark + sitV, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
-      armor: m.ignoreArmor ? 0 : n(inp.armor) + barrier, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: inp.pierce, magic: inp.magic, irreducible: n(inp.irr), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
+      armor: m.ignoreArmor ? 0 : n(inp.armor) + barrier, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: n(inp.pierce) + itx.pierce, magic: n(inp.magic) + itx.magic, irreducible: n(inp.irr) + itx.irr, resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
     };
+    // Morbid Leather (« exceeds an opponent's Defense by more than 2 ») et Barbed Arrows (« if the damage
+    // wasn't reduced by armor ») : décidés sur l'attaque, puis ajoutés aux dégâts physiques.
+    const late = its.filter((e) => e.when === 'margin2' || e.when === 'noblock');
     const run = (a) => {
-      const r = computeAttack(a);
-      return m.margin4 && r.hit && r.margin >= 4 ? computeAttack({ ...a, irreducible: n(a.irreducible) + m.margin4 }) : r;
+      let r = computeAttack(a), x = a; const iu = [];
+      for (const e of late) {
+        if (!r.hit || (e.when === 'margin2' ? r.margin <= 2 : r.blocked > 0)) continue;
+        x = { ...x, physBonus: n(x.physBonus) + n(e.phys) }; iu.push({ name: e.name, v: n(e.phys) });
+      }
+      if (iu.length) r = computeAttack(x);
+      if (m.margin4 && r.hit && r.margin >= 4) r = computeAttack({ ...x, irreducible: n(x.irreducible) + m.margin4 });
+      return { ...r, iu };
     };
+    // Capacités de symbole gagnées par un objet (« Your Attacks Gain ✶: +2 PHYSICAL DMG ») : chaque symbole ne se
+    // dépense qu'une fois (p. 45) ; on garde, pour ce symbole, la capacité qui donne le plus de dégâts finaux.
+    // symCur[k] : capacité retenue pour ce symbole (au départ celle de « Valeur des symboles »).
+    const symCur = {}, sbHas = {};
+    for (const e of its) for (const [k, o] of Object.entries(e.sym || {})) {
+      const c = (inp.cfg || {})[k]; if (c && c.to === 'roll' && n(c.val)) continue;
+      const cfgV = c ? n(p[k]) * n(c.val) : 0;
+      if (!(k in sbHas)) sbHas[k] = true;
+      const now = symCur[k] || { v: cfgV, type: 'phys' };
+      const gain = Math.floor(n(p[k]) / Math.max(1, n(o[0]))) * n(o[1]), type = o[2] === 'magic' ? 'magic' : 'phys';
+      if (gain <= 0) continue;
+      const alt = { ...args, physBonus: args.physBonus - (now.type === 'phys' ? now.v : 0) + (type === 'phys' ? gain : 0), magic: args.magic - (now.type === 'magic' ? now.v : 0) + (type === 'magic' ? gain : 0) };
+      if (run(alt).final <= run(args).final) continue;
+      args = alt;
+      // Détail : on retire la ligne de l'ancienne capacité d'objet, puis on nomme la nouvelle.
+      if (now.item) { if (now.type === 'phys') { m.phys -= now.added; m.by.phys = m.by.phys.filter((x) => x !== now.item); } else itemsUsed.splice(itemsUsed.indexOf(now.item), 1); }
+      let item, added = 0;
+      if (type === 'magic') { item = { name: e.name, t: '+ ' + gain + ' magiques (symboles)' + (sbHas[k] && cfgV ? ' au lieu de ' + cfgV + ' physiques' : '') }; if (sbHas[k]) { sb.dmg -= cfgV; sbHas[k] = false; } itemsUsed.push(item); }
+      else { added = gain - (sbHas[k] ? cfgV : 0); m.phys += added; item = { name: e.name, v: added }; m.by.phys.push(item); }
+      symCur[k] = { v: gain, type, item, added };
+    }
     let atk = run(args);
     const dealt = (r) => r.hit && (r.physical > 0 || r.magic > 0 || r.irreducible > 0);
     // Wilt (p. 95) : « your RESISTANCES are ignored. If you have no Resistances to ignore, add +2 IRREDUCIBLE DMG ».
@@ -319,7 +363,8 @@
       const blocked = Math.min(m.after, n(inp.armor) + barrier), left = m.after - blocked;
       after = { raw: m.after, blocked, final: inp.resPhys ? half(left) : left };
     }
-    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
+    for (const e of atk.iu) m.by.phys.push(e);
+    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, items: itemsUsed, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
   }
 
   function spellWithDisciplines(inp, sel) {
@@ -376,12 +421,15 @@
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
     if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
     if (barrier) used.push({ id: 'barrier', t: '+ 1 Armure' });
+    // Objets du personnage attaqué : réduction des dégâts physiques, Résistance ; 'dodge' = seulement s'il esquive.
+    const items = (inp.items || []).filter((e) => e && (e.when !== 'dodge' || (inp.dodge !== null && inp.dodge !== undefined)));
+    const iRed = items.reduce((t, e) => t + n(e.reduce), 0), iResP = items.some((e) => e.resPhys), iResM = items.some((e) => e.resMagic);
     const cst = (a) => n(a.cost.shield) + n(a.cost.book) + n(a.cost.burst);
     const abs = (inp.abilities || []).filter((a) => a && EFF.includes(a.eff) && a.cost && cst(a) > 0);
     const base = {
       roll: p.sum, rollBonus: n(inp.rollBonus) + dark + sitV, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
       armor: n(inp.armor) + barrier, physBonus: n(inp.physBonus), pierce: n(inp.pierce), magic: n(inp.magic), irreducible: n(inp.irr),
-      reduce: n(inp.reduce), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
+      reduce: n(inp.reduce) + iRed, resPhys: !!inp.resPhys || iResP, resMagic: !!inp.resMagic || iResM
     };
     const dealt = (r) => r.hit && (r.physical > 0 || r.magic > 0 || r.irreducible > 0);
     // Effets sur le personnage qui ajoutent des dégâts : Wilt puis Nemesis (p. 95).
@@ -420,7 +468,7 @@
     };
     visit(0);
     const spentAb = abs.map((a, i) => ({ ...a, times: best.times[i] })).filter((a) => a.times > 0);
-    return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name })) };
+    return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, items, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name })) };
   }
 
   const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };

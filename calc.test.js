@@ -470,3 +470,61 @@ test('Dégâts magiques et perce-armure des symboles ; Barrier sur vous', () => 
   assert.equal(R.atk.final, 3);
   assert.equal(R.atk.armorEff, 2);
 });
+
+// Capacités des objets équipés (cartes) : inp.items, chacune nommée dans le détail (m.by).
+test('objets : +1 dégât physique (COMBO SWORD) et éclat +2 au lieu de +1 (COMBO LONG SWORD)', () => {
+  // Jet 13 (blancs 6 + 7) contre 10 : écart 3 ; 1 éclat ; armure 2.
+  const base = { pool: W2, defense: 10, armor: 2, cfg: { burst: { val: 1, to: 'dmg' } } };
+  assert.equal(attackWithDisciplines(base, []).atk.final, 3 + 1 - 2);
+  const r = attackWithDisciplines({ ...base, items: [{ name: 'Long Sword', phys: 1 }, { name: 'Long Sword', sym: { burst: [1, 2, 'phys'] } }] }, []);
+  assert.equal(r.atk.final, 3 + 1 + 2 - 2);
+  assert.deepEqual(r.m.by.phys.map((e) => [e.name, e.v]), [['Long Sword', 1], ['Long Sword', 1]]);
+});
+
+test('objets : conditions tenaille, écart de plus de 2, Empower, sans réduction par l\'armure', () => {
+  const base = { pool: W2, defense: 10, armor: 2 };
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Marbas Threads', phys: 2, when: 'flank' }] }, []).atk.final, 1);
+  assert.equal(attackWithDisciplines({ ...base, sit: ['flank'], items: [{ name: 'Marbas Threads', phys: 2, when: 'flank' }] }, []).atk.final, 4 + 2 - 2);
+  // Morbid Leather : écart 3 > 2 → +2.
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Morbid Leather', phys: 2, when: 'margin2' }] }, []).atk.final, 3);
+  assert.equal(attackWithDisciplines({ ...base, defense: 11, items: [{ name: 'Morbid Leather', phys: 2, when: 'margin2' }] }, []).atk.final, 0);
+  // Loche Smasher : +1 perce-armure si un dé noir est lancé.
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Loche Smasher', pierce: 1, when: 'empower' }] }, []).atk.final, 1);
+  assert.equal(attackWithDisciplines({ ...base, pool: W2.concat({ c: 'black', f: 3 }), items: [{ name: 'Loche Smasher', pierce: 1, when: 'empower' }] }, []).atk.final, 2);
+  // Barbed Arrows : +3 seulement si l'armure n'a rien réduit.
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Barbed Arrows', phys: 3, when: 'noblock' }] }, []).atk.final, 1);
+  assert.equal(attackWithDisciplines({ ...base, armor: 0, items: [{ name: 'Barbed Arrows', phys: 3, when: 'noblock' }] }, []).atk.final, 6);
+  // Dégâts magiques d'un objet (Runed Silver Musket) : ignorent l'armure.
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Runed Silver Musket', magic: 10 }] }, []).atk.final, 11);
+});
+
+test('objets : capacité de symbole en dégâts magiques (Otherworldly, 2 livres : +2) préférée si elle fait plus', () => {
+  const base = { pool: W2, defense: 10, armor: 5, cfg: { book: { val: 1, to: 'dmg' } } };
+  // 2 livres : +2 physiques bloqués par l'armure 5 ; +2 magiques passent.
+  assert.equal(attackWithDisciplines(base, []).atk.final, 0);
+  assert.equal(attackWithDisciplines({ ...base, items: [{ name: 'Otherworldly', sym: { book: [2, 2, 'magic'] } }] }, []).atk.final, 2);
+});
+
+test('Défense : objets du personnage (réduction, Résistance) appliqués', () => {
+  const { enemyAttack } = require('./calc.js');
+  const base = { pool: W2, defense: 10, armor: 0 };
+  assert.equal(enemyAttack(base).atk.final, 3);
+  const r = enemyAttack({ ...base, items: [{ name: 'Ancient Fullplate', reduce: 4 }] });
+  assert.equal(r.atk.final, 0); assert.deepEqual(r.items.map((e) => e.name), ['Ancient Fullplate']);
+  assert.equal(enemyAttack({ ...base, items: [{ name: 'Hardcore Core', resPhys: true }] }).atk.final, 2);
+  // Too Many Belts : seulement si vous esquivez.
+  assert.equal(enemyAttack({ ...base, items: [{ name: 'Too Many Belts', reduce: 2, when: 'dodge' }] }).atk.final, 3);
+  assert.equal(enemyAttack({ ...base, dodge: 5, items: [{ name: 'Too Many Belts', reduce: 2, when: 'dodge' }] }).atk.final, 1);
+});
+
+test('objets : deux capacités sur le même symbole (deux Long Sword) : une seule compte', () => {
+  const base = { pool: W2, defense: 10, armor: 2, cfg: { burst: { val: 1, to: 'dmg' } } };
+  const two = [{ name: 'Long Sword', sym: { burst: [1, 2, 'phys'] } }, { name: 'Long Sword', sym: { burst: [1, 2, 'phys'] } }];
+  const r = attackWithDisciplines({ ...base, items: two }, []);
+  assert.equal(r.atk.final, 3 + 2 - 2);
+  assert.equal(r.m.by.phys.length, 1);
+  // La meilleure des deux (Elenian Edge +3) l'emporte, quel que soit l'ordre.
+  const r2 = attackWithDisciplines({ ...base, items: [two[0], { name: 'Elenian Edge', sym: { burst: [1, 3, 'phys'] } }] }, []);
+  assert.equal(r2.atk.final, 3 + 3 - 2);
+  assert.deepEqual(r2.m.by.phys.map((e) => [e.name, e.v]), [['Elenian Edge', 2]]);
+});

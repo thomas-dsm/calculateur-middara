@@ -417,3 +417,36 @@ test('FINESSE par arme : Dweller\'s Short Sword passe en vert avec Jack of All B
   // Sans Jack of All Blades : l'autre arme n'est pas LIGHT, la Short Sword reste rouge.
   assert.deepEqual(D.weaponFinesse(d, ITEMS, []).dice[0], ['red']);
 });
+
+// Capacités des cartes équipées qui changent une attaque (onglet Attaque) ou une attaque subie (onglet Défense).
+// COMBO (p. 89) : « If another Item with (Tag) is also equipped, the listed Ability may be used ».
+test('Capacités d\'objets : deux Long Sword, COMBO SWORD +1 et COMBO LONG SWORD éclat +2, appliqués seuls', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Long Sword'), 'weapons'), D.cardToItem(card('Long Sword'), 'weapons')] });
+  const fx = D.itemEffects(d, ITEMS, [], 'atk');
+  const auto = fx.filter((e) => e.mode === 'auto' && e.ok);
+  assert.equal(auto.length, 4);
+  assert.deepEqual(auto.map((e) => e.eff.phys || 0).reduce((a, b) => a + b), 2);
+  assert.deepEqual(auto.find((e) => e.eff.sym).eff.sym, { burst: [1, 2, 'phys'] });
+});
+
+test('Capacités d\'objets : une Long Sword seule ne remplit pas son COMBO', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Long Sword'), 'weapons')] });
+  const fx = D.itemEffects(d, ITEMS, [], 'atk');
+  assert.ok(fx.length >= 2);
+  assert.ok(fx.every((e) => !e.ok));
+});
+
+test('Capacités d\'objets : EXHAUST de la War Axe = bouton, Marbas Threads selon la tenaille', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('War Axe'), 'weapons')], armor: D.cardToItem(card('Marbas Threads'), 'armor') });
+  const fx = D.itemEffects(d, ITEMS, [], 'atk');
+  const axe = fx.find((e) => e.card === 'War Axe'), dress = fx.find((e) => e.card === 'Marbas Threads');
+  assert.equal(axe.mode, 'tog'); assert.deepEqual(axe.eff.sym, { book: [1, 1, 'phys'] });
+  assert.equal(dress.mode, 'auto'); assert.equal(dress.eff.when, 'flank');
+});
+
+test('Capacités d\'objets : armures de l\'onglet Défense (réduction, Cuirass)', () => {
+  const d = D.sanitizeDeck({ armor: D.cardToItem(card('Ancient Fullplate'), 'armor') });
+  const fx = D.itemEffects(d, ITEMS, [], 'def');
+  assert.equal(fx.length, 1); assert.equal(fx[0].mode, 'tog'); assert.equal(fx[0].eff.reduce, 4);
+  assert.deepEqual(D.itemEffects(d, ITEMS, [], 'atk'), []);
+});

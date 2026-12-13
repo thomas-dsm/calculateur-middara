@@ -305,6 +305,10 @@ main.full .resw{display:none}
         <p class="note" style="margin:0 0 4px">Dégâts ou bonus au jet pour chaque symbole obtenu. Réglez-les selon les capacités de votre arme.</p>
         <div id="syms"></div>
       </fieldset>
+      <fieldset id="ifxAtkF" hidden><legend>Capacités des objets équipés</legend>
+        <p class="note" style="margin:0 0 4px">Texte des cartes de la fiche (COMBO, PASSIVE, EXHAUST). Les capacités permanentes s'appliquent seules ; activez les autres pour cette attaque.</p>
+        <div id="ifxAtk"></div>
+      </fieldset>
       <fieldset><legend>Cible</legend>
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><span class="foepick"><select class="sel foelv" id="foeLvA" data-k="A" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></span></div>
         <div class="link" id="tgtLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="tgtSel" aria-label="Prendre la Défense et l'Armure d'un personnage"></select></div>
@@ -363,6 +367,10 @@ main.full .resw{display:none}
         <div class="row"><label for="dReduce">Réduction des dégâts physiques<small>carte « Reduce PHYSICAL DMG dealt to you by X », après l'armure</small></label><span class="step" data-for="dReduce"></span></div>
         <div class="row"><span style="flex:1">Votre Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="dResPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="dResMagic" aria-pressed="false">Magique</button></span></div>
         <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; Poison et Condemn agissent au début de votre tour, rappelés dans le détail</small></span><div class="fxbox" data-fx="def" data-side="target" data-list="dfx"></div></div>
+      </fieldset>
+      <fieldset id="ifxDefF" hidden><legend>Vos objets équipés</legend>
+        <p class="note" style="margin:0 0 4px">Armures et objets de la fiche qui réduisent les dégâts subis. Activez ceux qui s'appliquent à cette attaque.</p>
+        <div id="ifxDef"></div>
       </fieldset>
       <fieldset><legend>Autres dégâts de l'ennemi</legend>
         <div class="row"><label for="dPhys">Dégâts physiques en plus<small>passif de la carte (Merk Hound, Enslaved Spirit…)</small></label><span class="step" data-for="dPhys"></span></div>
@@ -463,7 +471,7 @@ main.full .resw{display:none}
   const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg', 'dRollBonus', 'dDefense', 'dDodgeUp', 'dArmor', 'dReduce', 'dPhys', 'dPierce', 'dMagic', 'dIrr'];
   const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv', defPool: 'addDef' };
   const blank = (name) => ({
-    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
+    name, view: 'atk', deck: MD.blankDeck(), ifx: {}, pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
     rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0,
     // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
@@ -484,6 +492,7 @@ main.full .resw{display:none}
     delete o.rollMod;
     for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit', 'dsit', 'dfx')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
+    if (!o.ifx || typeof o.ifx !== 'object' || Array.isArray(o.ifx)) o.ifx = {};
     o.deck = SAN(o.deck);
     return o;
   };
@@ -1161,6 +1170,39 @@ main.full .resw{display:none}
     if (!pg[lk].includes(s.value)) pg[lk].push(s.value);
     drawFx(); update();
   }, true);
+  // Capacités des cartes équipées (deck.js itemEffects) : appliquées seules, bouton Activer, ou valeur à saisir.
+  // L'état (pg.ifx) est remis à zéro à chaque nouvelle attaque.
+  const ifxList = (tab) => MD.itemEffects(SAN(pg.deck), IT, pg.disc, tab);
+  const ifxItems = (tab) => ifxList(tab).map((e) => MD.itemEffect(e, pg.ifx[e.id])).filter(Boolean);
+  const ifxSig = {};
+  function drawIfx(force) {
+    for (const [tab, box, fs] of [['atk', 'ifxAtk', 'ifxAtkF'], ['def', 'ifxDef', 'ifxDefF']]) {
+      const list = ifxList(tab), sig = list.map((e) => e.id + e.ok + e.t).join('|');
+      if (!force && ifxSig[tab] === sig) continue;
+      ifxSig[tab] = sig;
+      $(fs).hidden = !list.length;
+      $(box).innerHTML = list.map((e) => {
+        const v = pg.ifx[e.id];
+        const ctl = !e.ok ? '<span class="muted">COMBO non rempli</span>'
+          : e.mode === 'tog' ? '<button type="button" class="tg" data-ifx="' + e.id + '" aria-pressed="' + !!v + '">' + (v ? 'Activée' : 'Activer') + '</button>'
+          : e.mode === 'amt' ? '<span class="step"><button type="button" data-ifxd="' + e.id + '" data-d="-1" aria-label="moins">−</button><input data-ifxv="' + e.id + '" type="number" inputmode="numeric" min="0" max="' + e.max + '" aria-label="' + esc(e.card) + '" value="' + (+v || 0) + '"><button type="button" data-ifxd="' + e.id + '" data-d="1" aria-label="plus">+</button></span>'
+          : '<span class="muted">' + (e.eff && e.eff.when ? 'Selon l\'attaque' : 'Appliquée') + '</span>';
+        return '<div class="row"><span>' + esc(e.card) + '<small>' + esc(e.t) + '</small></span>' + ctl + '</div>';
+      }).join('');
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-ifx]');
+    if (t) { pg.ifx[t.dataset.ifx] = !pg.ifx[t.dataset.ifx]; drawIfx(true); update(); return; }
+    const d = e.target.closest('[data-ifxd]'); if (!d) return;
+    const inp = document.querySelector('[data-ifxv="' + d.dataset.ifxd + '"]');
+    const v = Math.max(0, Math.min(+inp.max || 99, (+inp.value || 0) + +d.dataset.d));
+    inp.value = v; pg.ifx[d.dataset.ifxd] = v; update();
+  });
+  document.addEventListener('input', (e) => {
+    const i = e.target.closest('[data-ifxv]'); if (!i) return;
+    pg.ifx[i.dataset.ifxv] = Math.max(0, Math.min(+i.max || 99, Math.trunc(+i.value || 0))); update();
+  });
   // Position (p. 21, 22, 43, 50) : bascules qui ajoutent ou retirent 1 au jet.
   function drawSit() {
     $('sit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-sit="' + s.id + '" aria-pressed="' + pg.sit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
@@ -1234,7 +1276,7 @@ main.full .resw{display:none}
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
-    drawDodge(); drawDDodge(); drawPages(); drawRes(); drawFx(); drawSit();
+    drawDodge(); drawDDodge(); drawPages(); drawRes(); drawFx(); drawSit(); drawIfx(true);
     drawDeck();
     show(['spl', 'def', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
   }
@@ -1273,7 +1315,7 @@ main.full .resw{display:none}
   const EFFN = { phys: 'physique', magic: 'magique', pierce: 'perce-armure', roll: 'au jet' };
   function defView() {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
-    const R = M.enemyAttack({ pool: pg.defPool, abilities, dodge: pg.dDodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx });
+    const R = M.enemyAttack({ pool: pg.defPool, abilities, dodge: pg.dDodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
     const r = R.atk, p = R.pool, missing = unset('defPool'), who = e ? e.name : 'L\'ennemi';
     const fe = (id) => R.fx.find((x) => x.id === id), fl = (id) => { const x = fe(id); return x ? li('dont ' + x.name + ' (vous)', x.t) : ''; };
     $('defTally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
@@ -1296,6 +1338,7 @@ main.full .resw{display:none}
       rows += li('Écart', '+ ' + r.margin) + (R.sym.phys ? li('Symboles aux dégâts physiques', '+ ' + R.sym.phys) : '') + (num('dPhys') ? li('Dégâts physiques en plus', sg(num('dPhys'))) : '')
         + li('Votre armure ' + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure ' + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
         + (r.reduced ? li('Réduction des dégâts physiques', '− ' + r.reduced) : '')
+        + R.items.map((x) => li('dont ' + esc(x.name), x.reduce ? (x.reduce > 99 ? 'ignore les dégâts physiques' : '− ' + x.reduce + ' physiques') : x.resPhys ? 'Résistance physique' : 'Résistance magique')).join('')
         + (r.magic ? li('Magiques' + (R.sym.magic ? ' (dont symboles ' + R.sym.magic + ')' : ''), '+ ' + r.magic) : '') + (r.resist ? li('Votre Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
         + fl('wilt') + fl('nemesis') + li('Dégâts subis', r.final, 'tot');
     }
@@ -1307,10 +1350,11 @@ main.full .resw{display:none}
   function update() {
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
     if (pg.view === 'gls') { save(); return; }
+    drawIfx();
     const tok = $('tok');
     let big, verdict, note, rows, cls;
     if (pg.view === 'atk') {
-      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
+      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('atk') }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
       const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li('dont ' + e.name + ' (' + (id === 'vow' ? 'vous' : 'cible') + ')', e.t) : ''; };
       const arm = num('armor') + (fe('barrier') ? 1 : 0);
@@ -1323,6 +1367,8 @@ main.full .resw{display:none}
       note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
       if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
       if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
+      const selfIt = ifxList('atk').filter((e) => e.self && e.ok).reduce((t, e) => t + Math.min(e.max, +pg.ifx[e.id] || 0), 0);
+      if (selfIt) note += ' Unholy Chains : vous vous infligez ' + selfIt + ' dégâts irréductibles.';
       if (af) note += ' Blot out the Sun : ' + pl(af.final, 'dégât') + ' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).';
       rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li('Autre bonus / malus', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
         + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
@@ -1330,6 +1376,7 @@ main.full .resw{display:none}
         rows += li('Écart', '+ ' + r.margin) + (sb.dmg ? li('Symboles aux dégâts', '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li('Dégâts physiques en plus', sg(num('physBonus'))) : '')
           + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
           + (r.magic ? li('Magiques', '+ ' + r.magic) : '') + (r.resist ? li('Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
+          + R.items.map((e) => li(esc(e.name), e.t)).join('')
           + fl('wilt') + fl('nemesis') + fl('vow')
           + li(af ? 'Dégâts de l\'attaque' : 'Dégâts finaux', r.final, 'tot');
       }
@@ -1410,6 +1457,8 @@ main.full .resw{display:none}
     if (pg.view === 'def') {
       for (const d of pg.defPool) d.f = null;
       pg.dDodge = null; pg.dsit = [];
+      for (const e of ifxList('def')) delete pg.ifx[e.id];
+      drawIfx(true);
       for (const id of ['dRollBonus', 'dPhys', 'dMagic', 'dIrr']) $(id).value = 0;
       drawPool('defPool'); drawDDodge(); drawSit(); update(); return;
     }
@@ -1418,6 +1467,8 @@ main.full .resw{display:none}
       pg.dodge = null;
       for (const id of ['rollBonus', 'physBonus', 'magic', 'irr']) $(id).value = 0;
       pg.sit = []; drawSit();
+      for (const e of ifxList('atk')) delete pg.ifx[e.id];
+      drawIfx(true);
       drawPool('pool'); drawDodge();
       for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'atk') d.on = false;
       drawDisc();
