@@ -64,6 +64,9 @@ Depuis l'onglet Deck, « Calculer une attaque » charge les armes (dés, perce-a
 Liens avec le calcul : l'onglet Attaque reprend les dés de toutes les armes équipées (« Make an Attack using your equipped Weapon(s) Combat Dice »), la somme de leur perce-armure et, pour chaque symbole, la meilleure valeur des deux armes : un symbole ne se dépense qu'une fois (« Nightingale may only spend each Symbol rolled on the Combat Dice once », exemple d'attaque p. 45) ; l'onglet Sort reprend le dé d'incantation ; la cible peut prendre la Défense et l'Armure du personnage d'une autre page.
 Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `deck.js`). L'import crée une nouvelle page ; les disciplines sont retrouvées par id ou par nom, les autres sont gardées dans « Autres disciplines ».
 
+### Position (p. 21, 22, 43, 50)
+Les anciens compteurs « Bonus / malus permanent » et « de cette attaque » sont remplacés par les causes du livre, en bascules remises à zéro à chaque attaque : terrain gênant (Hindering, p. 21) −1, allié sur la ligne de vue (p. 43) −1, plus haut que la cible (Elevation, p. 22) +1, prise en tenaille (Flanking, p. 50) +1. Hindering et allié ne comptent qu'une fois chacun et se cumulent (−2 au plus). Il reste un compteur « Autre bonus / malus » pour une capacité de carte non gérée ailleurs ; l'ancien bonus permanent d'une page y est reporté au chargement. Darkness est dans les effets.
+
 ### Effets (p. 95)
 Deux sélecteurs « Effets » : effets sur vous sous les bonus / malus, effets sur la cible dans le cadre Cible (onglets Attaque et Sort). La liste (`pg.fx`) est commune aux deux onglets et gardée d'une attaque à l'autre.
 - Darkness sur vous : « You have -1 to Attack rolls » → −1 au jet. Darkness sur la cible : « You may not DODGE » → esquive annulée.

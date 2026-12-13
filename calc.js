@@ -232,6 +232,19 @@
     return best;
   }
 
+  // Position au moment de l'attaque : bonus / malus au jet (livre V1.2).
+  //   p. 21 « Attacks made through or into Hindering Terrain get -1 TO THE ATK ROLL » (une seule fois) ;
+  //   p. 43 « Allies do not block Line of Sight, but give a -1 TO THE ATK ROLL made through them » (une seule fois, cumulable avec Hindering) ;
+  //   p. 22 « A figure who is at a higher Elevation than a target they are Attacking Gains +1 to all Attack rolls » ;
+  //   p. 50 « Figures making a Attack against a target they are Flanking Gain +1 TO THE ATK ROLL ».
+  const SITUATIONS = [
+    { id: 'hind', name: 'Terrain gênant (Hindering)', short: 'Terrain gênant', v: -1, p: 21 },
+    { id: 'ally', name: 'Tir à travers un allié', short: 'À travers un allié', v: -1, p: 43 },
+    { id: 'high', name: 'Plus haut que la cible (Elevation)', short: 'Plus haut', v: 1, p: 22 },
+    { id: 'flank', name: 'Prise en tenaille (Flanking)', short: 'Tenaille', v: 1, p: 50 }
+  ];
+  const situationRoll = (sit) => SITUATIONS.filter((s) => (sit || []).includes(s.id)).map((s) => ({ id: s.id, name: s.name, v: s.v }));
+
   function attackWithDisciplines(inp, sel) {
     let pool = (inp.pool || []).map((d) => ({ ...d }));
     const pre = readPool(pool);
@@ -268,11 +281,12 @@
     if (fx.has('t_darkness') && dodgeFace && !dodgeFace.skull && dodgeFace.shield) used.push({ id: 't_darkness', t: 'esquive annulée' });
     const dodge = m.ignoreDodge || fx.has('t_darkness') || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
     // Darkness sur l'attaquant (p. 95) : « You have -1 to Attack rolls ». Barrier sur la cible : « +1 [Armure] ».
+    const sit = situationRoll(inp.sit), sitV = sit.reduce((t, s) => t + s.v, 0);
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
     if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
     if (barrier && !m.ignoreArmor) used.push({ id: 'barrier', t: '+ 1 Armure' });
     let args = {
-      roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll + dark, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
+      roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll + dark + sitV, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
       armor: m.ignoreArmor ? 0 : n(inp.armor) + barrier, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: inp.pierce, magic: inp.magic, irreducible: n(inp.irr), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
     };
     const run = (a) => {
@@ -292,7 +306,7 @@
       const b = plusTwo(args, run, atk);
       if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: 'irréductibles' }[b.type] }); }
     }
-    return { atk, pool: p, sb, m, dodge, rolled: pre.sum, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
+    return { atk, pool: p, sb, m, dodge, rolled: pre.sum, sit, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
   }
 
   function spellWithDisciplines(inp, sel) {
@@ -325,7 +339,7 @@
     return { spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
   }
 
-  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines };
+  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraCalc = api;
 })(this);

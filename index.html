@@ -136,6 +136,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .fxc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer;text-align:left}
 .fxc small{display:inline;font-weight:400;color:var(--soft);font-size:13px}
 .fxc b{color:var(--gold);font-size:14px}
+.sit-tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sit-tg .tg{flex:1 1 140px;min-width:0;padding:4px 8px}
 .sel{height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 8px;margin-left:8px}
 .lab{display:flex;align-items:center;white-space:nowrap;flex:1 0 auto}
 .lab svg{flex:none}
@@ -287,8 +289,8 @@ main.full .resw{display:none}
         <div class="pool" id="pool"></div>
         <div class="add" id="add" data-p="pool"><span>Ajouter un dé : touchez sa couleur, puis la face obtenue</span></div>
         <div class="tally" id="tally"></div>
-        <div class="row"><label for="rollMod">Bonus / malus permanent au jet<small>effets qui durent ; gardé d'une attaque à l'autre</small></label><span class="step" data-for="rollMod" data-neg="1"></span></div>
-        <div class="row"><label for="rollBonus">Bonus / malus de cette attaque<small>−1 par terrain gênant ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
+        <div class="row" style="display:block"><span>Position pour cette attaque<small>terrain gênant (Hindering) p. 21 et allié sur la ligne de vue p. 43 : −1 chacun ; plus haut que la cible (Elevation) p. 22 et prise en tenaille (Flanking) p. 50 : +1 chacun ; remis à zéro à chaque attaque</small></span><div class="sit-tg" id="sit"></div></div>
+        <div class="row"><label for="rollBonus">Autre bonus / malus au jet<small>capacité d'une carte non gérée ailleurs (par exemple Master Work) ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
         <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; gardés d'une attaque à l'autre, touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="self"></div></div>
       </fieldset>
       <fieldset><legend>Valeur des symboles</legend>
@@ -422,10 +424,10 @@ main.full .resw{display:none}
   };
   const SYM = [['shield', 'Bouclier'], ['burst', 'Éclat'], ['book', 'Livre']];
 
-  const FIELDS = ['rollMod', 'rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg'];
+  const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg'];
   const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv' };
   const blank = (name) => ({
-    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [],
+    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
     rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0
   });
@@ -440,7 +442,9 @@ main.full .resw{display:none}
     const b = blank('Page ' + (i + 1));
     const o = { ...b, ...(pg || {}) };
     o.cfg = { ...b.cfg, ...(o.cfg || {}) };
-    for (const k of Object.keys(POOLS).concat('disc', 'fx')) if (!Array.isArray(o[k])) o[k] = [];
+    if (o.rollMod) { o.rollBonus = (parseInt(o.rollBonus, 10) || 0) + (parseInt(o.rollMod, 10) || 0); }
+    delete o.rollMod;
+    for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
     o.deck = SAN(o.deck);
     return o;
@@ -1054,6 +1058,15 @@ main.full .resw{display:none}
     if (!pg.fx.includes(s.value)) pg.fx.push(s.value);
     drawFx(); update();
   }, true);
+  // Position (p. 21, 22, 43, 50) : bascules qui ajoutent ou retirent 1 au jet.
+  function drawSit() {
+    $('sit').innerHTML = M.SITUATIONS.map((s) => '<button type="button" class="tg" data-sit="' + s.id + '" aria-pressed="' + pg.sit.includes(s.id) + '" title="' + s.name + ' (livre p. ' + s.p + ')">' + s.short + ' ' + (s.v > 0 ? '+' : '−') + Math.abs(s.v) + '</button>').join('');
+  }
+  $('sit').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sit]'); if (!b) return;
+    const id = b.dataset.sit; pg.sit = pg.sit.includes(id) ? pg.sit.filter((x) => x !== id) : pg.sit.concat(id);
+    drawSit(); update();
+  });
   function drawRes() {
     for (const b of document.querySelectorAll('[data-res]')) {
       const on = !!pg[b.dataset.res];
@@ -1112,7 +1125,7 @@ main.full .resw{display:none}
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
-    drawDodge(); drawPages(); drawRes(); drawFx();
+    drawDodge(); drawPages(); drawRes(); drawFx(); drawSit();
     drawDeck();
     show(['spl', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
   }
@@ -1152,7 +1165,7 @@ main.full .resw{display:none}
     const tok = $('tok');
     let big, verdict, note, rows, cls;
     if (pg.view === 'atk') {
-      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
+      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
       const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li('dont ' + e.name + ' (' + (id === 'vow' ? 'vous' : 'cible') + ')', e.t) : ''; };
       const arm = num('armor') + (fe('barrier') ? 1 : 0);
@@ -1164,7 +1177,7 @@ main.full .resw{display:none}
       note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
       if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
       if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
-      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + (num('rollMod') ? li('Bonus / malus permanent', sg(num('rollMod'))) : '') + (num('rollBonus') ? li('Bonus / malus de l\'attaque', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
+      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li('Autre bonus / malus', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
         + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
       if (r.hit) {
         rows += li('Écart', '+ ' + r.margin) + (sb.dmg ? li('Symboles aux dégâts', '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li('Dégâts physiques en plus', sg(num('physBonus'))) : '')
@@ -1242,6 +1255,7 @@ main.full .resw{display:none}
       for (const d of pg.pool) d.f = null;
       pg.dodge = null;
       for (const id of ['rollBonus', 'physBonus', 'magic', 'irr']) $(id).value = 0;
+      pg.sit = []; drawSit();
       drawPool('pool'); drawDodge();
       for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'atk') d.on = false;
       drawDisc();

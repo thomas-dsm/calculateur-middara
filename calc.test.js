@@ -380,3 +380,14 @@ test("Poison et Condemn (p. 95, STATUS) : effets de début de tour, sans effet s
     assert.equal(spellWithDisciplines({ force: 6, castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 0 }], spellDmg: 3, fx: [id] }, []).damage, 3);
   }
 });
+
+test("Position (p. 21, 22, 43, 50) : terrain gênant −1, allié −1, plus haut +1, tenaille +1", () => {
+  const { SITUATIONS } = require('./calc.js');
+  assert.deepEqual(SITUATIONS.map((s) => [s.id, s.v]), [['hind', -1], ['ally', -1], ['high', 1], ['flank', 1]]);
+  const base = { pool: W2, defense: 13 };
+  assert.equal(attackWithDisciplines({ ...base, sit: ['hind'] }, []).atk.total, 12);
+  // Terrain gênant et allié se cumulent : −2 au plus (p. 43).
+  assert.equal(attackWithDisciplines({ ...base, sit: ['hind', 'ally'] }, []).atk.total, 11);
+  const r = attackWithDisciplines({ ...base, sit: ['high', 'flank'], rollBonus: 1 }, []);
+  assert.equal(r.atk.total, 16); assert.deepEqual(r.sit.map((s) => s.v), [1, 1]);
+});
