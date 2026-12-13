@@ -478,3 +478,18 @@ test('aventuriers de l\'histoire : rangés dans l\'ordre où ils rejoignent le g
   assert.deepEqual(st.map((a) => a.um), [9, 13, 19, 25, 40, 44, 45]);
   assert.deepEqual(st.map((a) => a.ch), ['2', '2', '3', '3', '4', '4', '4']);
 });
+
+// « COMBO: LIGHT — BACKSTAB » (Iridium Dagger, Thief Dagger, Katar…) : BACKSTAB (p. 92) donne +3 dégâts physiques
+// en prise en tenaille ; c'est un tag, il ne se cumule pas entre deux armes.
+test('Capacités d\'objets : BACKSTAB des dagues, selon la tenaille, une seule fois', () => {
+  const two = D.sanitizeDeck({ weapons: [D.cardToItem(card('Iridium Dagger'), 'weapons'), D.cardToItem(card('Thief Dagger'), 'weapons')] });
+  const bs = D.itemEffects(two, ITEMS, [], 'atk').filter((e) => /BACKSTAB/.test(e.card));
+  assert.equal(bs.length, 1);
+  assert.equal(bs[0].ok, true); assert.equal(bs[0].mode, 'auto');
+  assert.deepEqual(bs[0].eff, { phys: 3, when: 'flank' });
+  assert.deepEqual(D.itemEffect(bs[0], undefined), { name: 'Iridium Dagger (BACKSTAB)', phys: 3, when: 'flank' });
+  // Seule, la dague n'a pas d'autre objet LIGHT : COMBO non rempli.
+  const one = D.sanitizeDeck({ weapons: [D.cardToItem(card('Iridium Dagger'), 'weapons')] });
+  const b1 = D.itemEffects(one, ITEMS, [], 'atk').filter((e) => /BACKSTAB/.test(e.card));
+  assert.equal(b1.length, 1); assert.equal(b1[0].ok, false);
+});

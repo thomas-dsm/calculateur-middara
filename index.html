@@ -70,6 +70,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .sum li span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sum li.wrap span:last-child{white-space:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
 .sum li.wrap span:first-child{flex:none}
+.sum svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px;margin-right:1px}
+.sum .sy{white-space:nowrap;color:var(--gold)}
 .dsq{display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--dc);border:1px solid rgba(0,0,0,.45);vertical-align:-2px;margin:0 1px}
 .dsqs{white-space:nowrap;flex:none}
 .sum li.tot{border-bottom:0;font-size:18px}
@@ -136,6 +138,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .fxc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer;text-align:left}
 .fxc small{display:inline;font-weight:400;color:var(--soft);font-size:13px}
 .fxc b{color:var(--gold);font-size:14px}
+.fxn{cursor:default;flex-wrap:wrap}
+.fxn .step button{width:36px;height:36px;font-size:18px}
+.fxn .step button:disabled{opacity:.4;cursor:default}
+.fxn .fxk{display:inline-flex;align-items:center;justify-content:center;width:40px;height:36px;border:1px solid var(--edge);border-inline:0;background:var(--panel);color:var(--ink);font:700 18px Cinzel,serif}
+.fxx{border:0;background:none;padding:0 4px;min-height:36px;cursor:pointer}
 .sit-tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sit-tg .tg{flex:1 1 140px;min-width:0;padding:4px 8px}
 .sel{height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 8px;margin-left:8px}
@@ -310,7 +317,7 @@ main.full .resw{display:none}
         <div class="tally" id="tally"></div>
         <div class="row" style="display:block"><span>Position pour cette attaque<small>terrain gênant (Hindering) p. 21 et allié sur la ligne de vue p. 43 : −1 chacun ; plus haut que la cible (Elevation) p. 22 et prise en tenaille (Flanking) p. 50 : +1 chacun ; remis à zéro à chaque attaque</small></span><div class="sit-tg" id="sit"></div></div>
         <div class="row"><label for="rollBonus">Autre bonus / malus au jet<small>capacité d'une carte non gérée ailleurs (par exemple Master Work) ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
-        <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; gardés d'une attaque à l'autre, touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="self"></div></div>
+        <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; gardés d'une attaque à l'autre, touchez un effet pour le retirer ; jetons Vow : 5 au plus, +2 dégâts chacun</small></span><div class="fxbox" data-fx="atk" data-side="self"></div></div>
       </fieldset>
       <fieldset><legend>Valeur des symboles</legend>
         <p class="note" style="margin:0 0 4px">Dégâts ou bonus au jet pour chaque symbole obtenu. Réglez-les selon les capacités de votre arme.</p>
@@ -359,7 +366,7 @@ main.full .resw{display:none}
       <fieldset><legend>Effet</legend>
         <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
         <div class="row"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
-        <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>le jeton Vow ajoute +2 dégâts au sort (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="self"></div></div>
+        <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>chaque jeton Vow ajoute +2 dégâts au sort, 5 jetons au plus (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="self"></div></div>
       </fieldset>
     </section>
     <section class="view" id="v-def" hidden>
@@ -371,7 +378,7 @@ main.full .resw{display:none}
         <div class="row" style="display:block"><span>Symboles de l'ennemi (Symbol Abilities)<small>dépensés tout seuls pour faire le plus de dégâts possible, chaque symbole une seule fois (livre p. 57 et 60)</small></span><div id="defSyms"></div></div>
         <div class="row" style="display:block"><span>Position de l'ennemi<small>terrain gênant (Hindering) p. 21 et allié sur la ligne de vue p. 43 : −1 chacun ; plus haut que vous (Elevation) p. 22 et prise en tenaille (Flanking) p. 50 : +1 chacun ; remis à zéro à chaque attaque</small></span><div class="sit-tg" id="dsit"></div></div>
         <div class="row"><label for="dRollBonus">Autre bonus / malus à son jet<small>capacité de la carte non gérée ailleurs (Hive Mind…) ; remis à 0 à chaque attaque</small></label><span class="step" data-for="dRollBonus" data-neg="1"></span></div>
-        <div class="row" style="display:block"><span>Effets sur l'ennemi (Effects)<small>appliqués au calcul (livre p. 95) ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="def" data-side="self" data-list="dfx"></div></div>
+        <div class="row" style="display:block"><span>Effets sur l'ennemi (Effects)<small>appliqués au calcul (livre p. 95) ; touchez un effet pour le retirer ; jetons Vow : l'ennemi les dépense tous quand il touche</small></span><div class="fxbox" data-fx="def" data-side="self" data-list="dfx"></div></div>
       </fieldset>
       <fieldset><legend>Vous (cible)</legend>
         <div class="link" id="defLink" hidden></div>
@@ -1223,11 +1230,24 @@ main.full .resw{display:none}
       const on = list.filter((e) => pg[lk].includes(e.id)), off = list.filter((e) => !pg[lk].includes(e.id));
       const who = lk === 'dfx' ? { self: T('ennemi'), target: T('vous') } : SIDE;
       const grp = (side, lab) => { const o = off.filter((e) => e.on === side); return o.length ? '<optgroup label="' + lab + '">' + o.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') + '</optgroup>' : ''; };
-      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxl="' + lk + '" data-fxrm="' + e.id + T('" aria-label="Retirer ') + e.name + ' (' + who[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
+      // Jeton qui se cumule (Vow, Limit 5) : compteur − n + dans la puce, ✕ retire tous les jetons.
+      const chip = (e) => {
+        if (!e.max) return '<button type="button" class="fxc" data-fxl="' + lk + '" data-fxrm="' + e.id + T('" aria-label="Retirer ') + e.name + ' (' + who[e.on] + ')">' + e.name + ' <small>' + e.t + '</small> <b aria-hidden="true">✕</b></button>';
+        const k = pg[lk].filter((id) => id === e.id).length;
+        return '<span class="fxc fxn">' + e.name + ' <small>' + e.t + '</small><span class="step"><button type="button" data-fxl="' + lk + '" data-fxn="' + e.id + '" data-d="-1" aria-label="' + T('Un jeton de moins') + '">−</button><span class="fxk" aria-live="polite">' + k + '</span><button type="button" data-fxl="' + lk + '" data-fxn="' + e.id + '" data-d="1" aria-label="' + T('Un jeton de plus') + '"' + (k >= e.max ? ' disabled' : '') + '>+</button></span><button type="button" class="fxx" data-fxl="' + lk + '" data-fxrm="' + e.id + T('" aria-label="Retirer ') + e.name + ' (' + who[e.on] + ')"><b aria-hidden="true">✕</b></button></span>';
+      };
+      box.innerHTML = on.map(chip).join('')
         + (off.length ? T('<select class="sel" data-fxadd aria-label="Ajouter un effet"><option value="">+ Ajouter un effet…</option>') + (side ? off.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') : grp('self', T('Sur vous')) + grp('target', T('Sur la cible'))) + '</select>' : '');
     }
   }
   document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-fxn]');
+    if (c) {
+      const lk = c.dataset.fxl || 'fx', id = c.dataset.fxn, mx = (M.EFFECTS.find((x) => x.id === id) || {}).max || 1, k = pg[lk].filter((x) => x === id).length;
+      if (+c.dataset.d > 0 && k < mx) pg[lk].push(id);
+      else if (+c.dataset.d < 0) { if (k > 1) pg[lk].splice(pg[lk].lastIndexOf(id), 1); else pg[lk] = pg[lk].filter((x) => x !== id); }
+      drawFx(); update(); return;
+    }
     const b = e.target.closest('[data-fxrm]'); if (!b) return;
     const lk = b.dataset.fxl || 'fx'; pg[lk] = pg[lk].filter((id) => id !== b.dataset.fxrm); drawFx(); update();
   });
@@ -1397,23 +1417,24 @@ main.full .resw{display:none}
     let note = none ? T('Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.') : missing ? T('Choisissez la face de chaque dé.')
       : r.autoMiss ? T('Le crâne du dé noir de l\'ennemi rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre votre Défense ') + r.def + '.' : r.final ? T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur votre carte.') : T('Votre armure absorbe tout.');
     if (!none && !missing && r.counter) note += T(' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).');
-    const used = R.used.map((a) => (a.times > 1 ? a.times + ' × ' : '') + SYMI2(a.cost) + ' ' + esc(a.t)).join(' · ');
+    // Une ligne par capacité de symbole dépensée, à sa place dans le calcul, comme les sources de l'onglet Attaque.
+    const symRows = (eff, f) => R.used.filter((a) => a.eff === eff).map((a) => li(T('Symboles ') + (a.times > 1 ? a.times + ' × ' : '') + '<span class="sy">' + SYMI2(a.cost) + '</span>', f(a.times * n0(a.v)))).join('');
+    const n0 = (v) => +v || 0;
     const left = { shield: p.shield, book: p.book, burst: p.burst };
     for (const a of R.used) for (const k of Object.keys(left)) left[k] -= a.times * (a.cost[k] || 0);
     const fu = abilities.filter((a) => a.eff === 'other' && !/\*/.test(a.t) && Object.keys(left).every((k) => left[k] >= a.cost[k]));
     const arm = num('dArmor') + (fe('barrier') ? 1 : 0);
-    let rows = li(T('Dés de ') + esc(who), p.sum) + (fe('courage') ? li(T('Courage (ennemi)'), fe('courage').t) : '') + (R.sym.roll ? li(T('Symboles au jet'), sg(R.sym.roll)) : '')
+    let rows = li(T('Dés de ') + esc(who), p.sum) + (fe('courage') ? li(T('Courage (ennemi)'), fe('courage').t) : '') + symRows('roll', sg)
       + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li(T('Autre bonus / malus'), sg(num('dRollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (ennemi)'), '− 1') : '') + li(T('Jet de l\'ennemi'), r.total, 'tot')
       + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
     if (r.hit) {
-      rows += li(T('Écart'), '+ ' + r.margin) + (R.sym.phys ? li(T('Symboles aux dégâts physiques'), '+ ' + R.sym.phys) : '') + (num('dPhys') ? li(T('Dégâts physiques en plus'), sg(num('dPhys'))) : '')
+      rows += li(T('Écart'), '+ ' + r.margin) + symRows('phys', (v) => '+ ' + v) + symRows('pierce', (v) => '+ ' + v + T(' perce-armure')) + (num('dPhys') ? li(T('Dégâts physiques en plus'), sg(num('dPhys'))) : '')
         + li(T('Votre armure ') + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure ') + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
         + (r.reduced ? li(T('Réduction des dégâts physiques'), '− ' + r.reduced) : '')
         + R.items.map((x) => li(T('dont ') + esc(x.name), x.reduce ? (x.reduce > 99 ? T('ignore les dégâts physiques') : '− ' + x.reduce + T(' physiques')) : x.resPhys ? T('Résistance physique') : T('Résistance magique'))).join('')
-        + (r.magic ? li(T('Magiques') + (R.sym.magic ? T(' (dont symboles ') + R.sym.magic + ')' : ''), '+ ' + r.magic) : '') + (r.resist ? li(T('Votre Résistance (moitié, arrondi au-dessus)'), '− ' + r.resist) : '') + (r.irreducible ? li(T('Irréductibles'), '+ ' + r.irreducible) : '')
-        + fl('wilt') + fl('nemesis') + li(T('Dégâts subis'), r.final, 'tot');
+        + (r.magic ? symRows('magic', (v) => '+ ' + v + T(' magiques')) + li(T('Magiques'), '+ ' + r.magic) : '') + (r.resist ? li(T('Votre Résistance (moitié, arrondi au-dessus)'), '− ' + r.resist) : '') + (r.irreducible ? li(T('Irréductibles'), '+ ' + r.irreducible) : '')
+        + fl('wilt') + fl('nemesis') + (fe('vow') ? li(T('dont ') + fe('vow').name + T(' (ennemi)'), fe('vow').t) : '') + li(T('Dégâts subis'), r.final, 'tot');
     }
-    if (used) rows += li(T('Symboles dépensés (le plus de dégâts, p. 57)'), used, 'wrap');
     if (r.hit && fu.length) rows += li(T('Symboles restants : capacités FU possibles'), fu.map((a) => SYMI2(a.cost) + ' ' + esc(a.t)).join(' · '), 'wrap');
     return { big, cls, verdict, note, rows };
   }

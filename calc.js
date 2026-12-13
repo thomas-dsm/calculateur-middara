@@ -216,7 +216,9 @@
   const EFFECTS = [
     { id: 'darkness', name: 'Darkness', on: 'self', tabs: ['atk', 'def'], t: T('−1 au jet d\'attaque') },
     { id: 'courage', name: 'Courage', on: 'self', tabs: ['atk', 'def'], t: T('+1 bouclier et +1 livre à l\'attaque') },
-    { id: 'vow', name: T('Vow (jeton)'), on: 'self', tabs: ['atk', 'spl'], t: T('+2 dégâts d\'un type déjà infligé') },
+    // Vow est un jeton d'aptitude (Table 4) : « (Limit 5) », il se cumule (max) ; la règle « 1 of any given type »
+    // de la p. 70 ne vise que les Effets. Dans la liste fx, l'id est répété une fois par jeton.
+    { id: 'vow', name: T('Vow (jeton)'), on: 'self', tabs: ['atk', 'spl', 'def'], max: 5, t: T('+2 dégâts d\'un type déjà infligé, par jeton') },
     { id: 't_darkness', name: 'Darkness', on: 'target', tabs: ['atk', 'def'], t: T('la cible ne peut pas esquiver') },
     { id: 'barrier', name: 'Barrier', on: 'target', tabs: ['atk', 'def'], t: T('+1 Armure') },
     { id: 'wilt', name: 'Wilt', on: 'target', tabs: ['atk', 'spl', 'def'], t: T('Résistances ignorées ; sans Résistance, +2 dégâts irréductibles') },
@@ -237,6 +239,20 @@
       if (!best || r.final > best.r.final) best = { type, a, r };
     }
     return best;
+  }
+  // Nombre de jetons d'un effet dans la liste fx (1 pour un Effet, jusqu'à max pour Vow).
+  const fxCount = (list, id) => Math.min((EF[id] && EF[id].max) || 1, (list || []).filter((x) => x === id).length);
+  const TYPE_FR = { phys: T('physiques'), magic: T('magiques'), irr: T('irréductibles') };
+  // Nemesis (1 jeton) puis Vow (n jetons) : chaque jeton ajoute +2 au type qui donne le plus de dégâts finaux.
+  function plusTwoAll(args, run, cur, ok, list, used) {
+    for (const id of ['nemesis', 'vow']) {
+      const k = fxCount(list, id); if (!k || !ok(cur)) continue;
+      const add = {};
+      for (let i = 0; i < k; i++) { const b = plusTwo(args, run, cur); if (!b) break; args = b.a; cur = b.r; add[b.type] = (add[b.type] || 0) + 2; }
+      const types = Object.keys(add); if (!types.length) continue;
+      used.push({ id, n: k, type: types[0], t: types.map((t) => '+ ' + add[t] + ' ' + TYPE_FR[t]).join(', ') });
+    }
+    return { args, cur };
   }
 
   // Position au moment de l'attaque : bonus / malus au jet (livre V1.2).
@@ -352,11 +368,7 @@
       else { args = { ...args, irreducible: args.irreducible + 2 }; used.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
       atk = run(args);
     }
-    for (const id of ['nemesis', 'vow']) {
-      if (!fx.has(id) || !dealt(atk)) continue;
-      const b = plusTwo(args, run, atk);
-      if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: T('irréductibles') }[b.type] }); }
-    }
+    ({ args, cur: atk } = plusTwoAll(args, run, atk, dealt, inp.fx, used));
     // Dégâts physiques infligés à part après l'attaque (Blot out the Sun) : l'armure de la cible les réduit à
     // nouveau, sans le perce-armure de l'attaque, puis la Résistance physique (moitié, arrondi au-dessus).
     let after = null;
@@ -365,7 +377,7 @@
       after = { raw: m.after, blocked, final: inp.resPhys ? half(left) : left };
     }
     for (const e of atk.iu) m.by.phys.push(e);
-    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, items: itemsUsed, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
+    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, items: itemsUsed, fx: used.map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
   }
 
   function spellWithDisciplines(inp, sel) {
@@ -399,14 +411,10 @@
       else { a = { ...a, irreducible: 2 }; used.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
       r = run(a);
     }
-    for (const id of ['nemesis', 'vow']) {
-      if (!fx.has(id) || !(r.final > 0)) continue;
-      const b = plusTwo(a, run, r);
-      if (b) { a = b.a; r = b.r; used.push({ id, type: b.type, t: '+ 2 ' + (b.type === 'magic' ? 'magiques' : T('irréductibles')) }); }
-    }
+    ({ args: a, cur: r } = plusTwoAll(a, run, r, (x) => x.final > 0, inp.fx, used));
     const damage = r.final;
     if (staff) staff.final = inp.resMagic && !fx.has('wilt') ? half(staff.raw) : staff.raw;
-    return { staff, spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
+    return { staff, spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
   }
 
   // ---------- Défense : un ennemi attaque le personnage (livre V1.2 p. 41) ----------
@@ -452,10 +460,8 @@
         else { x = { ...x, irreducible: x.irreducible + 2 }; u.push({ id: 'wilt', t: T('+ 2 irréductibles') }); }
         r = computeAttack(x);
       }
-      if (fx.has('nemesis') && dealt(r)) {
-        const b = plusTwo(x, computeAttack, r);
-        if (b) { r = b.r; u.push({ id: 'nemesis', type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: T('irréductibles') }[b.type] }); }
-      }
+      // Nemesis sur vous, Vow sur l'ennemi (« he will spend all Vow tokens he has »).
+      ({ cur: r } = plusTwoAll(x, computeAttack, r, dealt, inp.fx, u));
       return { r, u };
     };
     let best = null;
@@ -480,7 +486,7 @@
     };
     visit(0);
     const spentAb = abs.map((a, i) => ({ ...a, times: best.times[i] })).filter((a) => a.times > 0);
-    return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, items, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name })) };
+    return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, items, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
   }
 
   const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };

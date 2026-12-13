@@ -304,6 +304,17 @@
         out.push({ id: s.id + '#' + seen[s.id] + ':' + k, card: s.name, t: e.t, mode: e.mode || 'auto', ok: !!by, eff, max: e.max, per: e.per, f: e.f, self: e.self });
       });
     }
+    // « COMBO: LIGHT — BACKSTAB » (dagues, katars) : BACKSTAB (p. 92) « While Flanking, Attackers with this Tag Gain
+    // +3 PHYSICAL DMG. This Tag stacks with the bonus from Flanking ». COMBO (p. 89) : un AUTRE objet équipé a LIGHT
+    // (ou l'a gagné par Jack of All Blades). C'est un tag : une seule ligne, même avec deux armes qui le donnent.
+    if (tab === 'atk') {
+      const jack = arr(sel).some((x) => x && x.id === 'jack_all_blades') && eq.some((y) => d.weapons.includes(y.o) && y.o.hands === 1 && tagsOf(y).includes('LIGHT'));
+      const light = (y) => tagsOf(y).includes('LIGHT') || (jack && d.weapons.includes(y.o));
+      const bs = src.filter((s) => s.x && d.weapons.includes(s.x.o) && /COMBO: LIGHT — BACKSTAB/.test(s.x.c.text || ''))
+        .map((s) => ({ s, ok: eq.some((y) => y !== s.x && light(y)) }));
+      const b = bs.find((z) => z.ok) || bs[0];
+      if (b) out.push({ id: b.s.id + '#bs', card: b.s.name + ' (BACKSTAB)', t: T('COMBO LIGHT — BACKSTAB : en prise en tenaille (Flanking), +3 dégâts physiques (p. 92)'), mode: 'auto', ok: b.ok, eff: { phys: 3, when: 'flank' } });
+    }
     return out;
   }
   // Effet d'une capacité avec l'état choisi dans l'onglet (v : true / false ou valeur saisie), pour calc.js.

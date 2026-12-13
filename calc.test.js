@@ -547,3 +547,37 @@ test('sort : jetons Energy du bâton (+1 Force) et dé de dégâts magiques infl
   // Crâne du dé noir : le sort échoue, le dé du bâton est déjà lancé (avant le test de Conviction).
   assert.equal(spellWithDisciplines({ ...base, items: [{ name: 'Doomcaster', staff: 7 }], castPool: [{ c: 'white', f: 0 }, { c: 'black', f: 5 }] }, []).staff.final, 7);
 });
+
+// Vow (p. 95, Table 4 : Ability tokens) : « When you deal Damage, deal +2 Damage of the same type. (Limit 5) ».
+// Les jetons d'aptitude se cumulent jusqu'à la limite (p. 70 : la limite « 1 of any given type » vise les Effets).
+test("Vow : chaque jeton ajoute +2, 5 jetons au plus", () => {
+  const one = attackWithDisciplines({ pool: W2, defense: 8, fx: ['vow'] }, []);
+  assert.equal(one.atk.final, 5 + 2);
+  const three = attackWithDisciplines({ pool: W2, defense: 8, fx: ['vow', 'vow', 'vow'] }, []);
+  assert.equal(three.atk.final, 5 + 6);
+  assert.equal(three.fx.filter((e) => e.id === 'vow').length, 1);
+  assert.equal(three.fx.find((e) => e.id === 'vow').n, 3);
+  const seven = attackWithDisciplines({ pool: W2, defense: 8, fx: Array(7).fill('vow') }, []);
+  assert.equal(seven.atk.final, 5 + 10);
+  assert.equal(spellWithDisciplines({ force: 6, castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 0 }], spellDmg: 3, fx: ['vow', 'vow'] }, []).damage, 3 + 4);
+  assert.equal(EFFECTS.find((e) => e.id === 'vow').max, 5);
+});
+
+test("Vow sur l'ennemi (onglet Défense) : Damocles dépense tous ses jetons", () => {
+  const R = enemyAttack({ pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 5, armor: 0, fx: ['vow', 'vow'] });
+  const base = enemyAttack({ pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 5, armor: 0 });
+  assert.equal(R.atk.final, base.atk.final + 4);
+});
+
+// BACKSTAB (p. 92) : « While Flanking, Attackers with this Tag Gain +3 PHYSICAL DMG. This Tag stacks with the bonus
+// from Flanking ». Objet : capacité { phys: 3, when: 'flank' }.
+test("BACKSTAB : +3 physiques seulement en prise en tenaille", () => {
+  const it = [{ name: 'Iridium Dagger (BACKSTAB)', phys: 3, when: 'flank' }];
+  // Tenaille sans BACKSTAB : +1 au jet (p. 50) ; avec : +1 au jet et +3 physiques.
+  const flank = attackWithDisciplines({ pool: W2, defense: 8, sit: ['flank'] }, []);
+  const no = attackWithDisciplines({ pool: W2, defense: 8, items: it }, []);
+  const yes = attackWithDisciplines({ pool: W2, defense: 8, sit: ['flank'], items: it }, []);
+  assert.equal(no.atk.final, 5);
+  assert.equal(yes.atk.final, flank.atk.final + 3);
+  assert.ok(yes.m.by.phys.some((e) => e.name === 'Iridium Dagger (BACKSTAB)' && e.v === 3));
+});
