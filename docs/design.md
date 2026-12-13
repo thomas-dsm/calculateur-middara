@@ -79,7 +79,7 @@ Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
 
 ### Ennemis (onglet Ennemis)
 95 cartes des fichiers « Large Cards » du print and play V1.2, une catégorie par fichier : Combattants intelligents (38), Assemblage (6), Conduits (7), Cartes cachées (44, boss, versions Command et aventuriers déblocables). Relevé dans `tools/ennemis.txt` (lu sur chaque image, recoupé avec la couche de texte des PDF : aucun écart sur PV, Défense, Mouvement, Armure), généré en `enemies.js` par `tools/build_enemies.js` ; logique dans `foes.js` (testée par `foes.test.js`).
-- Prendre un ennemi comme cible d'une attaque remplit la Défense, l'Armure et les Résistances ; comme cible d'un sort, ses dés de Conviction (faces à choisir) et la Résistance magique.
+- Prendre un ennemi comme cible d'une attaque remplit la Défense, l'Armure et les Résistances ; comme cible d'un sort, ses dés de Conviction (faces à choisir) et la Résistance magique. Le sélecteur se fait en deux temps (Attaque, Sort, Défense) : d'abord le niveau de butin, puis l'ennemi parmi ceux de ce niveau, groupés par catégorie ; le niveau choisi reste en mémoire par onglet.
 - Résistance (p. 93 : « reduce the Final Damage dealt by half (rounded up) ») : cochée seulement quand la carte la donne sans condition. Sous condition (Grotesque Effigy, Twin Sivani…) ou contre les attaques à distance (Gatekeeper, Blighted Brute) : signalée, à cocher par le joueur.
 - Une étoile (*) sur une carte Command, Esper ou Conduit vaut la valeur de l'aventurier invocateur (p. 72) : le champ n'est pas modifié et un avertissement le dit.
 - Les variations imprimées (Hive Mind des Cave Sickles, Défense ou Armure qui changent selon une condition) sont dans les notes de la carte : le joueur ajuste.

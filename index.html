@@ -226,6 +226,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct.foe img{aspect-ratio:1248/1048}
 .ct.foe[aria-pressed=true]{border:2px solid var(--gold)}
 .foesel{margin-left:0;max-width:100%}
+.link .foepick{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;max-width:100%}
+.foepick .sel{margin-left:0;min-width:0}
+.foepick .foelv{flex:0 1 150px}
+.foepick .foesel{flex:1 1 180px}
 .foeinfo{display:block;font-size:13px;color:var(--soft)}
 .foeinfo b{color:var(--ink)}
 .thumb.foe{width:180px}
@@ -299,7 +303,7 @@ main.full .resw{display:none}
         <div id="syms"></div>
       </fieldset>
       <fieldset><legend>Cible</legend>
-        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></div>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><span class="foepick"><select class="sel foelv" id="foeLvA" data-k="A" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></span></div>
         <div class="link" id="tgtLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="tgtSel" aria-label="Prendre la Défense et l'Armure d'un personnage"></select></div>
         <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
@@ -323,7 +327,7 @@ main.full .resw{display:none}
         <div class="tally" id="castTally"></div>
       </fieldset>
       <fieldset><legend>Cible</legend>
-        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></div>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><span class="foepick"><select class="sel foelv" id="foeLvS" data-k="S" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></span></div>
         <div class="link" id="convLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="convSel" aria-label="Prendre les dés de Conviction d'un personnage"></select></div>
         <div class="pool" id="convPool"></div>
         <div class="add" id="addConv" data-p="convPool"><span>Dés de Conviction de la cible : touchez leur couleur, puis la face</span></div>
@@ -338,7 +342,7 @@ main.full .resw{display:none}
     </section>
     <section class="view" id="v-def" hidden>
       <fieldset><legend>Ennemi qui attaque</legend>
-        <div class="link"><span>Attaquant : un ennemi<small class="foeinfo" id="foeInfoD"></small></span><select class="sel foesel" id="foeSelD" aria-label="Prendre les dés de combat et les symboles d'un ennemi"></select></div>
+        <div class="link"><span>Attaquant : un ennemi<small class="foeinfo" id="foeInfoD"></small></span><span class="foepick"><select class="sel foelv" id="foeLvD" data-k="D" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelD" aria-label="Prendre les dés de combat et les symboles d'un ennemi"></select></span></div>
         <div class="pool" id="defPool"></div>
         <div class="add" id="addDef" data-p="defPool"><span>Dés de combat de l'ennemi : touchez leur couleur, puis la face obtenue</span></div>
         <div class="tally" id="defTally"></div>
@@ -933,8 +937,23 @@ main.full .resw{display:none}
       : 'Défense ' + (t.defense ?? '?') + ' · Armure ' + (t.armor ?? '?') + (t.resPhys ? ' · Résistance physique' : '') + (t.resMagic ? ' · Résistance magique' : '');
     return 'Choisi : <b>' + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : '');
   }
-  const foeOpts = () => '<option value="">Choisir…</option>' + FO.CATS.map(([k, n]) => FO.byLevel(EN.filter((e) => e.cat === k)).map(([l, list]) => '<optgroup label="' + n + ' · ' + Object.fromEntries(FO.LEVELS)[l] + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>').join('')).join('');
-  $('foeSelA').innerHTML = foeOpts(); $('foeSelS').innerHTML = foeOpts(); $('foeSelD').innerHTML = foeOpts();
+  // Sélecteur d'ennemi en deux temps : d'abord le niveau de butin, puis les ennemis de ce niveau, groupés par catégorie.
+  // « Sans niveau » a la valeur « - » (la valeur vide sert à « Niveau… »). Le niveau choisi est gardé par onglet.
+  const lvKey = (v) => (v === '-' ? '' : v);
+  const lvOpts = (cur) => '<option value="">Niveau…</option>' + FO.byLevel(EN).map(([l]) => '<option value="' + (l || '-') + '"' + ((l || '-') === cur ? ' selected' : '') + '>' + esc(Object.fromEntries(FO.LEVELS)[l]) + '</option>').join('');
+  const foeOpts = (lv) => (lv ? '<option value="">Choisir l\'ennemi…</option>' + FO.CATS.map(([k, n]) => { const list = EN.filter((e) => e.cat === k && (e.loot || '') === lvKey(lv)); return list.length ? '<optgroup label="' + n + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>' : ''; }).join('')
+    : '<option value="">Choisir d\'abord le niveau</option>');
+  const foeLv = {};
+  for (const k of ['A', 'S', 'D']) {
+    try { foeLv[k] = localStorage.getItem(KEY + '-foelv' + k) || ''; } catch (e) { foeLv[k] = ''; }
+    if (foeLv[k] && !FO.byLevel(EN).some(([l]) => (l || '-') === foeLv[k])) foeLv[k] = '';
+    const fillFoes = () => { $('foeSel' + k).innerHTML = foeOpts(foeLv[k]); $('foeSel' + k).disabled = !foeLv[k]; };
+    $('foeLv' + k).innerHTML = lvOpts(foeLv[k]); fillFoes();
+    $('foeLv' + k).addEventListener('change', () => {
+      foeLv[k] = $('foeLv' + k).value; fillFoes();
+      try { localStorage.setItem(KEY + '-foelv' + k, foeLv[k]); } catch (e) {}
+    });
+  }
   // Cible d'une attaque : Défense, Armure, Résistances sans condition (p. 93). Une valeur étoile laisse le champ tel quel.
   function foeToAtk(id) {
     const e = END[id]; if (!e) return; const t = FO.target(e);
