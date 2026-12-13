@@ -241,6 +241,8 @@ window.MiddaraEN = {
   "Immunité": "Immunity",
   "Mots-clés": "Keywords",
   "<div class=\"fpass\"><span class=\"fpt\">Passifs (Passive)</span>": "<div class=\"fpass\"><span class=\"fpt\">Passives</span>",
+  "<div class=\"fpass\"><span class=\"fpt\">Mots-clés expliqués (Tags)</span>": "<div class=\"fpass\"><span class=\"fpt\">Keywords explained</span>",
+  "p. ": "p. ",
   " : étoile, valeur de l'aventurier invocateur (p. 72).</p>": ": star, value of the summoning adventurer (p. 72).</p>",
   "</div></div><div class=\"bar\"><button type=\"button\" class=\"btn2\" id=\"foeAtk\">Cible d'une attaque</button><button type=\"button\" class=\"btn2\" id=\"foeSpl\">Cible d'un sort</button><button type=\"button\" class=\"btn2\" id=\"foeDef\">Attaque contre vous</button></div>": "</div></div><div class=\"bar\"><button type=\"button\" class=\"btn2\" id=\"foeAtk\">Target of an attack</button><button type=\"button\" class=\"btn2\" id=\"foeSpl\">Target of a spell</button><button type=\"button\" class=\"btn2\" id=\"foeDef\">Attacks you</button></div>",
   "Aucun ennemi choisi": "No enemy chosen",

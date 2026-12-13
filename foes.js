@@ -74,7 +74,30 @@
     });
   }
 
-  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label, symAbilities };
+  // Mots-clés (tags) cités par une carte : ligne Mots-clés, Immunité, Résistance et texte des passifs.
+  // Renvoie les entrées du glossaire (glossary.js) dans l'ordre d'apparition, sans doublon.
+  // Tags et tags de combattant : en majuscules dans le texte. Effets (Poison...) : sans tenir compte de la casse.
+  const TAG_SKIP = new Set(['ATK', 'MOVE', 'SP', 'LVL', 'TYPE', 'ITEM UPGRADES', 'WEAPON TAGS', 'BOSS', 'INTELLIGENT']);
+  function tags(e, entries) {
+    const src = [e.kw, e.immune && 'IMMUNITY: ' + e.immune, e.resist && 'RESISTANCE: ' + e.resist]
+      .concat((e.pass || []).map((p) => p.join(' '))).filter(Boolean).join(' \n ').replace(/\*\*/g, '');
+    const found = [], seen = new Set();
+    for (const g of entries || []) {
+      if (!['tag', 'foe', 'eff'].includes(g.cat) || /[·,]/.test(g.k)) continue;
+      const names = [String(g.k).replace(/^\+\(X\)\s*/, '').split(/\s*[:(]/)[0].replace(/\s+X$/, '').trim()];
+      const ab = String(g.k).match(/\((FU)\)/); if (ab) names.push(ab[1]);
+      if (!names[0] || TAG_SKIP.has(names[0]) || seen.has(names[0].toUpperCase())) continue;
+      let at = -1;
+      for (const n of names) {
+        const re = new RegExp('(^|[^A-Za-z])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', g.cat === 'eff' ? 'i' : '');
+        const m = re.exec(src); if (m && (at < 0 || m.index < at)) at = m.index;
+      }
+      if (at >= 0) { seen.add(names[0].toUpperCase()); found.push([at, g]); }
+    }
+    return found.sort((a, b) => a[0] - b[0]).map(([, g]) => g);
+  }
+
+  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label, symAbilities, tags };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraFoes = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -234,6 +234,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .fpass{margin:6px 0;padding:6px 8px;border-left:3px solid var(--gold);background:var(--panel);border-radius:0 8px 8px 0}
 .fpass .fpt{color:var(--red);font:700 13px Cinzel,serif}
 .fpass p{margin:4px 0 0;font-size:15px;line-height:1.35}
+.fpass .ftg{color:var(--soft);font-size:13px}
 .ctext .fpass b,.ctext .fkv b{display:inline;font:700 15px "Alegreya Sans",sans-serif}
 .ctext .fpass p > b:first-child{font:700 15px Cinzel,serif;color:var(--ink)}
 .fkv .bars{display:inline-flex;vertical-align:middle;margin:0}
@@ -1139,9 +1140,18 @@ main.full .resw{display:none}
       + kv(T('Incantation'), cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : T('aucune (ne lance pas de sort)'))
       + kv(T('Résistance'), esc(e.resist)) + kv(T('Immunité'), esc(e.immune)) + kv(T('Mots-clés'), esc(T(e.kw))) + kv(T('Symboles'), foeBarH(e.bar))
       + (e.pass && e.pass.length ? T('<div class="fpass"><span class="fpt">Passifs (Passive)</span>') + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
+      + foeTagsH(e)
       + kv(T('Notes'), rich(T(e.notes)))
       + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + T(' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>') : '')
       + T('</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button><button type="button" class="btn2" id="foeDef">Attaque contre vous</button></div>');
+  }
+  // Chaque mot-clé cité par la carte et ses passifs (SYMBIOTIC, HULKING, IMMUNITY...), avec sa définition du glossaire.
+  function foeTagsH(e) {
+    const G = window.MiddaraGloss; if (!G || !FO.tags) return '';
+    const l = FO.tags(e, G.ENTRIES); if (!l.length) return '';
+    const tok = { shield: IC.shield, book: IC.book, burst: IC.burst, skull: IC.skull, black: dsq('black'), purple: dsq('purple') };
+    return T('<div class="fpass"><span class="fpt">Mots-clés expliqués (Tags)</span>') + l.map((g) => '<p><b>' + esc(g.k) + '</b>'
+      + ' <span class="ftg">(' + (FR && g.fr && !g.fr.includes(' · ') ? esc(g.fr) + ', ' : '') + T('p. ') + g.p + ')</span> : ' + esc(g.txt).replace(/\{(\w+)\}/g, (m, k) => tok[k] || m) + '</p>').join('') + '</div>';
   }
   function foeView() {
     const e = END[pg.foe];
