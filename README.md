@@ -1,50 +1,54 @@
-# Calculateur Middara
+# Middara Calculator
 
-> **Projet de fan, non officiel.** Ce calculateur n'est ni affilié, ni approuvé, ni soutenu par Succubus Publishing, l'éditeur de *Middara: Unintentional Malum*. *Middara*, ses règles, ses textes de cartes et ses illustrations appartiennent à leurs auteurs. Ce projet est gratuit et ne remplace pas le livre de règles : en cas de doute, c'est le livre qui fait foi.
+> **Unofficial fan project.** This calculator is not affiliated with, endorsed by, or supported by Succubus Publishing, the publisher of *Middara: Unintentional Malum*. *Middara*, its rules, card texts and artwork belong to their respective owners. This project is free and does not replace the rulebook: when in doubt, the rulebook is the authority.
 
-Un calculateur de dégâts pour le jeu de plateau Middara. Il additionne les dés, les symboles, l'armure, le perce-armure, les résistances et les effets des disciplines et des objets, à partir des faces de dés réellement obtenues. Les règles appliquées sont celles du livre de règles V1.2.
+A damage calculator for the Middara board game. It adds up dice, symbols, armor, armor piercing, resistances, and discipline and item effects, from the dice faces you actually rolled. It follows the V1.2 rulebook.
 
-## Ce qu'il fait
-- **Attaque** : dés colorés saisis face par face, valeur des symboles, disciplines, objets équipés, armure et Résistance de la cible, détail ligne par ligne du calcul.
-- **Sort** : dé d'incantation, renforcement (Empower), Force contre Conviction, bonus des bâtons.
-- **Défense** : un ennemi attaque votre personnage ; ses symboles sont dépensés automatiquement pour faire le plus de dégâts.
-- **Deck** : une fiche par personnage (aventurier, armes, armure, reliques, disciplines…), avec les limites d'équipement du livre, exportable et importable en JSON.
-- **Ennemis** : les cartes d'ennemis, à choisir par niveau puis par nom comme cible.
-- **Glossaire** : les mots-clés du jeu, avec la page du livre.
+**Use it online:** https://thomas-dsm.github.io/calculateur-middara/
 
-Plusieurs pages de calcul peuvent être ouvertes en parallèle, une par personnage.
+The interface is in French.
 
-## Utiliser
-Double-cliquez sur `index.html` : la page s'ouvre dans votre navigateur. Elle fonctionne sans connexion ; sans internet, seules les polices décoratives changent.
+## Features
+- **Attack (Attaque)**: enter colored dice face by face, set symbol values, add disciplines and equipped items, apply the target's armor and Resistance, and see a line-by-line breakdown.
+- **Spell (Sort)**: casting die, Empower, Force against Conviction, and staff bonuses.
+- **Defense (Défense)**: an enemy attacks your character, and its symbols are spent automatically for the most damage.
+- **Deck**: one sheet per character (adventurer, weapons, armor, relics, disciplines…), with the rulebook's equipment limits, and JSON export and import.
+- **Enemies (Ennemis)**: the enemy cards, picked by loot level and then by name as a target.
+- **Glossary (Glossaire)**: the game's keywords, with the rulebook page.
 
-Vos pages et réglages sont enregistrés dans le navigateur qui ouvre le fichier.
+You can keep several calculation pages open, one per character.
 
-## Proposer une idée ou signaler un bug
-Les retours sont les bienvenus ! Passez par l'onglet [**Issues**](https://github.com/thomas-dsm/calculateur-middara/issues) du dépôt :
+## Usage
+Open the online link above, or download the repository and double-click `index.html`. It works offline; without internet, only the decorative fonts change.
 
-- **Un bug ou un calcul faux ?** Ouvrez une issue en indiquant l'onglet concerné, les dés obtenus, les cartes en jeu (disciplines, objets, ennemi), le résultat affiché et celui attendu, avec la page du livre de règles si possible. Une capture d'écran aide beaucoup.
-- **Une idée de fonctionnalité ?** Ouvrez une issue qui décrit ce que vous aimeriez faire pendant une partie et pourquoi. Une carte ou un effet pas encore géré compte aussi.
+Your pages and settings are saved in the browser you use.
 
-Avant d'ouvrir une issue, jetez un œil à celles qui existent déjà : votre idée y est peut-être, et vous pouvez la compléter.
+## Suggest a feature or report a bug
+Feedback is welcome! Use the repository's [**Issues**](https://github.com/thomas-dsm/calculateur-middara/issues) tab:
 
-## Pour les contributeurs
-Aucune dépendance : du HTML et du JavaScript simples.
+- **A bug or a wrong calculation?** Open an issue with the tab you were on, the dice you rolled, the cards in play (disciplines, items, enemy), the result shown and the result you expected, and the rulebook page if you can. A screenshot helps a lot.
+- **A feature idea?** Open an issue describing what you would like to do during a game, and why. A card or effect that isn't handled yet counts too.
 
-- `index.html` : l'interface
-- `calc.js` : les règles de calcul (faces des dés, attaques, sorts, défense, disciplines)
-- `deck.js` : la fiche de personnage (limites d'équipement, effets des objets, export et import JSON)
-- `adventurers.js`, `adventurers/` : les aventuriers de base et leurs cartes
-- `items.js`, `cards/` : catalogue et images des cartes d'objets ; `items.js` est régénéré par `tools/build_items.js` depuis `tools/cartes.txt`
-- `foes.js`, `enemies.js`, `enemies/` : les ennemis ; `enemies.js` est généré par `node tools/build_enemies.js tools/ennemis.txt enemies.js` (passifs : `py tools/passifs.py <dossier Large Cards> tools/ennemis_passifs.json`)
-- `glossary.js` : le glossaire des mots-clés (résumés du livre V1.2, avec la page)
-- `tools/` : scripts d'extraction des cartes et des images depuis les PDF
-- `docs/` : la conception (`design.md`, avec le détail des règles appliquées) et le plan de départ
+Before opening an issue, check the existing ones: your idea may already be there, and you can add to it.
 
-Les tests se lancent avec Node.js :
+## For contributors
+No dependencies: plain HTML and JavaScript.
+
+- `index.html`: the interface
+- `calc.js`: the calculation rules (dice faces, attacks, spells, defense, disciplines)
+- `deck.js`: the character sheet (equipment limits, item effects, JSON export and import)
+- `adventurers.js`, `adventurers/`: the base adventurers and their cards
+- `items.js`, `cards/`: item card catalog and images; `items.js` is rebuilt by `tools/build_items.js` from `tools/cartes.txt`
+- `foes.js`, `enemies.js`, `enemies/`: the enemies; `enemies.js` is generated by `node tools/build_enemies.js tools/ennemis.txt enemies.js` (passives: `py tools/passifs.py <Large Cards folder> tools/ennemis_passifs.json`)
+- `glossary.js`: the keyword glossary (summaries of the V1.2 rulebook, with page numbers)
+- `tools/`: scripts that extract cards and images from the PDFs
+- `docs/`: the design document (`design.md`, with the rules as applied, in French) and the initial plan
+
+Run the tests with Node.js:
 
 ```
 node --test
 ```
 
-## Mentions
-Les images de cartes et les textes de règles proviennent du jeu *Middara* et restent la propriété de leurs ayants droit. Ils sont reproduits ici uniquement pour aider les joueurs pendant leurs parties, sans usage commercial. Si vous êtes ayant droit et souhaitez qu'un élément soit retiré, ouvrez une issue.
+## Credits
+Card images and rules text come from the *Middara* game and remain the property of their rights holders. They are reproduced here only to help players during their games, with no commercial use. If you are a rights holder and want something removed, please open an issue.
