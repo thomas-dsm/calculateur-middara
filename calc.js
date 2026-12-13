@@ -177,6 +177,16 @@
       ['euthanasia', 'Euthanasia', 1, { tab: 'spl', spell: () => 4 }], ['imposed_paradigm', 'Imposed Paradigm', 2, { tab: 'spl', spell: () => 0 }],
       ['bff', 'BFF', 2], ['banished_knowledge', 'Banished Knowledge', 1], ['familiar', 'Familiar', 1], ['perfect_love', 'Perfect Love', 1],
       ['sanctuary', 'Sanctuary', 1]
+    ]),
+    // Disciplines de l'histoire (paquet Small Hidden Cards V1.2, cartes 756 à 759) : « ASSEMBLAGE : STORY »,
+    // « THEODOTION : STORY ». Sans niveau (LVL 0) : elles ne comptent pas pour les niveaux d'arbre (p. 24).
+    // tree : arbre imprimé sur la carte. The Joining (Défense) et les −1 PV sont dans deck.js.
+    ...L('story', [
+      ['the_infection', 'The Infection', 0, { tree: 'Assemblage' }],
+      ['the_joining', 'The Joining', 0, { tree: 'Assemblage' }],
+      // « Make a ATK. During this Attack Gain: FU: Deal a PURPLE of PHYSICAL DMG, then HEAL equal to the Damage dealt. »
+      ['the_feasting', 'The Feasting', 0, { tree: 'Assemblage', tab: 'atk', amt: { l: T('Dé violet lancé (1 à 7)'), max: 7, def: 0 }, x: { t: T('FU : + un dé violet de dégâts physiques (puis soin égal aux dégâts infligés)'), f: (m, c, a) => { m.phys += a; } } }],
+      ['portent_of_brutality', 'Portent of Brutality', 0, { tree: 'Theodotion' }]
     ])
   ];
   const DI = Object.fromEntries(DISCIPLINES.map((d) => [d.id, d]));

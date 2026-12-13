@@ -493,3 +493,13 @@ test('Capacités d\'objets : BACKSTAB des dagues, selon la tenaille, une seule f
   const b1 = D.itemEffects(one, ITEMS, [], 'atk').filter((e) => /BACKSTAB/.test(e.card));
   assert.equal(b1.length, 1); assert.equal(b1[0].ok, false);
 });
+
+test("The Joining : −1 PV et Résistance magique en Défense ; The Feasting : −1 PV", () => {
+  const d = D.blankDeck();
+  const hp = (sel) => D.statSources(d, [], sel).hp;
+  assert.deepEqual(hp([{ id: 'the_joining' }, { id: 'the_feasting' }]).slice(-2), [['The Joining', -1], ['The Feasting', -1]]);
+  const fx = D.itemEffects(d, [], [{ id: 'the_joining' }], 'def');
+  assert.equal(fx.length, 1);
+  assert.deepEqual(D.itemEffect(fx[0], true), { name: 'The Joining', resMagic: true });
+  assert.equal(D.itemEffects(d, [], [], 'def').length, 0);
+});

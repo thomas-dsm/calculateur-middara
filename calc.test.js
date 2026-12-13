@@ -141,10 +141,10 @@ test("Crâne sur un sort : échec automatique, 3 dégâts irréductibles au lanc
 
 const { DISCIPLINES, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines } = require('./calc.js');
 
-test("Liste des disciplines : 5 écoles, identifiants uniques", () => {
+test("Liste des disciplines : 5 écoles et l'histoire, identifiants uniques", () => {
   const ids = DISCIPLINES.map(d => d.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual([...new Set(DISCIPLINES.map(d => d.school))].sort(), ['assemblage', 'cruor', 'martial', 'sanctus', 'subterfuge']);
+  assert.deepEqual([...new Set(DISCIPLINES.map(d => d.school))].sort(), ['assemblage', 'cruor', 'martial', 'sanctus', 'story', 'subterfuge']);
   assert.ok(DISCIPLINES.length >= 100);
 });
 
@@ -580,4 +580,21 @@ test("BACKSTAB : +3 physiques seulement en prise en tenaille", () => {
   assert.equal(no.atk.final, 5);
   assert.equal(yes.atk.final, flank.atk.final + 3);
   assert.ok(yes.m.by.phys.some((e) => e.name === 'Iridium Dagger (BACKSTAB)' && e.v === 3));
+});
+
+test("Disciplines de l'histoire (Small Hidden Cards V1.2) : 4 cartes, hors niveaux d'arbre", () => {
+  const st = DISCIPLINES.filter((d) => d.school === 'story');
+  assert.deepEqual(st.map((d) => d.name).sort(), ['Portent of Brutality', 'The Feasting', 'The Infection', 'The Joining']);
+  assert.deepEqual(st.map((d) => d.tree).sort(), ['Assemblage', 'Assemblage', 'Assemblage', 'Theodotion']);
+  // Elles ne donnent aucun niveau d'arbre (LVL) : « ASSEMBLAGE : STORY ».
+  assert.deepEqual(schoolLevels(st.map((d) => ({ id: d.id }))), { subterfuge: 0, sanctus: 0, martial: 0, cruor: 0, assemblage: 0 });
+});
+
+test("The Feasting : « FU: Deal a PURPLE of PHYSICAL DMG » ajoute le dé violet aux dégâts physiques", () => {
+  const inp = { pool: [{ c: 'white', f: 4 }, { c: 'white', f: 5 }], defense: 10, armor: 2 };
+  const base = attackWithDisciplines(inp, []).atk.final;
+  assert.equal(attackWithDisciplines(inp, [{ id: 'the_feasting', amt: 5 }]).atk.final, base);
+  assert.equal(attackWithDisciplines(inp, [{ id: 'the_feasting', on: true, amt: 5 }]).atk.final, base + 5);
+  // Dé violet : 1 à 7.
+  assert.equal(DISCIPLINES.find((d) => d.id === 'the_feasting').amt.max, 7);
 });

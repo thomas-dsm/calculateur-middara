@@ -126,6 +126,8 @@
       const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : true;
       if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp || 0 });
     }
+    // Disciplines de l'histoire : « PASSIVE • -1 [Health] » (The Joining, The Feasting).
+    for (const [id, name] of [['the_joining', 'The Joining'], ['the_feasting', 'The Feasting']]) if (arr(sel).some((s) => s && s.id === id)) put(name, { hp: -1 });
     return src;
   }
   function deckStats(d, items, sel) {
@@ -307,6 +309,8 @@
     // « COMBO: LIGHT — BACKSTAB » (dagues, katars) : BACKSTAB (p. 92) « While Flanking, Attackers with this Tag Gain
     // +3 PHYSICAL DMG. This Tag stacks with the bonus from Flanking ». COMBO (p. 89) : un AUTRE objet équipé a LIGHT
     // (ou l'a gagné par Jack of All Blades). C'est un tag : une seule ligne, même avec deux armes qui le donnent.
+    // The Joining (discipline de l'histoire) : « PASSIVE • Gain RESISTANCE : MAGIC DAMAGE ».
+    if (tab === 'def' && arr(sel).some((x) => x && x.id === 'the_joining')) out.push({ id: 'disc-the_joining', card: 'The Joining', t: T('PASSIVE : RESISTANCE MAGIC DMG'), mode: 'auto', ok: true, eff: { resMagic: true } });
     if (tab === 'atk') {
       const jack = arr(sel).some((x) => x && x.id === 'jack_all_blades') && eq.some((y) => d.weapons.includes(y.o) && y.o.hands === 1 && tagsOf(y).includes('LIGHT'));
       const light = (y) => tagsOf(y).includes('LIGHT') || (jack && d.weapons.includes(y.o));

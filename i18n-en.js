@@ -883,5 +883,12 @@ window.MiddaraEN = {
   "Un jeton de plus": "One more token",
   " (ennemi)": " (enemy)",
   "COMBO LIGHT — BACKSTAB : en prise en tenaille (Flanking), +3 dégâts physiques (p. 92)": "COMBO LIGHT — BACKSTAB: while Flanking, +3 physical damage (p. 92)",
-  "Symboles ": "Symbols "
+  "Symboles ": "Symbols ",
+  "Histoire (Story)": "Story",
+  "Fiche : −1 PV. Défense : Résistance magique (Resistance: Magic).": "Sheet: −1 HP. Defense: Magic Resistance.",
+  "Fiche : −1 PV.": "Sheet: −1 HP.",
+  "Défense · passif": "Defense · passive",
+  "<div class=\"lvh\">Cartes cachées : à prendre quand l'histoire le demande</div>": "<div class=\"lvh\">Hidden cards: take them only when the story says so</div>",
+  "Dé violet lancé (1 à 7)": "Purple die rolled (1 to 7)",
+  "FU : + un dé violet de dégâts physiques (puis soin égal aux dégâts infligés)": "FU: + a purple die of physical damage (then HEAL equal to the damage dealt)"
 };
