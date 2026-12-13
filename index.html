@@ -640,7 +640,12 @@ main.full .resw{display:none}
   // Objet tiré d'une carte : bonus repliés ; objet saisi à la main : réglages visibles.
   const bonusH = (P) => (getP(P + '.card') ? modsH(P, 'Bonus de la carte : ' + (bonusTxt(P) || 'aucun'), bonusRaw(P)) : bonusRaw(P));
   // Stats d'une arme en une ligne : dés, perce-armure, bonus, valeur par symbole.
-  const wStats = (w, P) => [(w.dice.map(dsq).join('') || 'aucun dé'), w.pierce ? 'Perce-armure ' + w.pierce : '', bonusTxt(P),
+  // Dés après FINESSE (COMBO, Jack of All Blades, arme jumelée), avec la raison ; sinon les dés imprimés.
+  const wDice = (w, P) => {
+    const i = +P.split('.')[1], f = MD.weaponFinesse(SAN(pg.deck), IT, pg.disc), dice = (f.dice[i] || w.dice), per = f.per[i] || [];
+    return (dice.map(dsq).join('') || 'aucun dé') + (per.length ? ' <small class="muted">(FINESSE ' + per.map((x) => dsq(x.from) + ' → ' + dsq(x.to) + ' · ' + esc(x.why)).join(', ') + ')</small>' : '');
+  };
+  const wStats = (w, P) => [wDice(w, P), w.pierce ? 'Perce-armure ' + w.pierce : '', bonusTxt(P),
     Object.keys(SYMN).filter((k) => w.sym[k]).map((k) => SYMN[k] + ' +' + w.sym[k]).join(' · ')].filter(Boolean).join(' · ');
   const wMods = (w, i, P) => '<div class="slot">Dés de combat</div><div class="dchips">' + (w.dice.map((c, k) => '<button type="button" class="dchip" data-act="rmdie" data-i="' + i + '" data-k="' + k + '" aria-label="Retirer le dé ' + CI[c][1].toLowerCase() + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">✕</button>').join('') || '<span class="muted">aucun dé</span>') + '</div>'
     + '<div class="dchips" style="margin-top:6px">' + swatches('adddie', ' data-i="' + i + '"') + '</div>'

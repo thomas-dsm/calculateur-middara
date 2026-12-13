@@ -408,3 +408,12 @@ test('cartes à 2 côtés : le dos est une carte à part (Dweller\'s Long Sword 
     'Boneshaker, The Monster Beneath (côté retourné)', 'Blue Stone Boomer (côté retourné)', 'Blooming Tome (côté retourné)', 'Radiant Septum Ring (côté retourné)',
     'Chained Grimiore of Perdition (côté retourné)', 'Etched Console (côté retourné)']) assert.ok(by(n), n);
 });
+
+test('FINESSE par arme : Dweller\'s Short Sword passe en vert avec Jack of All Blades (case de l\'arme)', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card("Dweller's Short Sword"), 'weapons'), D.cardToItem(card("Dweller's Long Sword"), 'weapons')] });
+  const f = D.weaponFinesse(d, ITEMS, [{ id: 'jack_all_blades' }]);
+  assert.deepEqual(f.dice, [['green'], ['grey']]);
+  assert.deepEqual(f.per[0], [{ name: "Dweller's Short Sword", from: 'red', to: 'green', why: 'COMBO : LIGHT par Jack of All Blades' }]);
+  // Sans Jack of All Blades : l'autre arme n'est pas LIGHT, la Short Sword reste rouge.
+  assert.deepEqual(D.weaponFinesse(d, ITEMS, []).dice[0], ['red']);
+});

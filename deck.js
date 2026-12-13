@@ -157,8 +157,8 @@
   // weapon Gains LIGHT ». Sans catalogue (items), les dés imprimés restent.
   // Les COMBO passent d'abord, puis les FINESSE « paired » qui regardent ce qu'a l'autre arme.
   function finesseDice(d, items, sel) {
-    const out = d.weapons.map((w) => w.dice.slice()), notes = [];
-    if (!items) return { dice: out, notes };
+    const out = d.weapons.map((w) => w.dice.slice()), notes = [], per = d.weapons.map(() => []); // per[i] : FINESSE de l'arme i
+    if (!items) return { dice: out, notes, per };
     const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
     const eq = equipped(d, items);
     const tagsOf = (x) => {
@@ -181,6 +181,7 @@
         const viaJack = !by && d.weapons.find((y) => y !== w && gained.get(y) === tag);
         if (!by && !viaJack) continue;
         notes.push({ name: w.name || c.name, from: out[i][k], to, why: 'COMBO : ' + tag + (viaJack ? ' par Jack of All Blades' : '') });
+        per[i].push(notes[notes.length - 1]);
         out[i][k] = to; has[i].add(to);
         break;
       }
@@ -193,9 +194,10 @@
       const to = m[1].toLowerCase(), k = out[i].findIndex((x) => x !== 'black');
       if (!COLORS.includes(to) || k < 0 || has[1 - i].has(to)) return;
       notes.push({ name: w.name || c.name, from: out[i][k], to, why: 'arme jumelée sans FINESSE : ' + m[1] });
+      per[i].push(notes[notes.length - 1]);
       out[i][k] = to; has[i].add(to);
     });
-    return { dice: out, notes };
+    return { dice: out, notes, per };
   }
 
   function weaponLoadout(d, gigas, items, sel) {
@@ -280,7 +282,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, deckIssues, exportDeck, importDeck };
+  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);
