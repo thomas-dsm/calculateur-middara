@@ -700,7 +700,7 @@ main.full .resw{display:none}
   const SLOT = { weapons: ['weapon', T('Arme')], armor: ['armor', T('Armure')], core: ['core', T('Cœur')], accessory: ['accessory', T('Accessoire')], familiar: ['familiar', T('Familier')], relics: ['relic', T('Relique')], consumables: ['consumable', T('Consommable')], pack: [null, T('Objet du sac')] };
   const TIERN = { mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
   // Cartes sans rang : butin de monstres (Monster Loot) et objets cachés d'histoire (Hidden Items).
-  const SRCN = { loot: T('Monster Loot'), story: T('Histoire (objet caché)') };
+  const SRCN = { norank: T('Sans rang'), loot: T('Monster Loot'), story: T('Histoire (objet caché)') };
   const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? T(' Unique') : '') : c.src ? SRCN[c.src] : '');
   const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
   const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
@@ -854,7 +854,7 @@ main.full .resw{display:none}
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
     cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
-    const so = (c) => (c.src === 'loot' ? 1 : c.src === 'story' ? 2 : 0);
+    const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     $('ovGrid').innerHTML = cards.map((c) => { const no = c.type === 'weapon' && cost(c) > room;
       return '<button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>'; }).join('')

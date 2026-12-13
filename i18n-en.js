@@ -61,6 +61,7 @@ window.MiddaraEN = {
   "Consommable": "Consumable",
   "Objet du sac": "Pack item",
   "Histoire (objet caché)": "Story (hidden item)",
+  "Sans rang": "No rarity",
   " or": " gold",
   " main": " hand",
   "portée ": "range ",

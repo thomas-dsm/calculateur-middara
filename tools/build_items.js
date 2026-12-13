@@ -4,8 +4,8 @@ const [, , DATA, CARDS, OUTJS, OUTIMG] = process.argv;
 const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'orange', r: 'red', k: 'black', y: 'grey' };
 const SYM = { S: 'shield', B: 'burst', K: 'book' };
 const SET = { mundane: ['mundane', 0], common: ['common', 0], uncommon: ['uncommon', 0], 'unique-mundane': ['mundane', 1], 'unique-common': ['common', 1], 'unique-uncommon': ['uncommon', 1], upgrade: ['', 0],
-  // V1.2 (tools/extract12.py) : accessoires (rang via [TIER]), Rare, butin de monstres, objets cachés d'histoire, familiers.
-  accessory: ['', 0], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0] };
+  // V1.2 (tools/extract12.py) : accessoires sans rang, Rare, butin de monstres, objets cachés d'histoire, familiers.
+  accessory: ['', 0, 'norank'], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0] };
 const items = [];
 for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (!line.trim() || line.startsWith('#')) continue;
@@ -57,7 +57,7 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (OUTIMG) fs.copyFileSync(path.join(CARDS, id + '.jpg'), path.join(OUTIMG, id + '.jpg'));
 }
 const js = '// Catalogue des cartes d\'objets de Middara (Acte 1, V1.2), relevé depuis les PDF de cartes.\n'
-  + '// Rang : celui du PDF (Mundane, Common, Uncommon, Rare) ; les cartes Unique du PDF mixte sont classées par leurs dés et leur prix. Accessoires : rang du paquet d\'origine (manifeste V1.0). Monster Loot, objets cachés et familiers : sans rang.\n'
+  + '// Rang : celui du PDF (Mundane, Common, Uncommon, Rare) ; les cartes Unique du PDF mixte sont classées par leurs dés et leur prix. Accessoires (src norank, catégorie « Sans rang »), Monster Loot, objets cachés et familiers : sans rang.\n'
   + '// Généré par tools/build_items.js : ne pas modifier à la main.\n'
   + '(function (root) {\n  const ITEMS = ' + JSON.stringify(items).replace(/</g, '\u003c').replace(/\},\{"id"/g, '},\n    {"id"') + ';\n'
   + '  if (typeof module !== \'undefined\' && module.exports) module.exports = ITEMS;\n  else root.MiddaraItems = ITEMS;\n})(this);\n';
