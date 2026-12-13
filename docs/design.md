@@ -64,6 +64,15 @@ Depuis l'onglet Deck, « Calculer une attaque » charge les armes (dés, perce-a
 Liens avec le calcul : l'onglet Attaque reprend les dés de toutes les armes équipées (« Make an Attack using your equipped Weapon(s) Combat Dice »), la somme de leur perce-armure et, pour chaque symbole, la meilleure valeur des deux armes : un symbole ne se dépense qu'une fois (« Nightingale may only spend each Symbol rolled on the Combat Dice once », exemple d'attaque p. 45) ; l'onglet Sort reprend le dé d'incantation ; la cible peut prendre la Défense et l'Armure du personnage d'une autre page.
 Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `deck.js`). L'import crée une nouvelle page ; les disciplines sont retrouvées par id ou par nom, les autres sont gardées dans « Autres disciplines ».
 
+### Effets (p. 95)
+Sélecteur « Effets (Effects) » sous les bonus / malus de l'onglet Attaque, et dans l'onglet Sort. La liste (`pg.fx`) est commune aux deux onglets et gardée d'une attaque à l'autre.
+- Darkness sur vous : « You have -1 to Attack rolls » → −1 au jet. Darkness sur la cible : « You may not DODGE » → esquive annulée.
+- Courage (vous) : « When making an ATK Gain [bouclier] and [livre] » → +1 bouclier, +1 livre, valorisés selon la valeur des symboles.
+- Barrier (cible) : « +1 [Armure] ».
+- Wilt (cible) : « your RESISTANCES are ignored. If you have no Resistances to ignore, add +2 IRREDUCIBLE DMG » ; seulement si l'attaque ou le sort fait des dégâts.
+- Nemesis (cible) et jeton Vow (vous) : +2 dégâts d'un type déjà infligé ; le calculateur choisit le type qui donne le plus de dégâts finaux.
+Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
+
 ### Ennemis (onglet Ennemis)
 95 cartes des fichiers « Large Cards » du print and play V1.2, une catégorie par fichier : Combattants intelligents (38), Assemblage (6), Conduits (7), Cartes cachées (44, boss, versions Command et aventuriers déblocables). Relevé dans `tools/ennemis.txt` (lu sur chaque image, recoupé avec la couche de texte des PDF : aucun écart sur PV, Défense, Mouvement, Armure), généré en `enemies.js` par `tools/build_enemies.js` ; logique dans `foes.js` (testée par `foes.test.js`).
 - Prendre un ennemi comme cible d'une attaque remplit la Défense, l'Armure et les Résistances ; comme cible d'un sort, ses dés de Conviction (faces à choisir) et la Résistance magique.

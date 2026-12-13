@@ -204,6 +204,31 @@
     return m;
   }
 
+  // ---------- Effets (livre V1.2 p. 95) ----------
+  // on : 'self' = sur l'attaquant ou le lanceur, 'target' = sur la cible ; tabs : onglets où l'effet change le calcul.
+  const EFFECTS = [
+    { id: 'darkness', name: 'Darkness', on: 'self', tabs: ['atk'], t: '−1 au jet d\'attaque' },
+    { id: 'courage', name: 'Courage', on: 'self', tabs: ['atk'], t: '+1 bouclier et +1 livre à l\'attaque' },
+    { id: 'vow', name: 'Vow (jeton)', on: 'self', tabs: ['atk', 'spl'], t: '+2 dégâts d\'un type déjà infligé' },
+    { id: 't_darkness', name: 'Darkness', on: 'target', tabs: ['atk'], t: 'la cible ne peut pas esquiver' },
+    { id: 'barrier', name: 'Barrier', on: 'target', tabs: ['atk'], t: '+1 Armure' },
+    { id: 'wilt', name: 'Wilt', on: 'target', tabs: ['atk', 'spl'], t: 'Résistances ignorées ; sans Résistance, +2 dégâts irréductibles' },
+    { id: 'nemesis', name: 'Nemesis', on: 'target', tabs: ['atk', 'spl'], t: '+2 dégâts d\'un type déjà infligé' }
+  ];
+  const EF = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
+  // Vow et Nemesis : +2 dégâts « of one type of Damage already being dealt ». Le calculateur prend le type
+  // qui donne le plus de dégâts finaux (ordre physique, magique, irréductible en cas d'égalité).
+  const TYPES = [['phys', 'physBonus', 'physical'], ['magic', 'magic', 'magic'], ['irr', 'irreducible', 'irreducible']];
+  function plusTwo(args, run, cur) {
+    let best = null;
+    for (const [type, k, out] of TYPES) {
+      if (!(cur[out] > 0)) continue;
+      const a = { ...args, [k]: n(args[k]) + 2 }, r = run(a);
+      if (!best || r.final > best.r.final) best = { type, a, r };
+    }
+    return best;
+  }
+
   function attackWithDisciplines(inp, sel) {
     let pool = (inp.pool || []).map((d) => ({ ...d }));
     const pre = readPool(pool);
@@ -223,6 +248,10 @@
     const m = disciplineMods(sel, 'atk', { maxDie });
     const p = readPool(pool);
     p.shield += m.shield; p.burst += m.burst;
+    const fx = new Set((inp.fx || []).filter((id) => EF[id] && EF[id].tabs.includes('atk')));
+    const used = [];
+    // Courage (p. 95) : « When making an ATK Gain [bouclier] and [livre] ».
+    if (fx.has('courage')) { p.shield += 1; p.book += 1; used.push({ id: 'courage', t: '+1 bouclier, +1 livre' }); }
     const sb = symbolBonus(p, inp.cfg);
     // Master of the Vessel (p. carte) : « increase the Damage dealt by Symbol Abilities by +1 »,
     // soit +1 par symbole obtenu dont la capacité donne des dégâts (pas celles qui donnent un bonus au jet).
@@ -232,14 +261,35 @@
       for (const e of m.symDmg) { const v = dmgSyms * e.v; if (v) { m.phys += v; m.by.phys.push({ name: e.name, v }); } }
     }
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
-    const dodge = m.ignoreDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
-    const args = {
-      roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
-      armor: m.ignoreArmor ? 0 : inp.armor, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: inp.pierce, magic: inp.magic, irreducible: n(inp.irr), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
+    // Darkness sur la cible (p. 95) : « You may not DODGE ».
+    if (fx.has('t_darkness') && dodgeFace && !dodgeFace.skull && dodgeFace.shield) used.push({ id: 't_darkness', t: 'esquive annulée' });
+    const dodge = m.ignoreDodge || fx.has('t_darkness') || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
+    // Darkness sur l'attaquant (p. 95) : « You have -1 to Attack rolls ». Barrier sur la cible : « +1 [Armure] ».
+    const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
+    if (dark) used.push({ id: 'darkness', t: '− 1 au jet' });
+    if (barrier && !m.ignoreArmor) used.push({ id: 'barrier', t: '+ 1 Armure' });
+    let args = {
+      roll: p.sum, rollBonus: n(inp.rollBonus) + sb.roll + m.roll + dark, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
+      armor: m.ignoreArmor ? 0 : n(inp.armor) + barrier, physBonus: n(inp.physBonus) + sb.dmg + m.phys, pierce: inp.pierce, magic: inp.magic, irreducible: n(inp.irr), resPhys: !!inp.resPhys, resMagic: !!inp.resMagic
     };
-    let atk = computeAttack(args);
-    if (m.margin4 && atk.hit && atk.margin >= 4) atk = computeAttack({ ...args, irreducible: args.irreducible + m.margin4 });
-    return { atk, pool: p, sb, m, dodge, rolled: pre.sum };
+    const run = (a) => {
+      const r = computeAttack(a);
+      return m.margin4 && r.hit && r.margin >= 4 ? computeAttack({ ...a, irreducible: n(a.irreducible) + m.margin4 }) : r;
+    };
+    let atk = run(args);
+    const dealt = (r) => r.hit && (r.physical > 0 || r.magic > 0 || r.irreducible > 0);
+    // Wilt (p. 95) : « your RESISTANCES are ignored. If you have no Resistances to ignore, add +2 IRREDUCIBLE DMG ».
+    if (fx.has('wilt') && dealt(atk)) {
+      if (args.resPhys || args.resMagic) { args = { ...args, resPhys: false, resMagic: false }; used.push({ id: 'wilt', t: 'Résistances ignorées' }); }
+      else { args = { ...args, irreducible: args.irreducible + 2 }; used.push({ id: 'wilt', t: '+ 2 irréductibles' }); }
+      atk = run(args);
+    }
+    for (const id of ['nemesis', 'vow']) {
+      if (!fx.has(id) || !dealt(atk)) continue;
+      const b = plusTwo(args, run, atk);
+      if (b) { args = b.a; atk = b.r; used.push({ id, type: b.type, t: '+ 2 ' + { phys: 'physiques', magic: 'magiques', irr: 'irréductibles' }[b.type] }); }
+    }
+    return { atk, pool: p, sb, m, dodge, rolled: pre.sum, fx: used.map((e) => ({ ...e, name: EF[e.id].name })) };
   }
 
   function spellWithDisciplines(inp, sel) {
@@ -252,11 +302,27 @@
     const ctx = { castBest: cv.best, power: spell.power, conviction, lvl: schoolLevels(sel) };
     const base = m0.spell ? m0.spell.d.spell(ctx, m0.spell.a, m0.spell.b) : n(inp.spellDmg);
     const raw = spell.success ? Math.max(0, base) : 0;
-    const damage = inp.resMagic ? half(raw) : raw;
-    return { spell, cv, convRoll, conviction, force, damage, resisted: raw - damage, selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
+    const fx = new Set((inp.fx || []).filter((id) => EF[id] && EF[id].tabs.includes('spl')));
+    const used = [];
+    // Sort : dégâts magiques (moitié si Résistance magique) + irréductibles venus des effets.
+    let a = { magic: raw, irreducible: 0, resMagic: !!inp.resMagic };
+    const run = (x) => { const mg = x.resMagic ? half(x.magic) : x.magic; return { magic: x.magic, irreducible: x.irreducible, mg, final: mg + x.irreducible }; };
+    let r = run(a);
+    if (fx.has('wilt') && raw > 0) {
+      if (a.resMagic) { a = { ...a, resMagic: false }; used.push({ id: 'wilt', t: 'Résistance ignorée' }); }
+      else { a = { ...a, irreducible: 2 }; used.push({ id: 'wilt', t: '+ 2 irréductibles' }); }
+      r = run(a);
+    }
+    for (const id of ['nemesis', 'vow']) {
+      if (!fx.has(id) || !(r.final > 0)) continue;
+      const b = plusTwo(a, run, r);
+      if (b) { a = b.a; r = b.r; used.push({ id, type: b.type, t: '+ 2 ' + (b.type === 'magic' ? 'magiques' : 'irréductibles') }); }
+    }
+    const damage = r.final;
+    return { spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
   }
 
-  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines };
+  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraCalc = api;
 })(this);

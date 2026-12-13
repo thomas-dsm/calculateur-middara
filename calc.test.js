@@ -311,3 +311,63 @@ test("Master of the Vessel : +1 éclat et +1 dégât à chaque symbole qui fait 
   assert.equal(r2.sb.roll, 4); // Dead End : 4 boucliers (niveau Martial 4) au jet, sans +1
   assert.deepEqual(r2.m.by.phys, [{ name: 'Master of the Vessel', v: 1 }]);
 });
+
+// ---------- Effets (livre V1.2 p. 95) ----------
+const { EFFECTS } = require('./calc.js');
+// Dés : blanc face 4 (6, 2 boucliers, 1 livre) + blanc face 5 (7, 2 boucliers, 1 livre, 1 éclat) = 13.
+const W2 = [{ c: 'white', f: 4 }, { c: 'white', f: 5 }];
+
+test("Effets : la liste couvre Darkness, Courage, Vow, Barrier, Wilt, Nemesis", () => {
+  const ids = EFFECTS.map((e) => e.id);
+  for (const id of ['darkness', 'courage', 'vow', 't_darkness', 'barrier', 'wilt', 'nemesis']) assert.ok(ids.includes(id), id);
+});
+
+test("Darkness sur l'attaquant (p. 95) : −1 au jet d'attaque", () => {
+  const r = attackWithDisciplines({ pool: W2, defense: 13 }, [], ).atk;
+  assert.equal(r.hit, true);
+  const d = attackWithDisciplines({ pool: W2, defense: 13, fx: ['darkness'] }, []).atk;
+  assert.equal(d.total, 12); assert.equal(d.hit, false);
+});
+
+test("Darkness sur la cible (p. 95) : elle ne peut pas esquiver", () => {
+  const r = attackWithDisciplines({ pool: W2, defense: 10, dodge: 3, fx: ['t_darkness'] }, []);
+  assert.equal(r.dodge, 0); assert.equal(r.atk.def, 10);
+});
+
+test("Courage (p. 95) : +1 bouclier et +1 livre à l'attaque", () => {
+  const cfg = { shield: { val: 1, to: 'dmg' }, book: { val: 2, to: 'dmg' } };
+  const r = attackWithDisciplines({ pool: W2, defense: 13, cfg, fx: ['courage'] }, []);
+  assert.equal(r.pool.shield, 5); assert.equal(r.pool.book, 3);
+  assert.equal(r.atk.final, 0 + 5 + 6);
+});
+
+test("Barrier (p. 95) : +1 Armure à la cible", () => {
+  assert.equal(attackWithDisciplines({ pool: W2, defense: 10, armor: 2, fx: ['barrier'] }, []).atk.final, 3 - 3);
+  assert.equal(attackWithDisciplines({ pool: W2, defense: 9, armor: 2, fx: ['barrier'] }, []).atk.final, 1);
+});
+
+test("Wilt (p. 95) : Résistances ignorées, sinon +2 dégâts irréductibles", () => {
+  const a = attackWithDisciplines({ pool: W2, defense: 5, resPhys: true, fx: ['wilt'] }, []);
+  assert.equal(a.atk.final, 8); assert.equal(a.atk.resist, 0);
+  const b = attackWithDisciplines({ pool: W2, defense: 5, fx: ['wilt'] }, []);
+  assert.equal(b.atk.final, 8 + 2);
+  assert.equal(attackWithDisciplines({ pool: W2, defense: 20, fx: ['wilt'] }, []).atk.final, 0);
+});
+
+test("Nemesis et Vow (p. 95) : +2 dégâts d'un type déjà infligé, le plus utile", () => {
+  // 5 physiques contre 9 d'armure, 1 magique : les +2 vont aux magiques.
+  const r = attackWithDisciplines({ pool: W2, defense: 8, armor: 9, magic: 1, fx: ['nemesis'] }, []);
+  assert.equal(r.atk.final, 3);
+  assert.deepEqual(r.fx.find((e) => e.id === 'nemesis').type, 'magic');
+  const v = attackWithDisciplines({ pool: W2, defense: 8, fx: ['nemesis', 'vow'] }, []);
+  assert.equal(v.atk.final, 5 + 4);
+  assert.equal(attackWithDisciplines({ pool: W2, defense: 20, fx: ['nemesis'] }, []).atk.final, 0);
+});
+
+test("Effets sur un sort : Wilt, Nemesis, Vow ; les autres sans effet", () => {
+  const base = { force: 6, castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 0 }], spellDmg: 3 };
+  assert.equal(spellWithDisciplines({ ...base, resMagic: true, fx: ['wilt'] }, []).damage, 3);
+  assert.equal(spellWithDisciplines({ ...base, fx: ['wilt'] }, []).damage, 3 + 2);
+  assert.equal(spellWithDisciplines({ ...base, fx: ['nemesis', 'vow', 'barrier', 'darkness'] }, []).damage, 3 + 4);
+  assert.equal(spellWithDisciplines({ ...base, spellDmg: 0, fx: ['nemesis', 'wilt'] }, []).damage, 0);
+});

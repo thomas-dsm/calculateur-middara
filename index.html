@@ -131,6 +131,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .sw{width:44px;height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.35);background:var(--dc);cursor:pointer}
 .tally{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0;font-weight:700;border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
 .tally svg,.lab svg{width:16px;height:16px;fill:currentColor;vertical-align:-3px;margin-right:4px}
+.fxbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.fxbox .sel{margin-left:0;flex:1 1 220px;min-width:0;max-width:100%}
+.fxc{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer;text-align:left}
+.fxc small{display:inline;font-weight:400;color:var(--soft);font-size:13px}
+.fxc b{color:var(--gold);font-size:14px}
 .sel{height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:16px "Alegreya Sans",sans-serif;padding:0 8px;margin-left:8px}
 .lab{display:flex;align-items:center;white-space:nowrap;flex:1 0 auto}
 .lab svg{flex:none}
@@ -284,6 +289,7 @@ main.full .resw{display:none}
         <div class="tally" id="tally"></div>
         <div class="row"><label for="rollMod">Bonus / malus permanent au jet<small>effets qui durent ; gardé d'une attaque à l'autre</small></label><span class="step" data-for="rollMod" data-neg="1"></span></div>
         <div class="row"><label for="rollBonus">Bonus / malus de cette attaque<small>−1 par terrain gênant ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
+        <div class="row" style="display:block"><span>Effets (Effects)<small>sur vous ou sur la cible, appliqués au calcul (livre p. 95) ; gardés d'une attaque à l'autre, touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk"></div></div>
       </fieldset>
       <fieldset><legend>Valeur des symboles</legend>
         <p class="note" style="margin:0 0 4px">Dégâts ou bonus au jet pour chaque symbole obtenu. Réglez-les selon les capacités de votre arme.</p>
@@ -322,6 +328,7 @@ main.full .resw{display:none}
       <fieldset><legend>Effet</legend>
         <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
         <div class="row"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
+        <div class="row" style="display:block"><span>Effets (Effects)<small>Wilt, Nemesis et Vow changent les dégâts d'un sort (livre p. 95) ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="spl"></div></div>
       </fieldset>
     </section>
     <section class="view" id="v-deck" hidden>
@@ -416,7 +423,7 @@ main.full .resw{display:none}
   const FIELDS = ['rollMod', 'rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg'];
   const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv' };
   const blank = (name) => ({
-    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [],
+    name, view: 'atk', deck: MD.blankDeck(), pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
     rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 0, spellDmg: 0
   });
@@ -431,7 +438,7 @@ main.full .resw{display:none}
     const b = blank('Page ' + (i + 1));
     const o = { ...b, ...(pg || {}) };
     o.cfg = { ...b.cfg, ...(o.cfg || {}) };
-    for (const k of Object.keys(POOLS).concat('disc')) if (!Array.isArray(o[k])) o[k] = [];
+    for (const k of Object.keys(POOLS).concat('disc', 'fx')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
     o.deck = SAN(o.deck);
     return o;
@@ -1023,6 +1030,28 @@ main.full .resw{display:none}
     $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + '">Aucune</button>'
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
   }
+  // Effets (p. 95) : liste partagée par les onglets Attaque et Sort ; chaque onglet montre ceux qui changent son calcul.
+  const SIDE = { self: 'vous', target: 'cible' };
+  function drawFx() {
+    pg.fx = pg.fx.filter((id) => M.EFFECTS.some((e) => e.id === id));
+    for (const box of document.querySelectorAll('[data-fx]')) {
+      const tab = box.dataset.fx, list = M.EFFECTS.filter((e) => e.tabs.includes(tab));
+      const on = list.filter((e) => pg.fx.includes(e.id)), off = list.filter((e) => !pg.fx.includes(e.id));
+      const grp = (side, lab) => { const o = off.filter((e) => e.on === side); return o.length ? '<optgroup label="' + lab + '">' + o.map((e) => '<option value="' + e.id + '">' + e.name + ' — ' + e.t + '</option>').join('') + '</optgroup>' : ''; };
+      box.innerHTML = on.map((e) => '<button type="button" class="fxc" data-fxrm="' + e.id + '" aria-label="Retirer ' + e.name + ' (' + SIDE[e.on] + ')">' + e.name + ' <small>' + SIDE[e.on] + ' · ' + e.t + '</small> <b aria-hidden="true">✕</b></button>').join('')
+        + (off.length ? '<select class="sel" data-fxadd aria-label="Ajouter un effet"><option value="">+ Ajouter un effet…</option>' + grp('self', 'Sur vous') + grp('target', 'Sur la cible') + '</select>' : '');
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fxrm]'); if (!b) return;
+    pg.fx = pg.fx.filter((id) => id !== b.dataset.fxrm); drawFx(); update();
+  });
+  document.addEventListener('change', (e) => {
+    const s = e.target.closest('[data-fxadd]'); if (!s || !s.value) return;
+    e.stopPropagation();
+    if (!pg.fx.includes(s.value)) pg.fx.push(s.value);
+    drawFx(); update();
+  }, true);
   function drawRes() {
     for (const b of document.querySelectorAll('[data-res]')) {
       const on = !!pg[b.dataset.res];
@@ -1081,7 +1110,7 @@ main.full .resw{display:none}
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
-    drawDodge(); drawPages(); drawRes();
+    drawDodge(); drawPages(); drawRes(); drawFx();
     drawDeck();
     show(['spl', 'deck', 'foe', 'gls'].includes(pg.view) ? pg.view : 'atk');
   }
@@ -1121,8 +1150,10 @@ main.full .resw{display:none}
     const tok = $('tok');
     let big, verdict, note, rows, cls;
     if (pg.view === 'atk') {
-      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic }, pg.disc);
+      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
+      const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li('dont ' + e.name + ' (' + (id === 'vow' ? 'vous' : 'cible') + ')', e.t) : ''; };
+      const arm = num('armor') + (fe('barrier') ? 1 : 0);
       const missing = unset('pool');
       $('tally').innerHTML = 'Dés : ' + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
       big = r.final;
@@ -1131,12 +1162,13 @@ main.full .resw{display:none}
       note = !pg.pool.length ? 'Ajoutez les dés de combat de votre arme.' : missing ? 'Choisissez la face de chaque dé.' : r.autoMiss ? 'Le crâne du dé noir rate automatiquement.' : !r.hit ? 'Jet ' + r.total + ' contre Défense ' + r.def + '.' : 'Ajoutez ' + pl(r.final, 'jeton') + ' Dégâts sur la cible.';
       if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += ' La cible peut contre-attaquer (Counter).';
       if (m.self) note += ' Vous subissez ' + m.self + ' dégâts irréductibles.';
-      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + (num('rollMod') ? li('Bonus / malus permanent', sg(num('rollMod'))) : '') + (num('rollBonus') ? li('Bonus / malus de l\'attaque', sg(num('rollBonus'))) : '') + li('Jet', r.total, 'tot')
-        + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : ''), r.def);
+      rows = li('Dés' + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li('Courage (vous)', fe('courage').t) : '') + (sb.roll ? li('Symboles au jet', sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + (num('rollMod') ? li('Bonus / malus permanent', sg(num('rollMod'))) : '') + (num('rollBonus') ? li('Bonus / malus de l\'attaque', sg(num('rollBonus'))) : '') + (fe('darkness') ? li('Darkness (vous)', '− 1') : '') + li('Jet', r.total, 'tot')
+        + li('Défense' + (R.dodge ? ' + esquive ' + R.dodge : '') + (m.ignoreDodge ? ' (esquive impossible)' : fe('t_darkness') ? ' (Darkness : esquive impossible)' : ''), r.def);
       if (r.hit) {
         rows += li('Écart', '+ ' + r.margin) + (sb.dmg ? li('Symboles aux dégâts', '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li('Dégâts physiques en plus', sg(num('physBonus'))) : '')
-          + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (r.armorEff !== num('armor') ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
+          + li(m.ignoreArmor ? 'Armure ignorée' : 'Armure ' + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? ' − perce-armure → ' + r.armorEff : ''), '− ' + r.blocked)
           + (r.magic ? li('Magiques', '+ ' + r.magic) : '') + (r.resist ? li('Résistance (moitié, arrondi au-dessus)', '− ' + r.resist) : '') + (r.irreducible ? li('Irréductibles', '+ ' + r.irreducible) : '')
+          + fl('wilt') + fl('nemesis') + fl('vow')
           + li('Dégâts finaux', r.final, 'tot');
       }
       if (m.used.length) rows += li('Disciplines appliquées', m.used.join(', '));
@@ -1148,7 +1180,7 @@ main.full .resw{display:none}
       ({ big, cls, verdict, note, rows } = deckView());
       $('reset').textContent = 'Exporter la fiche (JSON)';
     } else {
-      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic }, pg.disc);
+      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
       const r = R.spell, dmg = R.damage;
       const mc = unset('castPool'), mv = unset('convPool');
       $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
@@ -1157,14 +1189,14 @@ main.full .resw{display:none}
       big = r.success && dmg ? dmg : r.power;
       cls = r.success ? (dmg ? '' : 'ok') : 'miss';
       const nm = R.spellName ? R.spellName + ' : ' : '';
-      verdict = r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + ' magique' + (dmg > 1 ? 's' : '') : 'le sort agit') : nm + 'le sort échoue';
+      verdict = r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + (R.irr ? '' : ' magique' + (dmg > 1 ? 's' : '')) : 'le sort agit') : nm + 'le sort échoue';
       note = mc + mv ? 'Choisissez la face de chaque dé.'
         : r.autoFail ? 'Le lanceur subit 3 dégâts irréductibles.'
         : r.success ? 'Conviction ' + R.conviction + ' sous la Force ' + r.power + ' : appliquez l\'effet du sort.' + (dmg ? ' L\'armure ne réduit pas les dégâts magiques.' : '')
         : 'La cible a obtenu ' + R.conviction + ', au moins la Force ' + r.power + '.';
       if (R.m.self) note += ' Vous subissez ' + R.m.self + ' dégâts irréductibles.';
       rows = li('Force imprimée' + (R.spellName ? ' (' + R.spellName + ')' : ''), R.force) + R.m.by.force.map((e) => li(e.name, sg(e.v))).join('') + li('Dé d\'incantation', sg(R.cv.best)) + (R.cv.books ? li('Livres du dé noir (Empower)', sg(R.cv.books)) : '') + li('Force finale', r.power, 'tot') + li('Conviction de la cible', R.conviction)
-        + (r.success && R.resisted ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + R.resisted) : '') + (r.success && dmg ? li('Dégâts magiques', dmg, 'tot') : '') + (r.autoFail ? li('Dégâts irréductibles au lanceur', r.selfDamage, 'tot') : '');
+        + (r.success && R.resisted ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + R.resisted) : '') + (r.success && dmg ? (R.irr ? li('Dégâts magiques', R.magicDmg) + li('Irréductibles', '+ ' + R.irr) : '') + R.fx.map((e) => li('dont ' + e.name + ' (' + (e.id === 'vow' ? 'vous' : 'cible') + ')', e.t)).join('') + li(R.irr ? 'Dégâts finaux' : 'Dégâts magiques', dmg, 'tot') : '') + (r.autoFail ? li('Dégâts irréductibles au lanceur', r.selfDamage, 'tot') : '');
       if (R.m.used.length) rows += li('Disciplines appliquées', R.m.used.join(', '));
       $('reset').textContent = 'Nouveau sort';
     }
