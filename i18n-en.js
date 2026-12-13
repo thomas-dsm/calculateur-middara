@@ -620,7 +620,7 @@ window.MiddaraEN = {
   "Une catégorie par fichier de cartes (Large Cards V1.2). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.": "One category per card file (Large Cards V1.2). Tap a card to see its values and use it as the target of an attack or spell.",
   "Glossaire des mots-clés": "Keyword glossary",
   "Ce que veut dire chaque mot-clé des cartes (SWARM, ARCANE, NIMBLE…), résumé d'après le livre de règles V1.2, avec la page.": "What each card keyword means (SWARM, ARCANE, NIMBLE…), summarized from the V1.2 rulebook, with the page.",
-  "Choisissez le type, puis touchez une carte pour l'ajouter ou la retirer. Les passifs s'appliquent seuls ; activez les exhaust au moment où vous les utilisez.": "Choose the type, then tap a card to add or remove it. Passives apply on their own; activate exhausts when you use them.",
+  "Choisissez le type, puis touchez une carte pour l'ajouter ou la retirer. La loupe montre la carte sans la choisir. Les passifs s'appliquent seuls ; activez les exhaust au moment où vous les utilisez.": "Choose the type, then tap a card to add or remove it. The magnifier shows the card without choosing it. Passives apply on their own; activate exhausts when you use them.",
   "Règles : livre de règles V1.2, p. 41-45 (attaque) et 52-55 (sorts).": "Rules: V1.2 rulebook, p. 41-45 (attack) and 52-55 (spells).",
   "Fermer": "Close",
   "Pages de calcul": "Calculation pages",
@@ -890,5 +890,7 @@ window.MiddaraEN = {
   "Défense · passif": "Defense · passive",
   "<div class=\"lvh\">Cartes cachées : à prendre quand l'histoire le demande</div>": "<div class=\"lvh\">Hidden cards: take them only when the story says so</div>",
   "Dé violet lancé (1 à 7)": "Purple die rolled (1 to 7)",
-  "FU : + un dé violet de dégâts physiques (puis soin égal aux dégâts infligés)": "FU: + a purple die of physical damage (then HEAL equal to the damage dealt)"
+  "FU : + un dé violet de dégâts physiques (puis soin égal aux dégâts infligés)": "FU: + a purple die of physical damage (then HEAL equal to the damage dealt)",
+  "\" aria-label=\"Lire la carte ": "\" aria-label=\"Read the card ",
+  "\" title=\"Lire la carte\">": "\" title=\"Read the card\">"
 };

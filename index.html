@@ -218,6 +218,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ctw > .ct{flex:1;min-width:0}
 .zm{position:absolute;top:9px;right:9px;width:34px;height:34px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;background:var(--panel);color:var(--ink);cursor:zoom-in;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .zm svg{width:17px;height:17px}
+/* Loupe d'une carte Discipline : lire la carte avant de la choisir. */
+.cards .ctw .card{flex:1;padding-right:44px}
+.zoom img.dsheet{width:min(480px,100%);aspect-ratio:480/330;height:auto;object-fit:cover}
+.zm.dz{top:auto;bottom:7px;right:7px;width:30px;height:30px}
+.zm.dz svg{width:15px;height:15px}
+.dch .zm{position:static;flex:none;width:30px;height:30px;margin-left:auto}
+.dch .zm svg{width:15px;height:15px}
 .zm:hover,.zm:focus-visible{background:var(--gold);color:var(--bg)}
 .foecats{flex-wrap:wrap;overflow:visible;margin:4px 0 8px}
 #foeLvl .pg{min-height:38px;font-size:15px}
@@ -440,7 +447,7 @@ main.full .resw{display:none}
     <fieldset id="discs"><legend>Disciplines</legend>
       <button type="button" class="pick-tg" id="pickTg" aria-expanded="true" aria-controls="picker">Replier le choix des cartes</button>
       <div id="picker">
-      <p class="note" style="margin:0 0 6px">Choisissez le type, puis touchez une carte pour l'ajouter ou la retirer. Les passifs s'appliquent seuls ; activez les exhaust au moment où vous les utilisez.</p>
+      <p class="note" style="margin:0 0 6px">Choisissez le type, puis touchez une carte pour l'ajouter ou la retirer. La loupe montre la carte sans la choisir. Les passifs s'appliquent seuls ; activez les exhaust au moment où vous les utilisez.</p>
       <div class="schools" id="schools" aria-label="Type de discipline"></div>
       <div class="cards" id="cards"></div>
       </div>
@@ -467,8 +474,8 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261213c"></script>
-<script src="i18n-en.js?v=20261213c"></script>
+<script src="i18n.js?v=20261213d"></script>
+<script src="i18n-en.js?v=20261213d"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -488,13 +495,13 @@ main.full .resw{display:none}
   }
 }
 </script>
-<script src="calc.js?v=20261213c"></script>
-<script src="items.js?v=20261213c"></script>
-<script src="adventurers.js?v=20261213c"></script>
-<script src="deck.js?v=20261213c"></script>
-<script src="enemies.js?v=20261213c"></script>
-<script src="foes.js?v=20261213c"></script>
-<script src="glossary.js?v=20261213c"></script>
+<script src="calc.js?v=20261213d"></script>
+<script src="items.js?v=20261213d"></script>
+<script src="adventurers.js?v=20261213d"></script>
+<script src="deck.js?v=20261213d"></script>
+<script src="enemies.js?v=20261213d"></script>
+<script src="foes.js?v=20261213d"></script>
+<script src="glossary.js?v=20261213d"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -620,6 +627,19 @@ main.full .resw{display:none}
   const DNOTE = { the_joining: T('Fiche : −1 PV. Défense : Résistance magique (Resistance: Magic).'), the_feasting: T('Fiche : −1 PV.') };
   const DD = Object.fromEntries(M.DISCIPLINES.map((d) => [d.id, d]));
   const kind = (d) => d.id === 'the_joining' ? T('Défense · passif') : !d.tab ? T('sans effet') : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
+  // Loupe : lire une carte avant de la choisir. Une planche par école (cards/disc-<école>.jpg, tools/extract_disc.py) :
+  // cartes de 480 x 330 empilées dans l'ordre de M.DISCIPLINES ; l'image agrandie est recadrée en CSS (object-position).
+  const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+  const dzm = (d, cls) => '<button type="button" class="' + cls + '" data-zoomsrc="cards/disc-' + d.school + '.jpg" data-disc="' + d.id + '" data-zoomalt="' + d.name + T('" aria-label="Lire la carte ') + d.name + T('" title="Lire la carte">') + LOUPE + '</button>';
+  function zoomDisc(b) {
+    const d = DD[b.dataset.disc], same = M.DISCIPLINES.filter((x) => x.school === d.school), k = same.indexOf(d);
+    const im = $('zoomImg');
+    im.src = b.dataset.zoomsrc; im.alt = b.dataset.zoomalt;
+    im.classList.add('dsheet'); im.style.objectPosition = '0 ' + (same.length > 1 ? (100 * k) / (same.length - 1) : 0) + '%';
+    $('zoomOv').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  // Les autres loupes (objets, ennemis) remettent l'image entière.
+  new MutationObserver(() => { const im = $('zoomImg'); if (!/cards\/disc-/.test(im.getAttribute('src') || '')) { im.classList.remove('dsheet'); im.style.objectPosition = ''; } }).observe($('zoomImg'), { attributes: true, attributeFilter: ['src'] });
   let school = null;
   try { school = localStorage.getItem(KEY + '-school'); } catch (e) {}
   if (!SCH[school]) school = 'subterfuge';
@@ -629,7 +649,7 @@ main.full .resw{display:none}
     $('cards').innerHTML = M.DISCIPLINES.filter((d) => d.school === school).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map((d) => {
       const head = d.lvl === lv ? '' : d.school === 'story' ? T('<div class="lvh">Cartes cachées : à prendre quand l\'histoire le demande</div>') + ((lv = d.lvl), '') : T('<div class="lvh">Niveau ') + (lv = d.lvl) + '</div>';
       const on = pg.disc.some((x) => x.id === d.id);
-      return head + '<button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + dcol(d) + '"><b>' + d.name + '</b><small>' + (d.tree ? d.tree + ' · ' : '') + kind(d) + '</small></button>';
+      return head + '<div class="ctw"><button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + dcol(d) + '"><b>' + d.name + '</b><small>' + (d.tree ? d.tree + ' · ' : '') + kind(d) + '</small></button>' + dzm(d, 'zm dz') + '</div>';
     }).join('');
   }
   // Repli du choix des cartes : gardé dans le navigateur, la liste des cartes choisies reste visible.
@@ -650,6 +670,7 @@ main.full .resw{display:none}
     drawPicker();
   });
   $('cards').addEventListener('click', (e) => {
+    const z = e.target.closest('[data-zoomsrc]'); if (z) { zoomDisc(z); return; }
     const b = e.target.closest('[data-card]'); if (!b) return;
     const id = b.dataset.card, k = pg.disc.findIndex((x) => x.id === id);
     if (k >= 0) pg.disc.splice(k, 1); else pg.disc.push({ id, on: false, amt: DD[id].amt && DD[id].amt.def || 0, amt2: DD[id].amt2 && DD[id].amt2.def || 0 });
@@ -673,11 +694,12 @@ main.full .resw{display:none}
         for (const f of ['amt', 'amt2']) if (d[f]) { const id = 'da-' + f + '-' + k; body += '<div class="row"><label for="' + id + '">' + d[f].l + '</label><span class="step"><button type="button" data-da="' + k + '" data-f="' + f + T('" data-d="-1" aria-label="moins">−</button><input id="') + id + '" data-dai="' + k + '" data-f="' + f + '" type="number" inputmode="numeric" min="0" value="' + (parseInt(s[f], 10) || 0) + '"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="1" aria-label="plus">+</button></span></div>'; }
       }
       if (d.tab && DNOTE[d.id]) body += '<div class="muted">' + DNOTE[d.id] + '</div>';
-      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + dcol(d) + '"><span>' + d.name + '<small>' + dsub(d) + '</small></span><button type="button" class="x" data-drm="' + k + T('">Retirer</button></div><div class="dcb">') + body + '</div></div>';
+      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + dcol(d) + '"><span>' + d.name + '<small>' + dsub(d) + '</small></span>' + dzm(d, 'zm') + '<button type="button" class="x" data-drm="' + k + T('">Retirer</button></div><div class="dcb">') + body + '</div></div>';
     }).join('');
   }
   $('dlist').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.zoomsrc) { zoomDisc(b); return; }
     if (b.dataset.drm !== undefined) { pg.disc.splice(+b.dataset.drm, 1); drawDisc(); update(); return; }
     if (b.dataset.tg !== undefined) {
       const s = pg.disc[+b.dataset.tg]; s.on = !s.on;
