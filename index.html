@@ -272,13 +272,17 @@ main.full .resw{display:none}
 .gl svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
 .gl mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.lang{flex:none;min-width:52px;min-height:40px;margin-top:4px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
+.langs{flex:none;display:flex;margin-top:4px;border:2px solid var(--gold);border-radius:22px;overflow:hidden;background:var(--panel)}
+.langs button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 11px;border:0;background:none;color:var(--soft);font:700 14px Cinzel,serif;cursor:pointer}
+.langs button+button{border-left:1px solid var(--gold)}
+.langs button[aria-pressed=true]{background:var(--gold);color:#22150e}
+.langs svg{width:21px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.tok{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="hrow"><h1>Calculateur Middara</h1><button type="button" class="lang" id="lang" aria-label="Langue : passer en anglais (English)">EN</button></div>
+  <div class="hrow"><h1>Calculateur Middara</h1><div class="langs" id="lang" role="group" aria-label="Langue · Language"><button type="button" data-l="fr" lang="fr" aria-pressed="true"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>FR</button><button type="button" data-l="en" lang="en" aria-pressed="false"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>EN</button></div></div>
   <p class="sub">Une page par personnage ou par attaque : chacune garde ses dés et ses réglages.</p>
   <div class="pages" id="pages" aria-label="Pages de calcul"></div>
   <div class="pedit"><label for="pname">Nom de la page</label><input id="pname" maxlength="30" autocomplete="off"><button type="button" id="pdel" class="x">Supprimer</button></div>
@@ -458,10 +462,13 @@ main.full .resw{display:none}
     L.translateDom(document.body);
     new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) L.translateDom(n); }).observe(document.body, { childList: true, subtree: true });
   }
-  const b = document.getElementById('lang');
-  b.textContent = L.lang === 'en' ? 'FR' : 'EN';
-  b.setAttribute('aria-label', L.lang === 'en' ? 'Language: switch to French (Français)' : 'Langue : passer en anglais (English)');
-  b.addEventListener('click', () => L.setLang(L.lang === 'en' ? 'fr' : 'en'));
+  // Sélecteur FR / EN : le bouton de la langue en cours est enfoncé.
+  const box = document.getElementById('lang');
+  for (const b of box.querySelectorAll('[data-l]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.l === L.lang));
+    b.title = b.dataset.l === 'fr' ? 'Français' : 'English';
+    b.addEventListener('click', () => { if (b.dataset.l !== L.lang) L.setLang(b.dataset.l); });
+  }
 }
 </script>
 <script src="calc.js"></script>
