@@ -42,7 +42,9 @@ Les 109 cartes Discipline de l'Acte 1 sont listées par école (Subterfuge, Sanc
 - l'exhaust s'applique seulement quand le joueur l'active ;
 - une valeur variable (SP, PA, portée, X…) se saisit dans un compteur ;
 - une carte qui lance un sort utilise Force 6 et calcule ses dégâts magiques.
-Le niveau d'une école est celui de la carte la plus haute choisie dans cette école. Les effets sont codés à partir du texte exact des cartes (voir le skill `middara-disciplines`).
+Le niveau d'une école est celui de la carte la plus haute choisie dans cette école.
+Master of the Vessel (exhaust) : « Gain a ✶. In addition, when determining Damage, increase the Damage dealt by Symbol Abilities by +1 ». Le calculateur ajoute un éclat, puis +1 dégât par symbole obtenu dont la valeur est réglée en dégâts (au-dessus de 0). Les symboles réglés en bonus au jet ne prennent pas le +1. Le récapitulatif montre ce bonus sur une ligne « Master of the Vessel ».
+Les effets sont codés à partir du texte exact des cartes (voir le skill `middara-disciplines`).
 
 **Deck (fiche de personnage)**
 Chaque page porte la fiche d'un personnage : carte d'aventurier (PV, Défense, Mouvement, dé d'incantation), armes, armure, cœur, accessoire, reliques, consommables, familier, compagnon, sac, or, XP et disciplines (les mêmes que celles de la page). Limites du livre p. 24 (ITEM LIMITS) :
@@ -50,6 +52,7 @@ Chaque page porte la fiche d'un personnage : carte d'aventurier (PV, Défense, M
 - Passifs qui donnent une stat permanente (relevés dans `items.js`, champ `pass`) : « If you do not have the HEAVY tag, Gain +1 Armor » (aucun objet équipé avec le tag HEAVY), « If your equipped Weapons do not provide an Armor Value, Gain +1 Armor », « COMBO: WARHAMMER, SHIELD — Gain +1 Armor and HEAVY » (COMBO : un autre objet équipé a le tag, p. 89 ; un seul de ces bonus), Organic Clothes (+1 PV par discipline). Les bonus temporaires (EXHAUST, « until end of turn », terrain) restent dans le texte de la carte.
 - Dés de Conviction et d'incantation (p. 25, 33) : dés de la carte d'aventurier (Conviction : 2 violets par défaut), remplacés par les « Conviction Upgrade » (2 au plus) et « Casting Upgrade » (1 au plus) des objets équipés ; on garde les meilleures. L'onglet Sort reprend le dé d'incantation et peut prendre les dés de Conviction d'un personnage d'une autre page comme cible.
 - Gigas Grip (Martial niv. 3, p. 75) : deux armes à 2 mains de mêlée ou « * » (Melee/Ranged) s'équipent comme des armes à 1 main ; jamais une arme à 2 mains à distance seule. Pour attaquer, 2 dés non noirs au choix parmi les deux armes, + 1 noir si une arme en a (le calculateur prend les 2 plus forts). Les fiches gardent ces armes même sans la discipline : c'est signalé.
+- FINESSE (glossaire V1.2 : « If the listed Condition is met, Weapons with this Tag will substitute their printed Combat Die (top-left corner) with the Combat Die specified after FINESSE ») : pour une arme tirée d'une carte, « COMBO: (Tag) — … FINESSE: (dé) » remplace le dé imprimé quand un autre objet équipé a le tag (MELEE / RANGED : une autre arme de ce type). Exemple du livre : Katar (LIGHT) + Long Sword = blanc + orange. Jack of All Blades (Subterfuge niv. 3) : « So long as you have a 1-handed Weapon with LIGHT equipped, your other equipped weapon Gains LIGHT » ; Short Sword + Long Sword donnent alors blanc + orange au lieu de violet + orange. Le récapitulatif du Deck montre la ligne « Dés d'attaque » avec chaque changement et sa raison. FINESSE « paired » (Hand Crossbow, Assassin's Crossbow, Miner's Crossbow, Flintlock, Blue Stone Boomer : « If your paired Weapon doesn't have FINESSE : WHITE, Gain FINESSE : WHITE ») : l'arme prend ce dé seulement s'il y a une seconde arme et que celle-ci n'a pas déjà ce FINESSE appliqué (choix de l'utilisateur : seule, l'arme garde son dé). Avec deux armes à ce texte, seule la première le gagne. Ex. Hand Crossbow + Flintlock = blanc + teal.
 - Une arme de mêlée et une arme à distance seule ne s'équipent pas ensemble (icônes p. 89) ; les armes « * » prennent le type de l'autre.
 - Une seule copie d'une relique, équipée ou dans le sac : un doublon est signalé.
 - Une discipline de niveau N demande une discipline de niveau N−1 du même arbre : sinon c'est signalé.
@@ -72,9 +75,6 @@ Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `d
 - Passifs extraits des PDF par `tools/passifs.py` (`tools/ennemis_passifs.json`) : nom en gras, description avec les mots-clés en gras. Les icônes au milieu du texte ne sont pas reprises (voir l'image).
 - Dans les notes, les dés s'écrivent entre crochets (`[wk]`) et s'affichent en carrés de couleur ; la barre de symboles s'affiche avec les icônes bouclier, livre, éclat.
 
-## Écran
-- **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
-- Cinq onglets, **Attaque**, **Sort**, **Deck**, **Ennemis** et **Glossaire**.
 ### Glossaire (onglet Glossaire)
 108 mots-clés résumés en français d'après le livre V1.2, avec la page : conditions (p. 90), tags (p. 92-94), tags de combattants (p. 91, et Intelligent / Command p. 58), jetons d'effet et de capacité (p. 95), icônes et valeurs (p. 89). Données et recherche dans `glossary.js` (testé par `glossary.test.js`).
 - Recherche sans accents ni majuscules, en anglais ou en français ; le mot-clé qui commence par la recherche passe devant, puis ceux qui la contiennent, puis les définitions qui la citent. Le texte trouvé est surligné.
@@ -83,6 +83,9 @@ Export et import au format JSON (`format: "middara-deck"`, `version: 1`, voir `d
 - Dans le texte, `{shield}`, `{book}`, `{burst}`, `{skull}` deviennent des icônes et `{black}`, `{purple}` des carrés de dé.
 - Pas de résultat à droite sur cet onglet : la liste prend toute la largeur.
 
+## Écran
+- **Pages** : une page par personnage ou par attaque, nommée, qui garde ses dés, ses réglages et ses disciplines. Au premier lancement, une page « Remi » reprend les exemples du livre.
+- Cinq onglets, **Attaque**, **Sort**, **Deck**, **Ennemis** et **Glossaire**.
 - Résultat en gros dans une barre collante en bas, mis à jour en direct, avec « Voir le détail » pour le calcul pas à pas et un rappel des dégâts que le joueur s'inflige.
 - **Nouvelle attaque** remet à zéro les faces des dés, l'esquive, le bonus de cette attaque, les dégâts en plus, les dégâts magiques et les exhaust activés. Les dés choisis, la cible, le bonus permanent, la valeur des symboles et les disciplines restent.
 - Tout est enregistré dans le navigateur (localStorage). La version en ligne et la version locale ont chacune leurs propres données.

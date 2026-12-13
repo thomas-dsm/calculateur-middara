@@ -296,3 +296,18 @@ test("Precise Strike s'ajoute aux irréductibles saisis, sans être réduit par 
   const r = attackWithDisciplines({ pool, defense: 10, armor: 9, irr: 2, resPhys: true }, [{ id: 'precise_strike', on: true }]);
   assert.equal(r.atk.final, 5 + 2);
 });
+
+test("Master of the Vessel : +1 éclat et +1 dégât à chaque symbole qui fait des dégâts", () => {
+  const cfg = { burst: { val: 2 }, shield: { val: 1, to: 'roll' }, book: { val: 0 } };
+  const base = { pool: [], defense: 0, cfg };
+  const off = attackWithDisciplines(base, [{ id: 'master_of_the_vessel' }]);
+  assert.equal(off.atk.final, 0);
+  const r = attackWithDisciplines(base, [{ id: 'master_of_the_vessel', on: true }]);
+  assert.equal(r.pool.burst, 1);
+  assert.equal(r.atk.final, 2 + 1); // éclat gagné : 2, +1 de la carte
+  assert.deepEqual(r.m.by.phys, [{ name: 'Master of the Vessel', v: 1 }]);
+  // Boucliers réglés en bonus au jet : ils ne prennent pas le +1.
+  const r2 = attackWithDisciplines(base, [{ id: 'master_of_the_vessel', on: true }, { id: 'dead_end', on: true }]);
+  assert.equal(r2.sb.roll, 4); // Dead End : 4 boucliers (niveau Martial 4) au jet, sans +1
+  assert.deepEqual(r2.m.by.phys, [{ name: 'Master of the Vessel', v: 1 }]);
+});

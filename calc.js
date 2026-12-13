@@ -131,7 +131,7 @@
       ['bring_the_wrath', 'Bring the Wrath', 3],
       ['challenge_supreme', 'Challenge Supreme', 4, { tab: 'atk', amt: { l: 'SP supplémentaires dépensés', max: 9, def: 0 }, x: { t: '+1 au jet d\'attaque', f: (m) => { m.roll += 1; } }, p: { t: '+1 au jet d\'attaque par SP supplémentaire dépensé', f: (m, c, a) => { m.roll += a; } } }],
       ['nemesis_enforcement', 'Nemesis Enforcement', 3], ['gigas_grip', 'Gigas Grip', 3],
-      ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: '+1 éclat (le +1 aux capacités de symboles se règle dans la valeur des symboles)', f: (m) => { m.burst += 1; } } }],
+      ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: '+1 éclat, et +1 dégât à chaque symbole dont la capacité fait des dégâts', f: (m, c) => { m.burst += 1; m.symDmg.push({ name: c.name, v: 1 }); } } }],
       ['will_to_live', 'Will to Live', 4], ['relentless_feign', 'Relentless Feign', 3], ['critical_defense', 'Critical Defense', 1],
       ['fortuitous_homicide', 'Fortuitous Homicide', 1], ['blood_rage', 'Blood Rage', 2], ['physically_perfected', 'Physically Perfected', 2],
       ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: '+1 dégât physique', f: (m) => { m.phys += 1; } } }],
@@ -183,14 +183,15 @@
 
   // Additionne les effets des disciplines choisies pour un onglet ('atk' ou 'spl').
   function disciplineMods(sel, tab, ctx) {
-    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, spell: null, used: [] };
+    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, spell: null, symDmg: [], used: [] };
     // Part de chaque carte, pour le détail du calcul : m.by.roll = [{ name, v }], etc.
     const BY = ['roll', 'phys', 'shield', 'burst', 'force', 'conv', 'self'];
     m.by = Object.fromEntries(BY.map((k) => [k, []]));
-    const c = { ...(ctx || {}), lvl: schoolLevels(sel) };
+    const c0 = { ...(ctx || {}), lvl: schoolLevels(sel) };
     for (const s of sel || []) {
       const d = DI[s && s.id];
       if (!d || d.tab !== tab) continue;
+      const c = { ...c0, name: d.name };
       const a = s.amt === undefined || s.amt === null ? (d.amt && d.amt.def) || 0 : n(s.amt);
       const b = s.amt2 === undefined || s.amt2 === null ? (d.amt2 && d.amt2.def) || 0 : n(s.amt2);
       const before = BY.map((k) => m[k]);
@@ -223,6 +224,13 @@
     const p = readPool(pool);
     p.shield += m.shield; p.burst += m.burst;
     const sb = symbolBonus(p, inp.cfg);
+    // Master of the Vessel (p. carte) : « increase the Damage dealt by Symbol Abilities by +1 »,
+    // soit +1 par symbole obtenu dont la capacité donne des dégâts (pas celles qui donnent un bonus au jet).
+    if (m.symDmg.length) {
+      let dmgSyms = 0;
+      for (const k of ['shield', 'book', 'burst']) { const c = (inp.cfg || {})[k]; if (c && c.to !== 'roll' && n(c.val) > 0) dmgSyms += n(p[k]); }
+      for (const e of m.symDmg) { const v = dmgSyms * e.v; if (v) { m.phys += v; m.by.phys.push({ name: e.name, v }); } }
+    }
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
     const dodge = m.ignoreDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
     const args = {

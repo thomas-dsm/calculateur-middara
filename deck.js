@@ -146,15 +146,65 @@
   // Avec Gigas Grip et une arme tenue ainsi : « choose ... any combination of 2 (non-black) Combat Dice
   // printed across either of your equipped Weapons », + 1 BLACK si une arme en a (p. 75). On propose les
   // 2 dés du plus haut rang (p. 26) ; choice garde tous les dés possibles.
-  function weaponLoadout(d, gigas) {
-    const out = { dice: [], pierce: 0, sym: { shield: 0, burst: 0, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: [], choice: null };
+  // FINESSE (glossaire V1.2) : « If the listed Condition is met, Weapons with this Tag will substitute their
+  // printed Combat Die (top-left corner) with the Combat Die specified after FINESSE ». Condition COMBO (p. 89) :
+  // un autre objet équipé a le tag (MELEE / RANGED : une autre arme de ce type).
+  // Jack of All Blades : « So long as you have a 1-handed Weapon with LIGHT equipped, your other equipped
+  // weapon Gains LIGHT ». Sans catalogue (items), les dés imprimés restent.
+  // Les COMBO passent d'abord, puis les FINESSE « paired » qui regardent ce qu'a l'autre arme.
+  function finesseDice(d, items, sel) {
+    const out = d.weapons.map((w) => w.dice.slice()), notes = [];
+    if (!items) return { dice: out, notes };
+    const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
+    const eq = equipped(d, items);
+    const tagsOf = (x) => {
+      const t = x.c && x.c.tags ? x.c.tags.split(' • ') : [];
+      if (d.weapons.includes(x.o)) { if (x.o.atk !== 'ranged') t.push('MELEE'); if (x.o.atk !== 'melee') t.push('RANGED'); }
+      return t;
+    };
+    const has = d.weapons.map(() => new Set()); // FINESSE appliqués à chaque arme
+    const gained = new Map();
+    if (arr(sel).some((s) => s && s.id === 'jack_all_blades')) {
+      const lightW = d.weapons.find((w) => w.hands === 1 && C[w.card] && C[w.card].tags.split(' • ').includes('LIGHT'));
+      if (lightW) for (const w of d.weapons) if (w !== lightW) gained.set(w, 'LIGHT');
+    }
+    d.weapons.forEach((w, i) => {
+      const c = C[w.card]; if (!c || !c.text) return;
+      for (const m of c.text.matchAll(/COMBO: ([A-Z][A-Z ]*?) — [^.]*?FINESSE: ([A-Z]+)/g)) {
+        const tag = m[1], to = m[2].toLowerCase(), k = out[i].findIndex((x) => x !== 'black');
+        if (!COLORS.includes(to) || k < 0) continue;
+        const by = eq.find((y) => y.o !== w && tagsOf(y).includes(tag));
+        const viaJack = !by && d.weapons.find((y) => y !== w && gained.get(y) === tag);
+        if (!by && !viaJack) continue;
+        notes.push({ name: w.name || c.name, from: out[i][k], to, why: 'COMBO : ' + tag + (viaJack ? ' par Jack of All Blades' : '') });
+        out[i][k] = to; has[i].add(to);
+        break;
+      }
+    });
+    // « If your paired Weapon doesn't have FINESSE : (dé), Gain FINESSE : (dé) » (Hand Crossbow, Flintlock…) :
+    // il faut une seconde arme (choix de l'utilisateur) ; si elle a déjà ce FINESSE (même gagné ainsi), rien.
+    if (d.weapons.length === 2) d.weapons.forEach((w, i) => {
+      const c = C[w.card], m = c && c.text && c.text.match(/If your paired [Ww]eapon doesn't have FINESSE: ([A-Z]+), Gain FINESSE: \1/);
+      if (!m) return;
+      const to = m[1].toLowerCase(), k = out[i].findIndex((x) => x !== 'black');
+      if (!COLORS.includes(to) || k < 0 || has[1 - i].has(to)) return;
+      notes.push({ name: w.name || c.name, from: out[i][k], to, why: 'arme jumelée sans FINESSE : ' + m[1] });
+      out[i][k] = to; has[i].add(to);
+    });
+    return { dice: out, notes };
+  }
+
+  function weaponLoadout(d, gigas, items, sel) {
+    const out = { dice: [], pierce: 0, sym: { shield: 0, burst: 0, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: [], choice: null, finesse: [] };
+    const fin = finesseDice(d, items, sel);
+    out.finesse = fin.notes;
     if (d.weapons.some((w) => gripped(w, gigas))) {
-      const all = d.weapons.flatMap((w) => w.dice);
+      const all = fin.dice.flat();
       out.choice = all.filter((c) => c !== 'black');
       out.dice = out.choice.slice().sort((a, b) => RANK[b] - RANK[a]).slice(0, 2).concat(all.includes('black') ? ['black'] : []);
     }
-    for (const w of d.weapons) {
-      if (!out.choice) out.dice.push(...w.dice); out.pierce += w.pierce; out.names.push(w.name || 'Arme sans nom');
+    for (const [i, w] of d.weapons.entries()) {
+      if (!out.choice) out.dice.push(...fin.dice[i]); out.pierce += w.pierce; out.names.push(w.name || 'Arme sans nom');
       for (const k of ['shield', 'burst', 'book']) { out.sym[k] = Math.max(out.sym[k], w.sym[k]); out.symRoll[k] = Math.max(out.symRoll[k], w.symRoll[k]); }
     }
     return out;

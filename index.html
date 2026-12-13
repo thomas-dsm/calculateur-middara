@@ -71,7 +71,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .sum li.wrap span:last-child{white-space:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
 .sum li.wrap span:first-child{flex:none}
 .dsq{display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--dc);border:1px solid rgba(0,0,0,.45);vertical-align:-2px;margin:0 1px}
-.dsqs{white-space:nowrap}
+.dsqs{white-space:nowrap;flex:none}
 .sum li.tot{border-bottom:0;font-size:18px}
 .reset{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 17px Cinzel,serif;cursor:pointer}
 .src{color:var(--soft);font-size:14px;margin:10px 0 0}
@@ -695,7 +695,7 @@ main.full .resw{display:none}
   }
   // Bloc « Utiliser ce personnage » : ce qui sera chargé dans les onglets Attaque et Sort.
   function drawUse() {
-    const lo = MD.weaponLoadout(pg.deck, GG()), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
+    const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
     $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast;
     $('dUseNote').textContent = (lo.dice.length ? 'Attaque : ' + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? ', perce-armure ' + lo.pierce : '') + ')' : 'Attaque : équipez une arme avec des dés')
       + ' · Sort : ' + (cast ? 'dé ' + CI[cast][1].toLowerCase() : "choisissez un dé d'incantation") + ' · ' + nd + ' discipline' + (nd > 1 ? 's' : '') + ' appliquée' + (nd > 1 ? 's' : '') + '.';
@@ -806,10 +806,12 @@ main.full .resw{display:none}
     const why = (k) => src[k].length ? src[k].map(([n, v]) => esc(n) + ' ' + v).join(' + ') : 'aucune source';
     const dd = MD.deckDice(d, IT), sqs = (a) => (a.length ? a.map(dsq).join('') : '<span class="muted">aucun</span>');
     $('heroTot').innerHTML = 'Avec les objets : PV ' + st.hp + ' · Défense ' + st.def + ' · Armure ' + st.armor + ' · Mouvement ' + st.mov + ' · Conviction ' + sqs(dd.conv) + ' · Incantation ' + sqs(dd.cast ? [dd.cast] : []);
+    const lo = MD.weaponLoadout(d, GG(), IT, pg.disc);
     const upW = (s) => s.length ? s.map(([n, c]) => esc(n) + ' ' + dsq(c)).join(', ') : 'dés de la carte';
     const rows = Object.keys(SN).map((k) => '<li><span>' + SN[k] + ' <small class="muted">' + why(k) + '</small></span><b>' + st[k] + '</b></li>').join('')
       + '<li><span>Conviction <small class="muted">' + upW(dd.convSrc) + '</small></span><b class="dsqs">' + sqs(dd.conv) + '</b></li>'
-      + '<li><span>Incantation (Casting) <small class="muted">' + upW(dd.castSrc) + '</small></span><b class="dsqs">' + sqs(dd.cast ? [dd.cast] : []) + '</b></li>' + li('Mains utilisées', MD.handsUsed(d, GG()) + ' / 2' + (GG() ? ' (Gigas Grip)' : '')) + li('Armes', list(d.weapons), 'wrap') + li('Armure', nm(d.armor), 'wrap') + li('Cœur', nm(d.core), 'wrap') + li('Accessoire', nm(d.accessory), 'wrap')
+      + '<li><span>Incantation (Casting) <small class="muted">' + upW(dd.castSrc) + '</small></span><b class="dsqs">' + sqs(dd.cast ? [dd.cast] : []) + '</b></li>' + li('Mains utilisées', MD.handsUsed(d, GG()) + ' / 2' + (GG() ? ' (Gigas Grip)' : '')) + li('Armes', list(d.weapons), 'wrap')
+      + (lo.dice.length ? '<li><span>Dés d\'attaque <small class="muted">' + (lo.finesse.length ? lo.finesse.map((f) => esc(f.name) + ' ' + dsq(f.from) + ' → ' + dsq(f.to) + ' (' + esc(f.why) + ')').join(' · ') : 'dés imprimés des armes') + '</small></span><b class="dsqs">' + lo.dice.map(dsq).join('') + '</b></li>' : '') + li('Armure', nm(d.armor), 'wrap') + li('Cœur', nm(d.core), 'wrap') + li('Accessoire', nm(d.accessory), 'wrap')
       + li('Reliques', list(d.relics), 'wrap') + li('Consommables', list(d.consumables), 'wrap') + li('Familier', nm(d.familiar), 'wrap') + li('Compagnon', nm(d.companion), 'wrap') + li('Sac', list(d.pack), 'wrap')
       + li('Disciplines', pg.disc.length + d.otherDisc.length) + li('Or · XP', d.gold + ' · ' + d.xp)
       + issues.map((t) => '<li class="bad"><span>⚠ ' + esc(t) + '</span><span></span></li>').join('');
@@ -969,7 +971,7 @@ main.full .resw{display:none}
 
   // ---- Liens du deck avec les onglets Attaque et Sort ----
   function drawLinks() {
-    const d = pg.deck, lo = MD.weaponLoadout(d, GG()), who = esc(d.hero.name || pg.name);
+    const d = pg.deck, lo = MD.weaponLoadout(d, GG(), IT, pg.disc), who = esc(d.hero.name || pg.name);
     $('atkLink').hidden = !lo.dice.length;
     $('atkLink').innerHTML = lo.dice.length ? '<span>Armes de <b>' + who + '</b> : ' + lo.names.map(esc).join(' + ') + (lo.choice ? '<small style="display:block">Gigas Grip : 2 dés au choix parmi ' + lo.choice.map((c) => CI[c][1].toLowerCase()).join(', ') + ' (p. 75). Les 2 plus forts sont pris ; changez-les dans le sélecteur si besoin.</small>' : '') + '</span><button type="button" class="btn2" id="useW">Prendre ces armes</button>' : '';
     const cd = MD.deckDice(SAN(d), IT).cast;
@@ -985,7 +987,7 @@ main.full .resw{display:none}
   }
   // Charge les armes de la fiche dans l'onglet Attaque : dés, perce-armure, valeur des symboles.
   function useWeapons() {
-    const lo = MD.weaponLoadout(pg.deck, GG());
+    const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc);
     // Les dés noirs ajoutés à la main (Empower) restent ; les autres sont remplacés par ceux des armes
     // (un seul dé noir si une arme en a déjà un).
     const keep = pg.pool.filter((x) => x.c === 'black');
@@ -1050,8 +1052,6 @@ main.full .resw{display:none}
     $('pdel').hidden = db.pages.length < 2;
     disarm();
   }
-  function load() {
-    pg = db.pages[db.cur];
   // ---- Onglet Glossaire : mots-clés du livre V1.2 (glossary.js)
   const GL = window.MiddaraGloss;
   let glCat = 'all';
@@ -1076,6 +1076,8 @@ main.full .resw{display:none}
   $('glsQ').addEventListener('input', (e) => { e.stopPropagation(); drawGloss(); });
   $('glsCats').addEventListener('click', (e) => { const b = e.target.closest('[data-gcat]'); if (!b) return; glCat = b.dataset.gcat; try { localStorage.setItem(KEY + '-glcat', glCat); } catch (err) {} drawGloss(); });
 
+  function load() {
+    pg = db.pages[db.cur];
     for (const id of FIELDS) $(id).value = parseInt(pg[id], 10) || 0;
     for (const [k] of SYM) { $('sv-' + k).value = parseInt(pg.cfg[k].val, 10) || 0; $('st-' + k).value = pg.cfg[k].to === 'roll' ? 'roll' : 'dmg'; }
     for (const name of Object.keys(POOLS)) drawPool(name);
@@ -1115,9 +1117,9 @@ main.full .resw{display:none}
 
   function update() {
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
+    if (pg.view === 'gls') { save(); return; }
     const tok = $('tok');
     let big, verdict, note, rows, cls;
-    if (pg.view === 'gls') { save(); return; }
     if (pg.view === 'atk') {
       const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus') + num('rollMod'), defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic }, pg.disc);
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
@@ -1187,9 +1189,9 @@ main.full .resw{display:none}
     $('discs').hidden = v === 'foe' || v === 'gls';
     document.querySelector('main').classList.toggle('full', v === 'gls');
     if (v === 'foe') drawFoes();
+    if (v === 'gls') drawGloss();
     drawLinks();
     drawDisc();
-    if (v === 'gls') drawGloss();
     update();
   }
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });

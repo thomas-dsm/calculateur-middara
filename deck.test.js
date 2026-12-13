@@ -93,7 +93,7 @@ test('import refusé : pas du JSON, ou pas une fiche Middara', () => {
 test("l'onglet Attaque reprend les dés, le perce-armure et les symboles des armes équipées", () => {
   const d = D.sanitizeDeck({ weapons: [{ name: 'Dague', hands: 1, dice: ['white'], pierce: 1, sym: { burst: 2 } }, { name: 'Épée', hands: 1, dice: ['white', 'teal'], sym: { shield: 1, burst: 1 } }] });
   // Chaque symbole ne se dépense qu'une fois (exemple de Nightingale, livre V1.2) : on garde la meilleure valeur.
-  assert.deepEqual(D.weaponLoadout(d), { dice: ['white', 'white', 'teal'], pierce: 1, sym: { shield: 1, burst: 2, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: ['Dague', 'Épée'], choice: null });
+  assert.deepEqual(D.weaponLoadout(d), { dice: ['white', 'white', 'teal'], pierce: 1, sym: { shield: 1, burst: 2, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: ['Dague', 'Épée'], choice: null, finesse: [] });
 });
 
 test("dé d'incantation du personnage : couleur connue ou aucun", () => {
@@ -314,4 +314,45 @@ test('bonus de carte : conv et cast repris de la carte, modifiables, et sur un o
   assert.equal(D.deckDice(old, ITEMS).cast, 'white');
   // Couleur inconnue ou noir : ignorée.
   assert.equal(D.sanitizeDeck({ accessory: { name: 'x', bonus: { conv: 'black' } } }).accessory.bonus.conv, '');
+});
+
+// FINESSE : « If the listed Condition is met, Weapons with this Tag will substitute their printed Combat Die
+// (top-left corner) with the Combat Die specified after FINESSE » (glossaire V1.2). Exemple de Nightingale :
+// « because it is a LIGHT Weapon, the Longsword's COMBO Condition Tag grants FINESSE : ORANGE ».
+test('FINESSE : la Long Sword passe en orange avec une arme LIGHT ; la Short Sword reste violette', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Short Sword'), 'weapons'), D.cardToItem(card('Long Sword'), 'weapons')] });
+  const lo = D.weaponLoadout(d, false, ITEMS, []);
+  assert.deepEqual(lo.dice, ['purple', 'orange']);
+  assert.deepEqual(lo.finesse, [{ name: 'Long Sword', from: 'white', to: 'orange', why: 'COMBO : LIGHT' }]);
+  // Sans le catalogue (fiche saisie à la main) : dés imprimés.
+  assert.deepEqual(D.weaponLoadout(d).dice, ['purple', 'white']);
+});
+
+test('Jack of All Blades : l\'autre arme gagne LIGHT, la Short Sword passe en blanc', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Short Sword'), 'weapons'), D.cardToItem(card('Long Sword'), 'weapons')] });
+  const lo = D.weaponLoadout(d, false, ITEMS, [{ id: 'jack_all_blades' }]);
+  assert.deepEqual(lo.dice, ['white', 'orange']);
+  assert.deepEqual(lo.finesse[0], { name: 'Short Sword', from: 'purple', to: 'white', why: 'COMBO : LIGHT par Jack of All Blades' });
+});
+
+test('Jack of All Blades sans arme LIGHT à 1 main : aucun effet', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Long Sword'), 'weapons'), D.cardToItem(card('Elenian Edge'), 'weapons')] });
+  assert.deepEqual(D.weaponLoadout(d, false, ITEMS, [{ id: 'jack_all_blades' }]).dice, ['white', 'teal']);
+});
+
+// « If your paired Weapon doesn't have FINESSE : WHITE, Gain FINESSE : WHITE » (Hand Crossbow, Flintlock…).
+// Choix de l'utilisateur : il faut une seconde arme ; avec deux armes à ce texte, une seule le gagne.
+test('FINESSE « paired » : Hand Crossbow + Flintlock → blanc + teal', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Hand Crossbow'), 'weapons'), D.cardToItem(card('Flintlock'), 'weapons')] });
+  const lo = D.weaponLoadout(d, false, ITEMS, []);
+  assert.deepEqual(lo.dice, ['white', 'teal']);
+  assert.deepEqual(lo.finesse.map((f) => f.why), ['arme jumelée sans FINESSE : WHITE', 'arme jumelée sans FINESSE : TEAL']);
+});
+test('FINESSE « paired » : seule, l\'arme garde son dé imprimé', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Flintlock'), 'weapons')] });
+  assert.deepEqual(D.weaponLoadout(d, false, ITEMS, []).dice, ['orange']);
+});
+test('FINESSE « paired » : deux Flintlock, une seule passe en teal', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('Flintlock'), 'weapons'), D.cardToItem(card('Flintlock'), 'weapons')] });
+  assert.deepEqual(D.weaponLoadout(d, false, ITEMS, []).dice, ['teal', 'orange']);
 });
