@@ -302,7 +302,7 @@ main.full .resw{display:none}
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
         <div class="row"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
-        <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>appliqués au calcul (livre p. 95) ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="target"></div></div>
+        <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>appliqués au calcul (livre p. 95) ; Poison et Condemn agissent au début de son tour, rappelés dans le détail ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="target"></div></div>
       </fieldset>
       <fieldset><legend>Autres dégâts</legend>
         <div class="row"><label for="physBonus">Dégâts physiques en plus<small>capacités hors symboles</small></label><span class="step" data-for="physBonus"></span></div>
@@ -325,7 +325,7 @@ main.full .resw{display:none}
         <div class="pool" id="convPool"></div>
         <div class="add" id="addConv" data-p="convPool"><span>Dés de Conviction de la cible : touchez leur couleur, puis la face</span></div>
         <div class="tally" id="convTally"></div>
-        <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>Wilt et Nemesis changent les dégâts du sort (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="target"></div></div>
+        <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>Wilt et Nemesis changent les dégâts du sort ; Poison et Condemn sont rappelés dans le détail (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="target"></div></div>
       </fieldset>
       <fieldset><legend>Effet</legend>
         <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
@@ -1202,6 +1202,8 @@ main.full .resw{display:none}
       if (R.m.used.length) rows += li('Disciplines appliquées', R.m.used.join(', '));
       $('reset').textContent = 'Nouveau sort';
     }
+    // Effets STATUS (Poison, Condemn) : rappel, hors calcul des dégâts.
+    if (pg.view === 'atk' || pg.view === 'spl') for (const e of M.EFFECTS) if (e.status && pg.fx.includes(e.id)) rows += li(e.name + ' (cible)', e.t);
     $('big').textContent = big;
     tok.className = 'tok ' + cls;
     $('verdict').textContent = verdict;

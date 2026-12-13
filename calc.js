@@ -213,7 +213,10 @@
     { id: 't_darkness', name: 'Darkness', on: 'target', tabs: ['atk'], t: 'la cible ne peut pas esquiver' },
     { id: 'barrier', name: 'Barrier', on: 'target', tabs: ['atk'], t: '+1 Armure' },
     { id: 'wilt', name: 'Wilt', on: 'target', tabs: ['atk', 'spl'], t: 'Résistances ignorées ; sans Résistance, +2 dégâts irréductibles' },
-    { id: 'nemesis', name: 'Nemesis', on: 'target', tabs: ['atk', 'spl'], t: '+2 dégâts d\'un type déjà infligé' }
+    { id: 'nemesis', name: 'Nemesis', on: 'target', tabs: ['atk', 'spl'], t: '+2 dégâts d\'un type déjà infligé' },
+    // STATUS : se résout au début du tour de la cible, pas pendant l'attaque ; rappel seulement (status: true).
+    { id: 'poison', name: 'Poison', on: 'target', tabs: ['atk', 'spl'], status: true, t: 'début de son tour : 1 dé violet de dégâts irréductibles (1 à 7)' },
+    { id: 'condemn', name: 'Condemn', on: 'target', tabs: ['atk', 'spl'], status: true, t: 'début de son tour : dé noir, vaincue sur le crâne (1 chance sur 6)' }
   ];
   const EF = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));
   // Vow et Nemesis : +2 dégâts « of one type of Damage already being dealt ». Le calculateur prend le type

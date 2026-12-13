@@ -371,3 +371,12 @@ test("Effets sur un sort : Wilt, Nemesis, Vow ; les autres sans effet", () => {
   assert.equal(spellWithDisciplines({ ...base, fx: ['nemesis', 'vow', 'barrier', 'darkness'] }, []).damage, 3 + 4);
   assert.equal(spellWithDisciplines({ ...base, spellDmg: 0, fx: ['nemesis', 'wilt'] }, []).damage, 0);
 });
+
+test("Poison et Condemn (p. 95, STATUS) : effets de début de tour, sans effet sur les dégâts de l'attaque ou du sort", () => {
+  for (const id of ['poison', 'condemn']) {
+    const e = EFFECTS.find((x) => x.id === id);
+    assert.ok(e && e.status && e.on === 'target', id);
+    assert.equal(attackWithDisciplines({ pool: W2, defense: 8, fx: [id] }, []).atk.final, 5);
+    assert.equal(spellWithDisciplines({ force: 6, castPool: [{ c: 'white', f: 5 }], convPool: [{ c: 'white', f: 0 }], spellDmg: 3, fx: [id] }, []).damage, 3);
+  }
+});

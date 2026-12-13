@@ -71,6 +71,7 @@ Deux sélecteurs « Effets » : effets sur vous sous les bonus / malus, effets s
 - Barrier (cible) : « +1 [Armure] ».
 - Wilt (cible) : « your RESISTANCES are ignored. If you have no Resistances to ignore, add +2 IRREDUCIBLE DMG » ; seulement si l'attaque ou le sort fait des dégâts.
 - Nemesis (cible) et jeton Vow (vous) : +2 dégâts d'un type déjà infligé ; le calculateur choisit le type qui donne le plus de dégâts finaux.
+- Poison et Condemn (cible, STATUS) : « You are dealt a PURPLE of IRREDUCIBLE DMG » et « Roll a BLACK. If the result is the [crâne], you are Defeated » se résolvent au début du tour de la cible : rappel dans le détail, sans effet sur les dégâts.
 Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
 
 ### Ennemis (onglet Ennemis)
