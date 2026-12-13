@@ -212,6 +212,16 @@ upgrade-012 | Glowing | upgrade | 0 | 0 | - | 0 | 0 | 0 | CORE UPGRADE | - | PAS
 upgrade-013 | Etherium | upgrade | 0 | 0 | - | 0 | 0 | 0 | UNIVERSAL UPGRADE | - | [MV+1]
 upgrade-014 | Sentient | upgrade | 0 | 0 | - | 0 | 0 | 0 | UNIVERSAL UPGRADE | - | [HP+2]
 upgrade-015 | Enchanted | upgrade | 0 | 0 | - | 0 | 0 | 0 | UNIVERSAL UPGRADE | - | EXHAUST: When making a Conviction Check, re-roll the dice.
+# Bounty The Cave Sickle Queen (BE1), cartes cachées petites.
+upgrade-016 | Poison Edge | upgrade | 0 | 0 | - | 0 | 0 | 0 | WEAPON UPGRADE | - | EXHAUST: When making an Attack, if you rolled equal to your target's Defense Value, Inflict Poison.
+upgrade-017 | Defender Feature | upgrade | 0 | 0 | - | 0 | 0 | 0 | ARMOR UPGRADE | - | EXHAUST: 1 SP: When an ally is the target of an Attack or Spell, REDIRECT to yourself. When you use this Ability, roll the BLACK die. If skull is rolled, the Ability fails and the ally is targeted normally.
+upgrade-018 | Regenerating | upgrade | 0 | 0 | - | 0 | 0 | 0 | CORE UPGRADE | - | STATUS: HEAL 1.
+upgrade-019 | Antitoxic | upgrade | 0 | 0 | - | 0 | 0 | 0 | UNIVERSAL UPGRADE | - | PASSIVE: IMMUNITY: Poison.
+# Bounty The Pit Boss (BE2), cartes petites.
+upgrade-020 | Miasmic | upgrade | 0 | 0 | - | 0 | 0 | 0 | WEAPON UPGRADE | - | EXHAUST: When Casting a SPELL against a single target, the Spell Effect Gains: Inflict Sedate.
+upgrade-021 | Hide-Wrapped | upgrade | 0 | 0 | - | 0 | 0 | 0 | ARMOR UPGRADE | - | PASSIVE: Gain +1 Armor against Ranged Attacks. This Counts as an Increase to your Total Armor Value.
+upgrade-022 | Itlum-Laced | upgrade | 0 | 0 | - | 0 | 0 | 0 | CORE UPGRADE | - | PASSIVE: 1 SP: When making a Skill Check, add +2 to the roll. EXHAUST: Move 1 space Diagonally.
+upgrade-023 | Gaudy | upgrade | 0 | 0 | - | 0 | 0 | 0 | UNIVERSAL UPGRADE | - | EXHAUST: When Determining the Force of a SPELL, you may spend ✶ on your Casting Die to HEAL 2.
 # Dos des cartes à 2 côtés (V1.2, PDF « optimized ») absents des PDF « Fronts » : relevés à part, après les autres.
 mundane-044 | Long Sword (à 2 mains) | weapon | 18 | 2 | w w | 0 | 0 | 0 | SWORD • LONG SWORD • DOUBLE | 2S:+2P 1B:+1P | PASSIVE: You may COUNTER the first Attack that doesn't deal Damage or misses you each round. This Item may not have more than 1 Upgrade. EXHAUST: DODGE.
 mundane-045 | Wand of Missiles (côté relique) | relic | 18 | 0 | - | 0 | 0 | 0 | DOUBLE • WAND | - | COMBO: SPELLCRAFT — PER ENCOUNTER: When choosing the target(s) of a Spell, increase your SOI by +2.
