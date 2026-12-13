@@ -528,3 +528,22 @@ test('objets : deux capacités sur le même symbole (deux Long Sword) : une seul
   assert.equal(r2.atk.final, 3 + 3 - 2);
   assert.deepEqual(r2.m.by.phys.map((e) => [e.name, e.v]), [['Elenian Edge', 2]]);
 });
+
+// Bâtons (Magic Staff, Inscribed Casting Rod, The Iridescent, Doomcaster) : « When determining the Force of a Spell,
+// you may DISCARD any amount of Energy tokens from this card to add +1 to your roll » et « Before the target of one of
+// your Spells makes a Conviction Check, in addition to the effect of the Spell, deal a WHITE die of MAGIC DMG ».
+test('sort : jetons Energy du bâton (+1 Force) et dé de dégâts magiques infligé même si la cible résiste', () => {
+  const base = { castPool: [{ c: 'white', f: 0 }], convPool: [{ c: 'white', f: 5 }], force: 4, spellDmg: 3 }; // Force 4 + 2 = 6, Conviction 7
+  const r0 = spellWithDisciplines(base, []);
+  assert.equal(r0.spell.success, false);
+  const r = spellWithDisciplines({ ...base, items: [{ name: 'Magic Staff', force: 2 }, { name: 'Magic Staff', staff: 5 }] }, []);
+  assert.equal(r.spell.power, 8); assert.equal(r.spell.success, true);
+  assert.deepEqual(r.m.by.force.map((e) => [e.name, e.v]), [['Magic Staff', 2]]);
+  assert.deepEqual(r.staff, { name: 'Magic Staff', raw: 5, final: 5 });
+  assert.equal(r.damage, 3);
+  // Sort raté : le dé du bâton touche quand même ; Résistance magique : moitié, arrondi au-dessus.
+  const r2 = spellWithDisciplines({ ...base, resMagic: true, items: [{ name: 'Doomcaster', staff: 7 }] }, []);
+  assert.equal(r2.spell.success, false); assert.equal(r2.damage, 0); assert.equal(r2.staff.final, 4);
+  // Crâne du dé noir : le sort échoue, le dé du bâton est déjà lancé (avant le test de Conviction).
+  assert.equal(spellWithDisciplines({ ...base, items: [{ name: 'Doomcaster', staff: 7 }], castPool: [{ c: 'white', f: 0 }, { c: 'black', f: 5 }] }, []).staff.final, 7);
+});

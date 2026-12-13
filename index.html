@@ -333,6 +333,10 @@ main.full .resw{display:none}
         <div class="add" id="addCast" data-p="castPool"><span>Dé d'incantation : touchez sa couleur, puis la face. Un seul dé : le violet, ou le dé de votre amélioration qui le remplace. Ajoutez le noir si vous renforcez (Empower) : chaque livre donne +1 Force.</span></div>
         <div class="tally" id="castTally"></div>
       </fieldset>
+      <fieldset id="ifxSplF" hidden><legend>Capacités des objets équipés</legend>
+        <p class="note" style="margin:0 0 4px">Bâtons de la fiche : jetons Energy pour la Force, dé de dégâts magiques en plus du sort. Saisissez les valeurs pour ce sort.</p>
+        <div id="ifxSpl"></div>
+      </fieldset>
       <fieldset><legend>Cible</legend>
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><span class="foepick"><select class="sel foelv" id="foeLvS" data-k="S" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></span></div>
         <div class="link" id="convLink" hidden><span>Cible : un personnage d'une autre page</span><select class="sel" id="convSel" aria-label="Prendre les dés de Conviction d'un personnage"></select></div>
@@ -1176,7 +1180,7 @@ main.full .resw{display:none}
   const ifxItems = (tab) => ifxList(tab).map((e) => MD.itemEffect(e, pg.ifx[e.id])).filter(Boolean);
   const ifxSig = {};
   function drawIfx(force) {
-    for (const [tab, box, fs] of [['atk', 'ifxAtk', 'ifxAtkF'], ['def', 'ifxDef', 'ifxDefF']]) {
+    for (const [tab, box, fs] of [['atk', 'ifxAtk', 'ifxAtkF'], ['spl', 'ifxSpl', 'ifxSplF'], ['def', 'ifxDef', 'ifxDefF']]) {
       const list = ifxList(tab), sig = list.map((e) => e.id + e.ok + e.t).join('|');
       if (!force && ifxSig[tab] === sig) continue;
       ifxSig[tab] = sig;
@@ -1394,23 +1398,25 @@ main.full .resw{display:none}
       ({ big, cls, verdict, note, rows } = deckView());
       $('reset').textContent = 'Exporter la fiche (JSON)';
     } else {
-      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx }, pg.disc);
-      const r = R.spell, dmg = R.damage;
+      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('spl') }, pg.disc);
+      const r = R.spell, st = R.staff && !(unset('castPool') + unset('convPool')) ? R.staff : null, dmg = R.damage + (st ? st.final : 0);
       const mc = unset('castPool'), mv = unset('convPool');
       $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
       $('castTally').innerHTML = 'Dé d\'incantation : ' + R.cv.best + (R.cv.books ? ' + ' + R.cv.books + ' livre' + (R.cv.books > 1 ? 's' : '') + ' du noir' : '') + (R.cv.skull ? ' <span style="color:var(--red)">crâne</span>' : '') + (R.cv.extra ? ' <span style="color:var(--red)">un seul dé d\'incantation compte : retirez ' + (R.cv.extra > 1 ? 'les autres' : 'l\'autre') + '</span>' : '') + warn(mc);
       $('convTally').innerHTML = 'Conviction : ' + R.convRoll + (R.conviction !== R.convRoll ? ' → ' + R.conviction + ' (Ineptitude)' : '') + warn(mv);
-      big = r.success && dmg ? dmg : r.power;
-      cls = r.success ? (dmg ? '' : 'ok') : 'miss';
+      big = (r.success || st) && dmg ? dmg : r.power;
+      cls = r.success || (st && dmg) ? (dmg ? '' : 'ok') : 'miss';
       const nm = R.spellName ? R.spellName + ' : ' : '';
-      verdict = r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + (R.irr ? '' : ' magique' + (dmg > 1 ? 's' : '')) : 'le sort agit') : nm + 'le sort échoue';
+      verdict = !r.success && st && dmg ? (r.autoFail ? 'Sort raté (crâne)' : nm + 'le sort échoue') + ' — ' + st.name + ' : ' + pl(dmg, 'dégât') : r.autoFail ? 'Sort raté (crâne)' : r.success ? nm + (dmg ? pl(dmg, 'dégât') + (R.irr ? '' : ' magique' + (dmg > 1 ? 's' : '')) : 'le sort agit') : nm + 'le sort échoue';
       note = mc + mv ? 'Choisissez la face de chaque dé.'
         : r.autoFail ? 'Le lanceur subit 3 dégâts irréductibles.'
         : r.success ? 'Conviction ' + R.conviction + ' sous la Force ' + r.power + ' : appliquez l\'effet du sort.' + (dmg ? ' L\'armure ne réduit pas les dégâts magiques.' : '')
         : 'La cible a obtenu ' + R.conviction + ', au moins la Force ' + r.power + '.';
       if (R.m.self) note += ' Vous subissez ' + R.m.self + ' dégâts irréductibles.';
+      if (st) note += ' ' + st.name + ' : ' + pl(st.final, 'dégât') + ' magique' + (st.final > 1 ? 's' : '') + ' avant le test de Conviction (EXHAUST, 1 SP).';
       rows = li('Force imprimée' + (R.spellName ? ' (' + R.spellName + ')' : ''), R.force) + R.m.by.force.map((e) => li(e.name, sg(e.v))).join('') + li('Dé d\'incantation', sg(R.cv.best)) + (R.cv.books ? li('Livres du dé noir (Empower)', sg(R.cv.books)) : '') + li('Force finale', r.power, 'tot') + li('Conviction de la cible', R.conviction)
         + (r.success && R.resisted ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + R.resisted) : '') + (r.success && dmg ? (R.irr ? li('Dégâts magiques', R.magicDmg) + li('Irréductibles', '+ ' + R.irr) : '') + R.fx.map((e) => li('dont ' + e.name + ' (' + (e.id === 'vow' ? 'vous' : 'cible') + ')', e.t)).join('') + li(R.irr ? 'Dégâts finaux' : 'Dégâts magiques', dmg, 'tot') : '') + (r.autoFail ? li('Dégâts irréductibles au lanceur', r.selfDamage, 'tot') : '');
+      if (st) rows += li(esc(st.name) + ' : dé de dégâts magiques (avant le test)', '+ ' + st.raw) + (st.raw !== st.final ? li('Résistance magique (moitié, arrondi au-dessus)', '− ' + (st.raw - st.final)) : '') + li(r.success && R.damage ? 'Total (sort + bâton)' : 'Dégâts du bâton', dmg, 'tot');
       if (R.m.used.length) rows += li('Disciplines appliquées', R.m.used.join(', '));
       $('reset').textContent = 'Nouveau sort';
     }
@@ -1474,6 +1480,8 @@ main.full .resw{display:none}
       drawDisc();
     } else {
       for (const d of pg.castPool.concat(pg.convPool)) d.f = null;
+      for (const e of ifxList('spl')) delete pg.ifx[e.id];
+      drawIfx(true);
       drawPool('castPool'); drawPool('convPool');
       for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'spl') d.on = false;
       drawDisc();

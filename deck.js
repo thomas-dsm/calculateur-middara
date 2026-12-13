@@ -233,6 +233,8 @@
   const PLATE = [{ mode: 'tog', t: 'EXHAUST : −4 dégâts physiques subis', eff: { reduce: 4 } }];
   const RESP = (w) => [{ mode: 'tog', t: w + ' : RESISTANCE PHYSICAL DMG', eff: { resPhys: true } }];
   const CLUB = DIE('violet', 1, 7).map((e) => ({ ...e, t: 'Écart inférieur à votre Strength : ' + e.t }));
+  const STAFF = (c, lo, hi) => [{ mode: 'amt', t: 'jetons Energy défaussés (2 au plus) : +1 Force chacun', max: 2, per: { force: 1 } },
+    { mode: 'amt', t: 'EXHAUST, 1 SP : dé ' + c + ' de dégâts magiques avant le test de Conviction, même si le sort échoue : valeur obtenue (' + lo + ' à ' + hi + ')', max: hi, per: { staff: 1 } }];
   const ITEM_FX = {
     atk: {
       'long sword': LS(2), 'elenian edge': LS(3), "dweller's long sword": LS(4), 'soul blade of perpetuity': LS(5),
@@ -262,6 +264,10 @@
       'runed silver musket': [{ t: 'PASSIVE : +10 dégâts magiques', eff: { magic: 10 } }],
       otherworldly: [{ t: 'Amélioration : 📖📖 +2 dégâts magiques', eff: { sym: { book: [2, 2, 'magic'] } } }]
     },
+    // Onglet Sort : force (+1 au jet de Force), staff (valeur du dé de dégâts magiques du bâton).
+    spl: {
+      'magic staff': STAFF('blanc', 2, 7), 'inscribed casting rod': STAFF('sarcelle', 3, 8), 'the iridescent': STAFF('vert', 4, 9), doomcaster: STAFF('bleu', 5, 10)
+    },
     def: {
       'bad-ass leather jacket': MELEE2('de mêlée', 2), "perpetrator's catsuit": MELEE2('de mêlée', 2), 'morbid leather': MELEE2('de mêlée', 2), 'reinforced shearling': MELEE2('de mêlée', 2),
       'the problem solver': MELEE2('de mêlée', 1), 'hoodie of deflection': MELEE2('à distance', 2), 'magical leather dress': MELEE2('à distance', 2),
@@ -274,7 +280,7 @@
     }
   };
   const baseName = (s) => String(s || '').replace(/ \(côté retourné\)$/, '').trim().toLowerCase();
-  // Capacités des objets équipés pour un onglet ('atk' ou 'def') : [{ id, card, t, mode, ok, why, eff, max, per, f }].
+  // Capacités des objets équipés pour un onglet ('atk', 'spl' ou 'def') : [{ id, card, t, mode, ok, why, eff, max, per, f }].
   // ok = false : condition COMBO non remplie (montrée, sans effet). Les améliorations nommées comptent aussi.
   function itemEffects(d, items, sel, tab) {
     const T = ITEM_FX[tab] || {}, out = [], seen = {};

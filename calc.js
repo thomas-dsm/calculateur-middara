@@ -373,6 +373,16 @@
     const m0 = disciplineMods(sel, 'spl', { castBest: cv.best });
     const force = m0.spell ? 6 : n(inp.force);
     const conviction = Math.max(0, convRoll + m0.conv);
+    // Objets équipés (deck.js itemEffects, onglet Sort) : force = jetons Energy d'un bâton (+1 au jet de Force chacun) ;
+    // staff = dé de dégâts magiques du bâton, infligé « before the target ... makes a Conviction Check, in addition to
+    // the effect of the Spell » : il touche même si le sort échoue. Résistance magique : moitié, arrondi au-dessus
+    // (p. 93), sauf sous Wilt (« your RESISTANCES are ignored »).
+    let staff = null;
+    for (const e of inp.items || []) {
+      if (!e) continue;
+      if (n(e.force)) { m0.force += n(e.force); m0.by.force.push({ name: e.name, v: n(e.force) }); }
+      if (n(e.staff) > 0) staff = { name: e.name, raw: (staff ? staff.raw : 0) + n(e.staff) };
+    }
     const spell = computeSpell({ force: force + m0.force, castDie: cv.best, books: cv.books, conviction, skull: cv.skull });
     const ctx = { castBest: cv.best, power: spell.power, conviction, lvl: schoolLevels(sel) };
     const base = m0.spell ? m0.spell.d.spell(ctx, m0.spell.a, m0.spell.b) : n(inp.spellDmg);
@@ -394,7 +404,8 @@
       if (b) { a = b.a; r = b.r; used.push({ id, type: b.type, t: '+ 2 ' + (b.type === 'magic' ? 'magiques' : 'irréductibles') }); }
     }
     const damage = r.final;
-    return { spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
+    if (staff) staff.final = inp.resMagic && !fx.has('wilt') ? half(staff.raw) : staff.raw;
+    return { staff, spell, cv, convRoll, conviction, force, damage, magicDmg: r.mg, irr: r.irreducible, resisted: r.magic - r.mg, fx: used.map((e) => ({ ...e, name: EF[e.id].name })), selfDamage: m0.self + spell.selfDamage, m: m0, spellName: m0.spell ? m0.spell.d.name : null };
   }
 
   // ---------- Défense : un ennemi attaque le personnage (livre V1.2 p. 41) ----------

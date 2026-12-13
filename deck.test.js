@@ -450,3 +450,12 @@ test('Capacités d\'objets : armures de l\'onglet Défense (réduction, Cuirass)
   assert.equal(fx.length, 1); assert.equal(fx[0].mode, 'tog'); assert.equal(fx[0].eff.reduce, 4);
   assert.deepEqual(D.itemEffects(d, ITEMS, [], 'atk'), []);
 });
+
+test('Capacités d\'objets : bâton dans l\'onglet Sort (jetons Energy, dé de dégâts magiques)', () => {
+  const d = D.sanitizeDeck({ weapons: [D.cardToItem(card('The Iridescent'), 'weapons')] });
+  const fx = D.itemEffects(d, ITEMS, [], 'spl');
+  assert.equal(fx.length, 2);
+  assert.deepEqual(D.itemEffect(fx[0], 5), { name: 'The Iridescent', force: 2 });
+  assert.deepEqual(D.itemEffect(fx[1], 9), { name: 'The Iridescent', staff: 9 });
+  assert.equal(D.itemEffect(fx[1], 0), null);
+});
