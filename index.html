@@ -288,7 +288,7 @@ main.full .resw{display:none}
 .gl h3 small{font:500 15px "Alegreya Sans",sans-serif;color:var(--soft);margin-left:2px}
 .gl p{margin:3px 0 0}
 .gl .gp{display:block;font-size:13px;color:var(--gold);margin-top:2px}
-.gl svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
+.gl svg,.fpass svg{width:15px;height:15px;fill:currentColor;vertical-align:-2px}
 .gl mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit;border-radius:3px}
 .hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .langs{flex:none;display:flex;margin-top:4px;border:2px solid var(--gold);border-radius:22px;overflow:hidden;background:var(--panel)}
@@ -611,19 +611,25 @@ main.full .resw{display:none}
   }
 
 
-  const SCH = { subterfuge: ['Subterfuge', '#5b2c83'], sanctus: ['Sanctus', '#8a5a1c'], martial: ['Martial', '#1f4f8f'], cruor: ['Cruor', '#b3202a'], assemblage: ['Assemblage', '#1f7a3a'] };
+  const SCH = { subterfuge: ['Subterfuge', '#5b2c83'], sanctus: ['Sanctus', '#8a5a1c'], martial: ['Martial', '#1f4f8f'], cruor: ['Cruor', '#b3202a'], assemblage: ['Assemblage', '#1f7a3a'], story: [T('Histoire (Story)'), '#6b5432'] };
+  // Disciplines de l'histoire : couleur de l'arbre imprimé sur la carte (Assemblage vert, Theodotion vert clair).
+  const TREEC = { Assemblage: '#1f7a3a', Theodotion: '#6f8a1f' };
+  const dcol = (d) => (d.tree ? TREEC[d.tree] || SCH.story[1] : SCH[d.school][1]);
+  const dsub = (d) => (d.tree ? d.tree.toUpperCase() + ' : STORY' : SCH[d.school][0] + T(' · niv. ') + d.lvl);
+  // Effets hors onglets Attaque et Sort (deck.js) : PV de la fiche, Résistance en Défense.
+  const DNOTE = { the_joining: T('Fiche : −1 PV. Défense : Résistance magique (Resistance: Magic).'), the_feasting: T('Fiche : −1 PV.') };
   const DD = Object.fromEntries(M.DISCIPLINES.map((d) => [d.id, d]));
-  const kind = (d) => !d.tab ? T('sans effet') : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
+  const kind = (d) => d.id === 'the_joining' ? T('Défense · passif') : !d.tab ? T('sans effet') : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
   let school = null;
   try { school = localStorage.getItem(KEY + '-school'); } catch (e) {}
   if (!SCH[school]) school = 'subterfuge';
   function drawPicker() {
     $('schools').innerHTML = Object.entries(SCH).map(([k, v]) => '<button type="button" class="sch" data-sch="' + k + '" aria-pressed="' + (k === school) + '" style="--sc:' + v[1] + '">' + v[0] + '</button>').join('');
-    let lv = 0;
+    let lv = -1;
     $('cards').innerHTML = M.DISCIPLINES.filter((d) => d.school === school).sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name)).map((d) => {
-      const head = d.lvl !== lv ? T('<div class="lvh">Niveau ') + (lv = d.lvl) + '</div>' : '';
+      const head = d.lvl === lv ? '' : d.school === 'story' ? T('<div class="lvh">Cartes cachées : à prendre quand l\'histoire le demande</div>') + ((lv = d.lvl), '') : T('<div class="lvh">Niveau ') + (lv = d.lvl) + '</div>';
       const on = pg.disc.some((x) => x.id === d.id);
-      return head + '<button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + SCH[school][1] + '"><b>' + d.name + '</b><small>' + kind(d) + '</small></button>';
+      return head + '<button type="button" class="card' + (d.tab ? '' : ' none') + '" data-card="' + d.id + '" aria-pressed="' + on + '" style="--sc:' + dcol(d) + '"><b>' + d.name + '</b><small>' + (d.tree ? d.tree + ' · ' : '') + kind(d) + '</small></button>';
     }).join('');
   }
   // Repli du choix des cartes : gardé dans le navigateur, la liste des cartes choisies reste visible.
@@ -658,7 +664,7 @@ main.full .resw{display:none}
       const d = DD[s.id]; if (!d) return '';
       const here = d.tab === tab || tab === 'deck';
       let body = '';
-      if (!d.tab) body = T('<div class="muted">Sans effet sur le calcul des dégâts.</div>');
+      if (!d.tab) body = DNOTE[d.id] ? '<div class="muted">' + DNOTE[d.id] + '</div>' : T('<div class="muted">Sans effet sur le calcul des dégâts.</div>');
       else if (!here || tab === 'deck') body = T('<div class="muted">Agit dans l\'onglet ') + (d.tab === 'atk' ? T('Attaque') : T('Sort')) + '.</div>';
       else {
         if (d.x) body += '<div class="fx"><span><span class="badge">Exhaust</span>' + d.x.t + '</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? T('Activé') : T('Activer')) + '</button></div>';
@@ -666,7 +672,8 @@ main.full .resw{display:none}
         if (d.p) body += T('<div class="fx"><span><span class="badge">Passif</span>') + d.p.t + '</span><span class="muted">auto</span></div>';
         for (const f of ['amt', 'amt2']) if (d[f]) { const id = 'da-' + f + '-' + k; body += '<div class="row"><label for="' + id + '">' + d[f].l + '</label><span class="step"><button type="button" data-da="' + k + '" data-f="' + f + T('" data-d="-1" aria-label="moins">−</button><input id="') + id + '" data-dai="' + k + '" data-f="' + f + '" type="number" inputmode="numeric" min="0" value="' + (parseInt(s[f], 10) || 0) + '"><button type="button" data-da="' + k + '" data-f="' + f + '" data-d="1" aria-label="plus">+</button></span></div>'; }
       }
-      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + SCH[d.school][1] + '"><span>' + d.name + '<small>' + SCH[d.school][0] + T(' · niv. ') + d.lvl + '</small></span><button type="button" class="x" data-drm="' + k + T('">Retirer</button></div><div class="dcb">') + body + '</div></div>';
+      if (d.tab && DNOTE[d.id]) body += '<div class="muted">' + DNOTE[d.id] + '</div>';
+      return '<div class="dc' + (here ? '' : ' off') + '"><div class="dch" style="background:' + dcol(d) + '"><span>' + d.name + '<small>' + dsub(d) + '</small></span><button type="button" class="x" data-drm="' + k + T('">Retirer</button></div><div class="dcb">') + body + '</div></div>';
     }).join('');
   }
   $('dlist').addEventListener('click', (e) => {
