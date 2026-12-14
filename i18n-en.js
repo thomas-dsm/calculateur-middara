@@ -926,5 +926,6 @@ window.MiddaraEN = {
   "Terrain infranchissable. Posé ouvert : il met du Miasma sur toutes les cases adjacentes, puis 1 de plus à chaque fin de manche. Action de rencontre : test de Force 10 adjacent pour le fermer ; en cas d'échec, les figures adjacentes subissent un dé blanc de dégâts irréductibles et ont Sedate. Fermé, il retire le Miasma adjacent, puis le reste au début de la manche suivante, et devient un simple terrain infranchissable. Limite 4.": "Obstructing Terrain. Placed open: it puts Miasma on every adjacent space, then 1 more at the end of each round. Encounter Action: Strength 10 Check while adjacent to close it; on a failure, adjacent figures are dealt a white die of Irreducible Damage and are Inflicted with Sedate. Closed, it removes the adjacent Miasma, then the rest at the start of the next round, and becomes plain Obstructing Terrain. Limit 4.",
   ", p. ": ", p. ",
   "terrain": "terrain",
-  "jeton (Bounty)": "token (Bounty)"
+  "jeton (Bounty)": "token (Bounty)",
+  "Un seul objet QUIVER équipé (Quiver et Minimalist Quiver)": "Only one QUIVER item equipped (Quiver and Minimalist Quiver)"
 };

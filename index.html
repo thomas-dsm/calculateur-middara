@@ -474,8 +474,8 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261213f"></script>
-<script src="i18n-en.js?v=20261213f"></script>
+<script src="i18n.js?v=20261214a"></script>
+<script src="i18n-en.js?v=20261214a"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -495,13 +495,13 @@ main.full .resw{display:none}
   }
 }
 </script>
-<script src="calc.js?v=20261213f"></script>
-<script src="items.js?v=20261213f"></script>
-<script src="adventurers.js?v=20261213f"></script>
-<script src="deck.js?v=20261213f"></script>
-<script src="enemies.js?v=20261213f"></script>
-<script src="foes.js?v=20261213f"></script>
-<script src="glossary.js?v=20261213f"></script>
+<script src="calc.js?v=20261214a"></script>
+<script src="items.js?v=20261214a"></script>
+<script src="adventurers.js?v=20261214a"></script>
+<script src="deck.js?v=20261214a"></script>
+<script src="enemies.js?v=20261214a"></script>
+<script src="foes.js?v=20261214a"></script>
+<script src="glossary.js?v=20261214a"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -742,7 +742,9 @@ main.full .resw{display:none}
   const SLOT = { weapons: ['weapon', T('Arme')], armor: ['armor', T('Armure')], core: ['core', T('Cœur')], accessory: ['accessory', T('Accessoire')], familiar: ['familiar', T('Familier')], relics: ['relic', T('Relique')], consumables: ['consumable', T('Consommable')], pack: [null, T('Objet du sac')] };
   const TIERN = { mundane: 'Mundane', common: 'Common', uncommon: 'Uncommon', rare: 'Rare' };
   // Cartes sans rang : butin de monstres (Monster Loot) et objets cachés d'histoire (Hidden Items).
-  const SRCN = { norank: T('Sans rang'), loot: T('Monster Loot'), story: T('Histoire (objet caché)') };
+  const SRCN = { norank: T('Sans rang'), loot: T('Monster Loot'), story: T('Histoire (objet caché)'), wandering: 'Wandering' };
+  // Extensions et promos (champ exp des cartes) : filtre et mention sous la carte.
+  const EXPS = { ksr: 'KS Resin Kits', csq: 'The Cave Sickle Queen', pb: 'The Pit Boss' };
   const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? T(' Unique') : '') : c.src ? SRCN[c.src] : '');
   const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
   const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
@@ -849,7 +851,7 @@ main.full .resw{display:none}
   // Bloc « Utiliser ce personnage » : ce qui sera chargé dans les onglets Attaque, Sort et Défense.
   function drawUse() {
     const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
-    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc);
+    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES);
     $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast; $('dDef').disabled = !(pg.deck.hero.name || ds.def || ds.armor);
     $('dUseNote').textContent = (lo.dice.length ? T('Attaque : ') + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? T(', perce-armure ') + lo.pierce : '') + ')' : T('Attaque : équipez une arme avec des dés'))
       + T(' · Sort : ') + (cast ? T('dé ') + CI[cast][1].toLowerCase() : T("choisissez un dé d'incantation")) + ' · ' + nd + T(' discipline') + (nd > 1 ? 's' : '') + T(' appliquée') + sA(nd) + '.';
@@ -901,14 +903,14 @@ main.full .resw{display:none}
     // Swashbuckler's Garb : les armes à 1 main peuvent aussi aller dans les reliques.
     const garb = p.slot === 'relics' && pg.deck.accessory.card === 'accessory-004';
     let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0] || (garb && c.type === 'weapon' && c.hands === 1)));
-    const tiers = [['all', T('Tous')], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', T('Unique')]] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k))];
+    const tiers = [['all', T('Tous')], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', T('Unique')]] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k)), ...Object.entries(EXPS).filter(([k]) => cards.some((c) => c.exp === k)).map(([k, v]) => ['x-' + k, v])];
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
-    cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
+    cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : ovTier.startsWith('x-') ? c.exp === ovTier.slice(2) : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
-    const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : 0);
+    const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : c.src === 'wandering' ? 4 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     const ctH = (c) => { const no = p.slot === 'weapons' && c.type === 'weapon' && cost(c) > room;
-      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
+      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + (c.exp && !p.kind ? ' · ' + EXPS[c.exp] : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
     // Améliorations : rangées par origine (jeu de base, puis chaque bounty).
     const EXPN = [['', T('Jeu de base')], ['csq', 'The Cave Sickle Queen'], ['pb', 'The Pit Boss']];
     $('ovGrid').innerHTML = (p.kind ? EXPN.map(([k, v]) => { const g = cards.filter((c) => (c.exp || '') === k); return g.length ? '<p class="ghead">' + v + '</p>' + g.map(ctH).join('') : ''; }).join('') : cards.map(ctH).join(''))
@@ -996,11 +998,11 @@ main.full .resw{display:none}
 
   // Résumé de la fiche dans le panneau de droite.
   function deckView() {
-    const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES, IT);
+    const d = SAN(pg.deck), st = MD.deckStats(d, IT, pg.disc, M.DISCIPLINES), issues = MD.deckIssues(d, pg.disc, M.DISCIPLINES, IT);
     const nm = (o, empty) => (o.name ? esc(o.name) : '<span class="muted">' + (empty || T('vide')) + '</span>');
     const list = (a) => a.length ? a.map((o) => esc(o.name || T('sans nom'))).join(', ') : T('<span class="muted">aucun</span>');
     // Chaque stat avec ses sources : carte d'aventurier, puis chaque objet ou amélioration qui la donne.
-    const src = MD.statSources(d, IT, pg.disc), SN = { hp: T('Points de vie (HP)'), def: T('Défense (Defense)'), armor: T('Armure (Armor)'), mov: T('Mouvement (Movement)') };
+    const src = MD.statSources(d, IT, pg.disc, M.DISCIPLINES), SN = { hp: T('Points de vie (HP)'), def: T('Défense (Defense)'), armor: T('Armure (Armor)'), mov: T('Mouvement (Movement)') };
     const why = (k) => src[k].length ? src[k].map(([n, v]) => esc(n) + ' ' + v).join(' + ') : T('aucune source');
     const dd = MD.deckDice(d, IT), sqs = (a) => (a.length ? a.map(dsq).join('') : T('<span class="muted">aucun</span>'));
     $('heroTot').innerHTML = T('Avec les objets : PV ') + st.hp + T(' · Défense ') + st.def + T(' · Armure ') + st.armor + T(' · Mouvement ') + st.mov + T(' · Conviction ') + sqs(dd.conv) + T(' · Incantation ') + sqs(dd.cast ? [dd.cast] : []);
@@ -1221,7 +1223,7 @@ main.full .resw{display:none}
     const cd = MD.deckDice(SAN(d), IT).cast;
     $('castLink').hidden = !cd;
     $('castLink').innerHTML = cd ? T('<span>Dé d\'incantation de <b>') + who + T('</b> : ') + CI[cd][1].toLowerCase() + T('</span><button type="button" class="btn2" id="useC">Prendre ce dé</button>') : '';
-    const ds = MD.deckStats(SAN(d), IT, pg.disc), hasD = !!(d.hero.name || ds.def || ds.armor);
+    const ds = MD.deckStats(SAN(d), IT, pg.disc, M.DISCIPLINES), hasD = !!(d.hero.name || ds.def || ds.armor);
     $('defLink').hidden = !hasD;
     $('defLink').innerHTML = hasD ? T('<span>Fiche de <b>') + who + T('</b> : Défense ') + ds.def + T(' · Armure ') + ds.armor + T('<small style="display:block">Deck : carte d\'aventurier et objets équipés</small></span><button type="button" class="btn2" id="useD">Prendre ces valeurs</button>') : '';
     $('foeInfoD').innerHTML = foeInfoD(END[pg.dFoe]);
@@ -1248,7 +1250,7 @@ main.full .resw{display:none}
   $('atkLink').addEventListener('click', (e) => { if (e.target.closest('#useW')) useWeapons(); });
   // Défense et Armure du personnage de la page (carte d'aventurier + objets équipés).
   function useDefStats() {
-    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc);
+    const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES);
     $('dDefense').value = ds.def; $('dArmor').value = ds.armor; update();
   }
   $('defLink').addEventListener('click', (e) => { if (e.target.closest('#useD')) useDefStats(); });
@@ -1578,7 +1580,7 @@ main.full .resw{display:none}
     $('v-gls').hidden = v !== 'gls';
     $('discs').hidden = v === 'foe' || v === 'gls' || v === 'def';
     // Première ouverture de la Défense : valeurs de la fiche si rien n'est saisi.
-    if (v === 'def' && !num('dDefense') && !num('dArmor')) { const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc); if (ds.def || ds.armor) { $('dDefense').value = ds.def; $('dArmor').value = ds.armor; } }
+    if (v === 'def' && !num('dDefense') && !num('dArmor')) { const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES); if (ds.def || ds.armor) { $('dDefense').value = ds.def; $('dArmor').value = ds.armor; } }
     document.querySelector('main').classList.toggle('full', v === 'gls');
     if (v === 'foe') drawFoes();
     if (v === 'gls') drawGloss();

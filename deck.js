@@ -23,7 +23,9 @@
   // extra : anciennes fiches où l'Armure et la Défense de l'armure et du cœur étaient à part.
   // conv / cast : amélioration de Conviction / d'incantation (p. 33) ; null = celle de la carte du catalogue (anciennes fiches).
   const upc = (v) => (v === undefined || v === null ? null : COLORS.includes(v) && v !== 'black' ? v : '');
-  const bonusOf = (o, extra) => { const b = obj(o.bonus), x = extra || {}; return { armor: int(b.armor) + int(x.armor), def: int(b.def) + int(x.def), hp: int(b.hp), mov: int(b.mov), conv: upc(b.conv), cast: upc(b.cast) }; };
+  // Le Mouvement d'un objet peut être négatif (Ravishingly Disguised Core : −1).
+  const sint = (v) => { const x = Math.trunc(Number(v)); return Number.isFinite(x) ? Math.min(99, Math.max(-99, x)) : 0; };
+  const bonusOf = (o, extra) => { const b = obj(o.bonus), x = extra || {}; return { armor: int(b.armor) + int(x.armor), def: int(b.def) + int(x.def), hp: int(b.hp), mov: sint(b.mov), conv: upc(b.conv), cast: upc(b.cast) }; };
   // Anciennes cartes d'accessoires (texte V1.1, rang Mundane) remplacées par le paquet Accessoires V1.2.
   const ALIAS = { 'mundane-025': 'accessory-001', 'mundane-026': 'accessory-002', 'mundane-027': 'accessory-003' };
   const cardId = (v) => { const s = str(v); return ALIAS[s] || s; };
@@ -50,11 +52,16 @@
   // Quiver : « You may Equip an ARROW Item as though it did not take up a Relic Slot. Your Equipped ARROW limit
   //   is increased to 2 and they may be the same named Relic » ; Swashbuckler's Garb : « You can equip a 1-HANDED
   //   weapon as a Relic, it doesn't take up a Relic slot ». Un seul accessoire : jamais les deux à la fois.
-  const SERAPHIM = 'rare-053', QUIVER = 'accessory-003', GARB = 'accessory-004';
+  // Minimalist Quiver (relique, promo KS Resin) a le même texte que Quiver pour les ARROW.
+  const SERAPHIM = 'rare-053', QUIVER = 'accessory-003', GARB = 'accessory-004', MINI_QUIVER = 'ksr-004';
   const seraphim = (d) => !!(d.core && d.core.card === SERAPHIM);
-  const freeSlot = (d) => (d.accessory && (d.accessory.card === QUIVER || d.accessory.card === GARB) ? d.accessory.card : '');
+  const miniQuiver = (d) => arr(d.relics).some((r) => r && r.card === MINI_QUIVER);
+  const freeSlot = (d) => (d.accessory && (d.accessory.card === QUIVER || d.accessory.card === GARB) ? d.accessory.card : miniQuiver(d) ? QUIVER : '');
+  // « The maximum amount of Consumables you can equip is reduced by 1 » : Minimalist Garb, Minimalist Quiver, Pushle.
+  const CONS_MINUS = ['ksr-002', 'ksr-004', 'ksr-015'];
+  const consMinus = (d) => [d.accessory].concat(arr(d.relics)).filter((o) => o && CONS_MINUS.includes(o.card)).length;
   // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
-  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0);
+  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0) - consMinus(d);
   const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0);
   // Carte d'aventurier de base → valeurs de la fiche (la capacité reste lisible sur la carte).
   function adventurerToHero(a) {
@@ -108,7 +115,8 @@
     return d.weapons.concat([d.armor, d.core, d.accessory, d.familiar], d.relics).map((o) => ({ o, c: C[o.card] && !(d.relics.includes(o) && C[o.card].type === 'weapon') ? C[o.card] : null })).filter((x) => x.o.name || x.c);
   }
   // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
-  function statSources(d, items, sel) {
+  // catalog : disciplines (calc.js) pour connaître leur niveau (Hair Beads of Ebon Rule).
+  function statSources(d, items, sel, catalog) {
     const src = { hp: [], def: [], armor: [], mov: [] };
     const put = (name, v) => { for (const k of Object.keys(src)) if (v[k]) src[k].push([name, v[k]]); };
     put(T("Carte d'aventurier"), { hp: d.hero.hp, def: d.hero.def, mov: d.hero.mov });
@@ -131,16 +139,19 @@
     const heavy = eq.some((x) => tags(x).includes('HEAVY')) || combo.length > 0;
     const weaponArmor = d.weapons.reduce((t, w) => t + w.bonus.armor, 0);
     const nDisc = arr(sel).length + d.otherDisc.length;
+    const LV = Object.fromEntries(arr(catalog).map((c) => [c.id, c.lvl || 0]));
+    const topLvl = arr(sel).reduce((m, x) => Math.max(m, (x && LV[x.id]) || 0), 0);
+    const armorCard = eq.find((x) => x.o === d.armor), cloth = !!armorCard && tags(armorCard).includes('CLOTH');
     for (const x of eq) for (const p of (x.c && x.c.pass) || []) {
-      const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : true;
-      if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp || 0 });
+      const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : p.if === 'cloth' ? cloth : true;
+      if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp === 'lvl' ? topLvl : p.hp || 0 });
     }
     // Disciplines de l'histoire : « PASSIVE • -1 [Health] » (The Joining, The Feasting).
     for (const [id, name] of [['the_joining', 'The Joining'], ['the_feasting', 'The Feasting']]) if (arr(sel).some((s) => s && s.id === id)) put(name, { hp: -1 });
     return src;
   }
-  function deckStats(d, items, sel) {
-    const src = statSources(d, items, sel), st = {};
+  function deckStats(d, items, sel, catalog) {
+    const src = statSources(d, items, sel, catalog), st = {};
     for (const k of ['hp', 'def', 'armor', 'mov']) st[k] = src[k].reduce((t, x) => t + x[1], 0);
     return st;
   }
@@ -372,6 +383,7 @@
     const arrows = d.relics.filter(isArrow).length, arms = d.relics.filter(isWeapon);
     // « You are limited to having 1 ARROW Item Equipped » (2 avec Quiver).
     const arrowMax = free === QUIVER ? 2 : 1;
+    if (miniQuiver(d) && d.accessory && d.accessory.card === QUIVER) out.push(T('Un seul objet QUIVER équipé (Quiver et Minimalist Quiver)'));
     if (arrows > arrowMax) out.push(T('Reliques ARROW : ') + arrows + T(' équipées, ') + arrowMax + T(' au plus') + (free === QUIVER ? ' (Quiver)' : T(' (2 avec Quiver)')));
     if (arms.length && free !== GARB) out.push(T('Une arme ne peut être équipée en relique qu\'avec Swashbuckler\'s Garb'));
     else if (arms.length > 1) out.push(T('Swashbuckler\'s Garb : une seule arme équipée en relique'));

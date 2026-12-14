@@ -366,7 +366,7 @@ test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, fam
   assert.equal(count((i) => i.src === 'loot'), 25);
   assert.equal(count((i) => i.src === 'story'), 30);
   assert.equal(count((i) => i.type === 'familiar'), 4);
-  assert.equal(count((i) => i.type === 'accessory' && !i.unique && i.src === 'norank'), 9);
+  assert.equal(count((i) => i.type === 'accessory' && !i.unique && i.src === 'norank' && !i.exp), 9);
   assert.ok(ITEMS.filter((i) => i.src === 'norank').every((i) => !i.tier && i.type === 'accessory'), 'accessoires V1.2 : sans rang');
   // Valeurs relevées sur les cartes.
   assert.deepEqual([C['rare-003'].dice, C['rare-003'].range, C['rare-003'].hands], [['black', 'blue', 'grey'], 4, 2]);
@@ -556,4 +556,55 @@ test("Swashbuckler's Garb : arme à 1 main en relique, texte effacé, Conviction
   // Arme à 2 mains : refusée.
   const two = ITEMS.find((i) => i.type === 'weapon' && i.hands === 2);
   assert.match(D.deckIssues(D.sanitizeDeck({ accessory: g, relics: [D.cardToItem(two, 'relics')] }), [], DISCIPLINES, ITEMS).join(), /1 main/);
+});
+
+// Promo KS 10 pack Resin Kits (cartes 27-44 / 068).
+test('KS Resin : les 18 cartes (20 faces) sont au catalogue, avec leur source', () => {
+  const ks = ITEMS.filter((i) => i.exp === 'ksr');
+  assert.equal(ks.length, 20);
+  assert.ok(ks.every((i) => i.img === 'cards/' + i.id + '.jpg'));
+  assert.equal(ks.filter((i) => i.src === 'wandering').length, 7);
+  assert.deepEqual([card('Void Sword').hands, card('Void Sword (à 2 mains)').hands], [1, 2]);
+});
+
+test('KS Resin : Ravishingly Disguised Core donne Défense +4 et Mouvement −1', () => {
+  const d = D.sanitizeDeck({ hero: { hp: 10, def: 7, mov: 5 }, core: D.cardToItem(card('Ravishingly Disguised Core'), 'core') });
+  assert.deepEqual(D.deckStats(d, ITEMS), { hp: 10, def: 11, armor: 0, mov: 4 });
+});
+
+test('KS Resin : Adornments et Cape of the Undying : +1 Armure seulement avec une armure CLOTH', () => {
+  const cloth = D.cardToItem(card('Occult Shirt'), 'armor'), plate = D.cardToItem(card('Cuirass'), 'armor');
+  const ad = D.cardToItem(card('Adornments of the Dark Divine'), 'relics'), cape = D.cardToItem(card('Cape of the Undying'), 'accessory');
+  assert.equal(D.deckStats(D.sanitizeDeck({ armor: cloth, accessory: cape, relics: [ad] }), ITEMS).armor, 2);
+  assert.equal(D.deckStats(D.sanitizeDeck({ armor: plate, accessory: cape, relics: [ad] }), ITEMS).armor, 2); // Cuirass seule
+  assert.deepEqual(D.statSources(D.sanitizeDeck({ armor: cloth, relics: [ad] }), ITEMS).armor, [['Adornments of the Dark Divine (passif)', 1]]);
+});
+
+test('KS Resin : Hair Beads of Ebon Rule : +X PV (X = plus haut niveau de discipline) sans HEAVY', () => {
+  const hb = D.cardToItem(card('Hair Beads of Ebon Rule'), 'relics');
+  const lvl2 = DISCIPLINES.find((c) => c.lvl === 2), lvl1 = DISCIPLINES.find((c) => c.lvl === 1);
+  const sel = [{ id: lvl1.id }, { id: lvl2.id }];
+  assert.equal(D.deckStats(D.sanitizeDeck({ relics: [hb] }), ITEMS, sel, DISCIPLINES).hp, 2);
+  // Avec une arme HEAVY : rien.
+  const sc = D.cardToItem(card('Arsen Heirloom Scythe'), 'weapons');
+  assert.equal(D.deckStats(D.sanitizeDeck({ weapons: [sc], relics: [hb] }), ITEMS, sel, DISCIPLINES).hp, 0);
+  // Sans discipline : rien.
+  assert.equal(D.deckStats(D.sanitizeDeck({ relics: [hb] }), ITEMS, [], DISCIPLINES).hp, 0);
+});
+
+test('KS Resin : Minimalist Garb, Minimalist Quiver et Pushle retirent 1 consommable chacun', () => {
+  assert.equal(D.consumableLimit(D.sanitizeDeck({ accessory: D.cardToItem(card('Minimalist Garb'), 'accessory') })), 2);
+  assert.equal(D.consumableLimit(D.sanitizeDeck({ accessory: D.cardToItem(card('Pushle, Parasitic Clothing'), 'accessory') })), 2);
+  const mq = D.cardToItem(card('Minimalist Quiver'), 'relics');
+  assert.equal(D.consumableLimit(D.sanitizeDeck({ accessory: D.cardToItem(card('Minimalist Garb'), 'accessory'), relics: [mq] })), 1);
+});
+
+test('KS Resin : Minimalist Quiver (relique) agit comme Quiver pour les ARROW, 1 seul QUIVER', () => {
+  const rel = (n) => D.cardToItem(card(n), 'relics');
+  const mq = rel('Minimalist Quiver');
+  const ok = D.sanitizeDeck({ relics: [mq, rel('Fate Engine'), rel('Fight Drive'), rel('Barbed Arrows')] });
+  assert.equal(D.relicLimit(ok), 4);
+  assert.deepEqual(D.deckIssues(ok, [], DISCIPLINES, ITEMS), []);
+  const both = D.sanitizeDeck({ accessory: D.cardToItem(card('Quiver'), 'accessory'), relics: [mq] });
+  assert.match(D.deckIssues(both, [], DISCIPLINES, ITEMS).join(), /QUIVER/);
 });

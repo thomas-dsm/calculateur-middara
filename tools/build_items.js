@@ -5,7 +5,9 @@ const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'ora
 const SYM = { S: 'shield', B: 'burst', K: 'book' };
 const SET = { mundane: ['mundane', 0], common: ['common', 0], uncommon: ['uncommon', 0], 'unique-mundane': ['mundane', 1], 'unique-common': ['common', 1], 'unique-uncommon': ['uncommon', 1], upgrade: ['', 0],
   // V1.2 (tools/extract12.py) : accessoires sans rang, Rare, butin de monstres, objets cachés d'histoire, familiers.
-  accessory: ['', 0, 'norank'], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0] };
+  accessory: ['', 0, 'norank'], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0],
+  // Promo KS 10 pack Resin Kits (Cross Promotion Pack, cartes 27-44 / 068) : rang, Unique et source carte par carte.
+  ksr: ['', 0] };
 const items = [];
 for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (!line.trim() || line.startsWith('#')) continue;
@@ -19,9 +21,11 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   const tag = (re) => { const m = text.match(re); if (m) text = text.replace(m[0], '').trim(); return m; };
   const t = tag(/\[TIER (\w+)\]\s*/); if (t) tier = t[1];
   const any = tag(/\[ANY\]\s*/);
+  if (tag(/\[UNIQUE\]\s*/)) unique = 1;
+  const sr = tag(/\[SRC (\w+)\]\s*/); if (sr) src = sr[1];
   // Extension d'origine (bounties) : csq = The Cave Sickle Queen, pb = The Pit Boss.
   const exp = tag(/\[EXP (\w+)\]\s*/);
-  const hp = tag(/\[HP\+(\d+)\]\s*/), mv = tag(/\[MV\+(\d+)\]\s*/), rg = tag(/\[RANGE (\d+)\]\s*/);
+  const hp = tag(/\[HP\+(\d+)\]\s*/), mv = tag(/\[MV([+-]\d+)\]\s*/), rg = tag(/\[RANGE (\d+)\]\s*/);
   // Barre de symboles : « 2S:+2P 1B:+1P » → coût et gain ; valeur par symbole pour le calculateur.
   const bars = [], sym = { shield: 0, burst: 0, book: 0 }, symRoll = { shield: 0, burst: 0, book: 0 };
   if (bar !== '-') for (const part of bar.match(/\d[SBK](?:\d[SBK])*:(?:[^:]+?)(?=\s\d[SBK](?:\d[SBK])*:|$)/g) || [bar]) {
@@ -53,6 +57,11 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   m = text.match(/If your equipped Weapons do not provide an Armor Value, (?:this Armor )?Gains? \+(\d+) Armor/); if (m) pass.push({ armor: +m[1], if: 'noweaponarmor' });
   m = text.match(/COMBO: ([A-Z ,]+?) — Gain \+(\d+) Armor and HEAVY/); if (m) pass.push({ armor: +m[2], if: 'combo', tags: m[1].split(',').map((x) => x.trim()), heavy: true, once: name.replace(/ \(.*\)$/, '') && 'WARHAMMER' });
   if (/Gain \+X HP, where X equals the amount of Disciplines/.test(text)) pass.push({ hp: 'disc' });
+  // Hair Beads of Ebon Rule : X = niveau de la discipline de plus haut niveau.
+  if (/If you do not have the HEAVY tag, Gain \+X HP, where X is equal to your highest LVL Discipline/.test(text)) pass.push({ hp: 'lvl', if: 'noheavy' });
+  m = text.match(/If your equipped Armor has the CLOTH Tag, Gain \+(\d+) Armor/); if (m) pass.push({ armor: +m[1], if: 'cloth' });
+  // « The maximum amount of Consumables you can equip is reduced by 1 » (Minimalist Garb, Minimalist Quiver, Pushle).
+  m = text.match(/The maximum amount of Consumables you can equip is reduced by (\d+)/); if (m) it.consMinus = +m[1];
   if (pass.length) it.pass = pass;
   if (type === 'upgrade') it.kind = tags.split(' ')[0].toLowerCase();
   if (it.dice.some((c) => !c)) throw new Error('bad dice ' + id);
