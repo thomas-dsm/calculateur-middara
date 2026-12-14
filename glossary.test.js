@@ -10,8 +10,8 @@ test('chaque entrée a un mot-clé, un nom français, une catégorie connue, une
   for (const e of G.ENTRIES) {
     assert.ok(e.k && e.fr && e.txt, e.k);
     assert.ok(cats.has(e.cat), e.k + ' : catégorie ' + e.cat);
-    if (e.src) assert.ok(G.SRC[e.src] && Number.isInteger(e.p) && e.p >= 1 && e.p <= 60, e.k + ' : ' + e.src + ' p. ' + e.p);
-    else assert.ok(Number.isInteger(e.p) && e.p >= 30 && e.p <= 95, e.k + ' : page ' + e.p);
+    if (e.src) assert.ok(G.SRC[e.src] && Number.isInteger(e.p) && e.p >= 1 && e.p <= 100, e.k + ' : ' + e.src + ' p. ' + e.p);
+    else assert.ok(Number.isInteger(e.p) && e.p >= 20 && e.p <= 95, e.k + ' : page ' + e.p);
   }
   assert.equal(new Set(G.ENTRIES.map((e) => e.k)).size, G.ENTRIES.length, 'pas de doublon');
 });
@@ -60,4 +60,13 @@ test('filtre par catégorie et tri alphabétique sans le préfixe +(X)', () => {
   assert.equal(tags[0], 'ARCANE');
   assert.ok(tags.indexOf('+(X) ARMOR PIERCING') < tags.indexOf('ASSEMBLAGE · CRUOR · MARTIAL · SANCTUS · SUBTERFUGE'));
   assert.equal(G.filter(G.ENTRIES, '', 'all').length, G.ENTRIES.length);
+});
+
+test('terrains du livre de base et mots-clés des nouvelles cartes (Hungry Tide, Shadow Harbinger)', () => {
+  for (const k of ['Hindering Terrain', 'Dangerous Terrain', 'Obstructing Terrain', 'Water Terrain', 'Muck Terrain']) assert.equal(find(k).p, 21, k);
+  for (const k of ['Jump Check', 'Spell-Like Ability', 'RE-EQUIP', 'Break Attack', 'UNIQUE']) assert.ok(find(k) && !find(k).src, k);
+  for (const k of ['Underwater Terrain', 'BRIGHT', 'SWIMSUIT', 'Burn', 'Bleed', 'MINION']) assert.equal(find(k).src, 'ht', k);
+  assert.equal(find('Unaware').src, 'sh');
+  assert.match(find('Hindering Terrain').txt, /2 points de Mouvement/);
+  assert.ok(G.SRC.ht && G.SRC.sh);
 });
