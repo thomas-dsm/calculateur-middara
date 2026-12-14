@@ -160,6 +160,18 @@
     }
     const heavyMov = nHeavy - (d.accessory && d.accessory.card === GARB_MINI && nHeavy ? 1 : 0);
     if (heavyMov) put('HEAVY (p. 93)', { mov: -heavyMov });
+    // Passifs chiffrés des cartes Discipline : Aspect « PASSIVE +1 [Movement] », Nirvana's Mark « PASSIVE +2 [Health] »,
+    // Physically Perfected « Gain +X [Health]. Where X is equal to your highest LVL MARTIAL Discipline », Ninjutsu
+    // « Gain +1 [Defense]. If another Ability, other than those on Armor or Cores, passively adds to your [Defense], do
+    // not Gain this bonus ».
+    const has = (id) => arr(sel).some((s) => s && s.id === id), DC = Object.fromEntries(arr(catalog).map((c) => [c.id, c]));
+    if (has('aspect')) put('Aspect', { mov: 1 });
+    if (has('nirvanas_mark')) put("Nirvana's Mark", { hp: 2 });
+    if (has('physically_perfected')) put('Physically Perfected', { hp: arr(sel).reduce((m, x) => (x && DC[x.id] && DC[x.id].school === 'martial' ? Math.max(m, DC[x.id].lvl || 0) : m), 0) });
+    if (has('ninjutsu')) {
+      const keep = [T("Carte d'aventurier"), named(d.armor, T('Armure')), named(d.core, T('Cœur'))];
+      if (!src.def.some(([n2, v]) => v > 0 && !keep.includes(n2))) put('Ninjutsu', { def: 1 });
+    }
     // Obscene Rings : « If another Ability, other than those on Armor or Cores, passively adds to your Defense, this card
     // does not add its Defense bonus ».
     if (rings) {

@@ -515,6 +515,24 @@ test("The Joining : −1 PV et Résistance magique en Défense ; The Feasting : 
   assert.equal(D.itemEffects(d, [], [], 'def').length, 0);
 });
 
+// Passifs chiffrés des cartes Discipline (texte des cartes V1.2).
+test('Aspect +1 Mouvement, Nirvana\'s Mark +2 PV, Physically Perfected +X PV, Ninjutsu +1 Défense', () => {
+  const d = D.blankDeck();
+  const src = (sel) => D.statSources(d, [], sel.map((id) => ({ id })), DISCIPLINES);
+  assert.deepEqual(src(['aspect']).mov, [['Aspect', 1]]);
+  assert.deepEqual(src(['nirvanas_mark']).hp, [["Nirvana's Mark", 2]]);
+  // X = votre discipline Martial du plus haut niveau (Physically Perfected est elle-même niv. 2).
+  assert.deepEqual(src(['physically_perfected']).hp, [['Physically Perfected', 2]]);
+  assert.deepEqual(src(['physically_perfected', 'will_to_live']).hp, [['Physically Perfected', 4]]);
+  assert.deepEqual(src(['ninjutsu']).def, [['Ninjutsu', 1]]);
+  // « If another Ability, other than those on Armor or Cores, passively adds to your Defense, do not Gain this bonus ».
+  const w = D.sanitizeDeck({ weapons: [{ name: 'Bouclier', hands: 1, bonus: { def: 1 } }] });
+  assert.ok(!D.statSources(w, [], [{ id: 'ninjutsu' }], DISCIPLINES).def.some(([n]) => n === 'Ninjutsu'));
+  const a = D.sanitizeDeck({ armor: { name: 'Robe', bonus: { def: 1 } } });
+  assert.ok(D.statSources(a, [], [{ id: 'ninjutsu' }], DISCIPLINES).def.some(([n]) => n === 'Ninjutsu'));
+  assert.equal(D.deckStats(d, [], [{ id: 'aspect' }], DISCIPLINES).mov, 1);
+});
+
 // Emplacements de relique en plus : Seraphim Sidekick (cœur), Quiver et Swashbuckler's Garb (accessoires).
 test('Seraphim Sidekick : « may Equip an additional Consumable and Relic » → 4 reliques, 4 consommables', () => {
   const five = ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name }));
