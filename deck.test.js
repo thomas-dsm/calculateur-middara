@@ -93,7 +93,18 @@ test('import refusé : pas du JSON, ou pas une fiche Middara', () => {
 test("l'onglet Attaque reprend les dés, le perce-armure et les symboles des armes équipées", () => {
   const d = D.sanitizeDeck({ weapons: [{ name: 'Dague', hands: 1, dice: ['white'], pierce: 1, sym: { burst: 2 } }, { name: 'Épée', hands: 1, dice: ['white', 'teal'], sym: { shield: 1, burst: 1 } }] });
   // Chaque symbole ne se dépense qu'une fois (exemple de Nightingale, livre V1.2) : on garde la meilleure valeur.
-  assert.deepEqual(D.weaponLoadout(d), { dice: ['white', 'white', 'teal'], pierce: 1, sym: { shield: 1, burst: 2, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: ['Dague', 'Épée'], choice: null, finesse: [] });
+  assert.deepEqual(D.weaponLoadout(d), { dice: ['white', 'white', 'teal'], pierce: 1, sym: { shield: 1, burst: 2, book: 0 }, symRoll: { shield: 0, burst: 0, book: 0 }, names: ['Dague', 'Épée'], choice: null, finesse: [], atk: 'melee' });
+});
+
+test("type d'attaque des armes équipées : mêlée, distance, « * » prend le type de l'autre arme (p. 89)", () => {
+  const W = (atk) => ({ name: atk, hands: 1, dice: ['white'], atk });
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [W('ranged')] })).atk, 'ranged');
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [W('any'), W('ranged')] })).atk, 'ranged');
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [W('any'), W('melee')] })).atk, 'melee');
+  // « If both equipped weapons have this icon, they count as melee weapons. »
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [W('any'), W('any')] })).atk, 'melee');
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [W('any')] })).atk, 'any');
+  assert.equal(D.weaponLoadout(D.sanitizeDeck({ weapons: [] })).atk, '');
 });
 
 test("dé d'incantation du personnage : couleur connue ou aucun", () => {

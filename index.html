@@ -149,6 +149,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .lab{display:flex;align-items:center;white-space:nowrap;flex:1 0 auto}
 .lab svg{flex:none}
 .symrow{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.roll{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;grid-column:1/-1}
+.roll svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2}
+.roll svg circle{fill:var(--gold);stroke:none}
+.rolling .face{animation:dshake .14s linear infinite}
+@keyframes dshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.rolling .face{animation:none}}
 .dodge{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:4px 0 8px}
 .dodge .none{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:600 13px "Alegreya Sans",sans-serif;opacity:1}
 .dodge .none[aria-pressed=true]{border:2px solid var(--ink)}
@@ -482,8 +488,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261214g"></script>
-<script src="i18n-en.js?v=20261214g"></script>
+<script src="i18n.js?v=20261214i"></script>
+<script src="i18n-en.js?v=20261214i"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -503,13 +509,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261214g"></script>
-<script src="items.js?v=20261214g"></script>
-<script src="adventurers.js?v=20261214g"></script>
-<script src="deck.js?v=20261214g"></script>
-<script src="enemies.js?v=20261214g"></script>
-<script src="foes.js?v=20261214g"></script>
-<script src="glossary.js?v=20261214g"></script>
+<script src="calc.js?v=20261214i"></script>
+<script src="items.js?v=20261214i"></script>
+<script src="adventurers.js?v=20261214i"></script>
+<script src="deck.js?v=20261214i"></script>
+<script src="enemies.js?v=20261214i"></script>
+<script src="foes.js?v=20261214i"></script>
+<script src="glossary.js?v=20261214i"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -607,16 +613,37 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     return '<button type="button" class="face" ' + attrs + ' aria-pressed="' + pressed + '" aria-label="' + lab + '" style="--dc:' + CI[c][2] + ';--dt:' + CI[c][3] + '">' + inner + '</button>';
   }
 
+  // Lancer virtuel : les faces défilent un court instant, puis chaque dé garde une face tirée au hasard
+  // (M.rollPool, 6 faces également probables). On peut toujours corriger une face à la main ensuite.
+  const DIE_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="16" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="8" cy="16" r="1.7"/></svg>';
+  const rollBtn = (attr, label) => '<button type="button" class="btn2 roll" ' + attr + '>' + DIE_IC + label + '</button>';
+  let rolling = false;
+  function animRoll(box, step, done) {
+    if (rolling) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    rolling = true; let t = 0;
+    const iv = setInterval(() => {
+      step(); $(box).classList.add('rolling');
+      if (++t < 7) return;
+      clearInterval(iv); rolling = false; $(box).classList.remove('rolling'); done();
+    }, 65);
+  }
+  function rollPoolUi(name) {
+    const set = () => { const r = M.rollPool(pg[name]); pg[name].forEach((d, k) => { d.f = r[k].f; }); };
+    animRoll(name, () => { set(); drawPool(name); }, () => { set(); drawPool(name); update(); });
+  }
   function drawPool(name) {
     $(name).innerHTML = pg[name].map((d, k) => !CI[d.c] ? '' :
       '<div class="die"><div class="dh"><span><i style="background:' + CI[d.c][2] + T('"></i>Dé ') + CI[d.c][1].toLowerCase() + '</span><button type="button" class="x" data-p="' + name + '" data-rm="' + k + T('">Retirer</button></div><div class="faces">')
       + M.FACES[d.c].map((_, i) => faceHtml(d.c, d.f, i, d.f === i, 'data-p="' + name + '" data-k="' + k + '" data-i="' + i + '"')).join('') + '</div></div>').join('')
+      + (pg[name].length ? rollBtn('data-roll="' + name + '"', pg[name].length > 1 ? T('Lancer les dés (Roll)') : T('Lancer le dé (Roll)')) : '')
       || T('<p class="note">Aucun dé pour l\'instant.</p>');
   }
   for (const [name, addId] of Object.entries(POOLS)) {
     $(addId).insertAdjacentHTML('beforeend', COLORS.map((c) => '<button type="button" class="sw" data-add="' + c[0] + T('" aria-label="Ajouter un dé ') + c[1].toLowerCase() + '" title="' + c[1] + '" style="--dc:' + c[2] + '"></button>').join(''));
     $(addId).addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (!b) return; pg[name].push({ c: b.dataset.add, f: null }); drawPool(name); update(); });
     $(name).addEventListener('click', (e) => {
+      if (e.target.closest('[data-roll]')) { rollPoolUi(name); return; }
       const rm = e.target.closest('[data-rm]');
       if (rm) { pg[name].splice(+rm.dataset.rm, 1); drawPool(name); update(); return; }
       const f = e.target.closest('.face'); if (!f) return;
@@ -868,7 +895,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const lo = MD.weaponLoadout(pg.deck, GG(), IT, pg.disc), cast = MD.deckDice(SAN(pg.deck), IT).cast, nd = pg.disc.length;
     const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES);
     $('dAtk').disabled = !lo.dice.length; $('dSpl').disabled = !cast; $('dDef').disabled = !(pg.deck.hero.name || ds.def || ds.armor);
-    $('dUseNote').textContent = (lo.dice.length ? T('Attaque : ') + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? T(', perce-armure ') + lo.pierce : '') + ')' : T('Attaque : équipez une arme avec des dés'))
+    $('dUseNote').textContent = (lo.dice.length ? (lo.atk === 'ranged' ? T('Attaque à distance : ') : lo.atk === 'any' ? T('Attaque de mêlée ou à distance : ') : T('Attaque de mêlée : ')) + lo.names.join(' + ') + ' (' + lo.dice.map((c) => CI[c][1].toLowerCase()).join(', ') + (lo.pierce ? T(', perce-armure ') + lo.pierce : '') + ')' : T('Attaque : équipez une arme avec des dés'))
       + T(' · Sort : ') + (cast ? T('dé ') + CI[cast][1].toLowerCase() : T("choisissez un dé d'incantation")) + ' · ' + nd + T(' discipline') + (nd > 1 ? 's' : '') + T(' appliquée') + sA(nd) + '.';
   }
 
@@ -1267,11 +1294,22 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   $('dDef').addEventListener('click', () => { useDefStats(); show('def'); window.scrollTo(0, 0); });
   function drawDodge() {
     $('dodge').innerHTML = '<button type="button" class="face none" data-dg="" aria-pressed="' + (pg.dodge === null) + T('">Aucune</button>')
-      + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('');
+      + M.FACES.black.map((_, i) => faceHtml('black', pg.dodge, i, pg.dodge === i, 'data-dg="' + i + '"')).join('')
+      + rollBtn('data-dgroll="dodge"', T('Lancer le dé noir (Roll)'));
   }
   function drawDDodge() {
     $('dDodge').innerHTML = '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + T('">Aucune</button>')
-      + M.FACES.black.map((_, i) => faceHtml('black', pg.dDodge, i, pg.dDodge === i, 'data-ddg="' + i + '"')).join('');
+      + M.FACES.black.map((_, i) => faceHtml('black', pg.dDodge, i, pg.dDodge === i, 'data-ddg="' + i + '"')).join('')
+      + rollBtn('data-dgroll="dDodge"', T('Lancer le dé noir (Roll)'));
+  }
+  // Lancer du dé noir d'esquive (onglets Attaque et Défense).
+  for (const [key, draw] of [['dodge', () => drawDodge()], ['dDodge', () => drawDDodge()]]) {
+    $(key).addEventListener('click', (e) => {
+      if (!e.target.closest('[data-dgroll]')) return;
+      e.stopImmediatePropagation();
+      const set = () => { pg[key] = M.rollDie('black'); };
+      animRoll(key, () => { set(); draw(); }, () => { set(); draw(); update(); });
+    }, true);
   }
   $('dDodge').addEventListener('click', (e) => { const b = e.target.closest('[data-ddg]'); if (!b) return; pg.dDodge = b.dataset.ddg === '' ? null : +b.dataset.ddg; drawDDodge(); update(); });
   // Effets (p. 95) : liste pg.fx partagée par les onglets Attaque et Sort ; l'onglet Défense a la sienne (pg.dfx, data-list).

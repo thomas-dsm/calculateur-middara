@@ -259,6 +259,10 @@
       if (!out.choice) out.dice.push(...fin.dice[i]); out.pierce += w.pierce; out.names.push(w.name || T('Arme sans nom'));
       for (const k of ['shield', 'burst', 'book']) { out.sym[k] = Math.max(out.sym[k], w.sym[k]); out.symRoll[k] = Math.max(out.symRoll[k], w.symRoll[k]); }
     }
+    // Type de l'attaque (p. 89) : « * » prend le type de l'autre arme ; deux « * » comptent comme mêlée ;
+    // une arme « * » seule reste au choix (any).
+    const ws = d.weapons;
+    out.atk = !ws.length ? '' : ws.some((w) => w.atk === 'ranged') ? 'ranged' : ws.length === 1 && ws[0].atk === 'any' ? 'any' : 'melee';
     return out;
   }
 

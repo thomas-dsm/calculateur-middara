@@ -86,7 +86,7 @@
  "ic-09": [
   [
    "Partially Submerged",
-   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
+   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a ranged Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
   ]
  ],
  "ic-10": [
@@ -328,7 +328,7 @@
  "ic-36": [
   [
    "Partially Submerged",
-   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
+   "The Corpse Collector has **HULKING**. When Adventurers attempt to make a ranged Attack or Spell against the Corpse Collector they must reduce their total Range or **SOI** by half."
   ]
  ],
  "ic-37": [
@@ -518,7 +518,7 @@
   ],
   [
    "Skirmisher",
-   "If Aisling successfully Dodges an Attack, if she hasn't dealt Damage this turn, she will **COUNTER** with a **4 ATK**."
+   "If Aisling successfully Dodges an Attack, if she hasn't dealt Damage this turn, she will **COUNTER** with a **ranged 4 ATK**."
   ]
  ],
  "hd-07": [
@@ -590,7 +590,7 @@
   ],
   [
    "Fleshy Appendages",
-   "The first time each turn Blighted Hendrix can, he will **COUNTER** with a **6 ATK. FU: PULL 12, FORCE 13.**"
+   "The first time each turn Blighted Hendrix can, he will **COUNTER** with a **ranged 6 ATK. FU: PULL 12, FORCE 13.**"
   ]
  ],
  "hd-15": [
@@ -620,7 +620,7 @@
  "hd-17": [
   [
    "Symbiotic Relationship",
-   "Alana and Casithus have **SYMBIOTIC, HULKING, COLOSSAL,** and **IMMUNITY: CONDEMN**. While **not** Burrowed they also have **CRUSH** While **not** Burrowed, the first time each turn Alana can, she will **COUNTER** with a **6 ATK. FU: PUSH X,** where **X** is equal to the Dama ge dealt and Inflict Poison and Disease, **FORCE 12**."
+   "Alana and Casithus have **SYMBIOTIC, HULKING, COLOSSAL,** and **IMMUNITY: CONDEMN**. While **not** Burrowed they also have **CRUSH** While **not** Burrowed, the first time each turn Alana can, she will **COUNTER** with a **ranged 6 ATK. FU: PUSH X,** where **X** is equal to the Dama ge dealt and Inflict Poison and Disease, **FORCE 12**."
   ],
   [
    "Hemlock & Seir",
@@ -686,7 +686,7 @@
  "hd-24": [
   [
    "All Stitched Up",
-   "The Soul Stitcher has **ARCANE** and **IMMUNITY: CONDEMN, POISON, PARALYZE**. Each time the Soul Stitcher can, it will **COUNTER** with a **6 ATK**. While the Soul Stitcher is on the board, Echo has **IMMUNITY: EFFECTS**."
+   "The Soul Stitcher has **ARCANE** and **IMMUNITY: CONDEMN, POISON, PARALYZE**. Each time the Soul Stitcher can, it will **COUNTER** with a **ranged 6 ATK**. While the Soul Stitcher is on the board, Echo has **IMMUNITY: EFFECTS**."
   ]
  ],
  "hd-25": [
