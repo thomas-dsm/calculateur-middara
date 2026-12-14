@@ -94,16 +94,3 @@ test('capacités de symboles lues sur la barre de la carte (S bouclier, K livre,
   assert.equal(F.symAbilities('S* K* B*')[0].eff, 'other');
   assert.deepEqual(F.symAbilities(''), []);
 });
-
-test('tous les mots-clés cités par la carte et ses passifs sont retrouvés dans le glossaire', () => {
-  const G = require('./glossary.js');
-  const EN = require('./enemies.js');
-  const alana = EN.find((e) => e.id === 'hd-17');
-  const ks = F.tags(alana, G.ENTRIES).map((x) => x.k);
-  for (const k of ['SYMBIOTIC', 'HULKING', 'COLOSSAL', 'IMMUNITY : (TYPE)', 'CRUSH', 'COUNTER', 'SOI', 'PUSH (X)', 'FORCE (X)', 'Condemn', 'Poison', 'Disease'])
-    assert.ok(ks.includes(k), k + ' manque : ' + ks.join(', '));
-  assert.equal(new Set(ks).size, ks.length, 'pas de doublon');
-  assert.ok(!ks.includes('SP') && !ks.includes('ATK'), 'pas de mots trop génériques');
-  assert.equal(ks[0], 'SYMBIOTIC', 'ordre d\'apparition');
-  assert.deepEqual(F.tags({ kw: '', pass: [] }, G.ENTRIES), []);
-});

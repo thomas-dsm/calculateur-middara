@@ -482,8 +482,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261214f"></script>
-<script src="i18n-en.js?v=20261214f"></script>
+<script src="i18n.js?v=20261214g"></script>
+<script src="i18n-en.js?v=20261214g"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -503,13 +503,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261214f"></script>
-<script src="items.js?v=20261214f"></script>
-<script src="adventurers.js?v=20261214f"></script>
-<script src="deck.js?v=20261214f"></script>
-<script src="enemies.js?v=20261214f"></script>
-<script src="foes.js?v=20261214f"></script>
-<script src="glossary.js?v=20261214f"></script>
+<script src="calc.js?v=20261214g"></script>
+<script src="items.js?v=20261214g"></script>
+<script src="adventurers.js?v=20261214g"></script>
+<script src="deck.js?v=20261214g"></script>
+<script src="enemies.js?v=20261214g"></script>
+<script src="foes.js?v=20261214g"></script>
+<script src="glossary.js?v=20261214g"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1192,18 +1192,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       + kv(T('Incantation'), cast ? '<span class="dsqs">' + dsqs(FO.parseDice(cast)) + '</span>' : T('aucune (ne lance pas de sort)'))
       + kv(T('Résistance'), esc(e.resist)) + kv(T('Immunité'), esc(e.immune)) + kv(T('Mots-clés'), esc(T(e.kw))) + kv(T('Symboles'), foeBarH(e.bar))
       + (e.pass && e.pass.length ? T('<div class="fpass"><span class="fpt">Passifs (Passive)</span>') + e.pass.map(([n, d]) => '<p><b>' + esc(n) + '</b>' + (d ? ' : ' + rich(d) : '') + '</p>').join('') + '</div>' : '')
-      + foeTagsH(e)
       + kv(T('Notes'), rich(T(e.notes)))
       + (t.vary.length ? '<p class="note">⚠ ' + t.vary.join(', ') + T(' : étoile, valeur de l\'aventurier invocateur (p. 72).</p>') : '')
       + T('</div></div><div class="bar"><button type="button" class="btn2" id="foeAtk">Cible d\'une attaque</button><button type="button" class="btn2" id="foeSpl">Cible d\'un sort</button><button type="button" class="btn2" id="foeDef">Attaque contre vous</button></div>');
-  }
-  // Chaque mot-clé cité par la carte et ses passifs (SYMBIOTIC, HULKING, IMMUNITY...), avec sa définition du glossaire.
-  function foeTagsH(e) {
-    const G = window.MiddaraGloss; if (!G || !FO.tags) return '';
-    const l = FO.tags(e, G.ENTRIES); if (!l.length) return '';
-    const tok = { shield: IC.shield, book: IC.book, burst: IC.burst, skull: IC.skull, black: dsq('black'), purple: dsq('purple') };
-    return T('<div class="fpass"><span class="fpt">Mots-clés expliqués (Tags)</span>') + l.map((g) => '<p><b>' + esc(g.k) + '</b>'
-      + ' <span class="ftg">(' + (FR && g.fr && !g.fr.includes(' · ') ? esc(g.fr) + ', ' : '') + (g.src ? G.SRC[g.src] + (g.p ? T(', p. ') + g.p : '') : T('p. ') + g.p) + ')</span> : ' + esc(g.txt).replace(/\{(\w+)\}/g, (m, k) => tok[k] || m) + '</p>').join('') + '</div>';
   }
   function foeView() {
     const e = END[pg.foe];
