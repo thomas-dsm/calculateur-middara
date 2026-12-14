@@ -180,11 +180,27 @@
     ["Unaware", "inattentif · jeton", "tok", 91, T("Un combattant avec ce jeton passe son tour (ni action ni capacité). On le retire quand il est ciblé par une capacité, un sort ou une attaque, quand il subit des dégâts, ou s'il commence son tour avec une ligne de vue sur un adversaire."), "sh"],
     ["Smoldering Gas", "gaz fumant · jeton", "tok", 91, T("Jeton Obscuring dangereux : une figure qui y entre, y finit son tour ou s'y trouve subit 1 dégât irréductible et l'effet Choked."), "sh"],
     ["Mounted Weapon", "arme montée · jeton", "tok", 90, T("Un aventurier sur le jeton ou à côté, avec ligne de vue, dépense 1 SP pour tirer s'il est chargé (profil dans les règles spéciales de la rencontre). Après le tir, jeton Used = déchargé ; recharger coûte 1 SP. Détruit s'il subit des dégâts ; saboté avec Lore ou Perception 12."), "sh"],
-    ["HP and Attribute tokens", "jetons PV et attributs", "tok", 5, T("Posés sur la carte d'un combattant : +X HP augmente ses PV maximum ; +X DEFENSE, MOVEMENT ou ARMOR s'ajoute à la valeur imprimée."), "sh"]
+    ["HP and Attribute tokens", "jetons PV et attributs", "tok", 5, T("Posés sur la carte d'un combattant : +X HP augmente ses PV maximum ; +X DEFENSE, MOVEMENT ou ARMOR s'ajoute à la valeur imprimée."), "sh"],
+    // ---- Tags d'objets sans définition dans les livres : résumés d'après les cartes qui les portent ou y renvoient.
+    ["POTION", "potion", 'tag', 0, T("Tag de consommable (potions, élixirs). Pas de règle propre : Hedonist's Potion Bag accepte 3 objets de plus dans le sac s'ils ont le tag POTION, ALCOHOL, DRUG ou TOBACCO."), 'cartes'],
+    ["ALCOHOL", "alcool", 'tag', 0, T("Tag de consommable (M.F. Fortitude, Capital's Curative Cordial…). Pas de règle propre : compte pour Hedonist's Potion Bag (3 places de plus dans le sac)."), 'cartes'],
+    ["DRUG", "drogue", 'tag', 0, T("Tag de consommable (Pep Em' Up Pops, applicateurs de Sickle…). Pas de règle propre : compte pour Hedonist's Potion Bag (3 places de plus dans le sac)."), 'cartes'],
+    ["TOBACCO", "tabac", 'tag', 0, T("Tag de consommable (Puff Brand Classy Tobacky). Pas de règle propre : compte pour Hedonist's Potion Bag (3 places de plus dans le sac)."), 'cartes'],
+    ["FOOD", "nourriture", 'tag', 0, T("Tag de consommable (Best Rice Balls in Elenia, Lustful Apple). Aucune carte n'y renvoie pour l'instant."), 'cartes'],
+    ["SYRINGE", "seringue", 'tag', 0, T("Tag des applicateurs de Sickle (The Cave Sickle Queen), qui sont aussi DRUG. Pas de règle propre."), 'cartes'],
+    ["EXPLOSIVE", "explosif", 'tag', 0, T("Tag des consommables qu'on lance ou qui explosent (Magic Frag, Dynamite, Miasma Bomb, Stone Mines, Tossable Bug Bomb). Pas de règle propre : l'effet est sur la carte."), 'cartes'],
+    ["CLOTH", "tissu", 'tag', 0, T("Armure en tissu (Occult Shirt, Hoodie of Deflection, Marbas Threads…). Adornments of the Dark Divine et Cape of the Undying donnent +1 Armure si l'armure équipée a ce tag (compté par le calculateur)."), 'cartes'],
+    ["QUIVER", "carquois", 'tag', 0, T("Quiver et Minimalist Quiver : on n'équipe qu'un objet QUIVER. Il permet d'équiper une ARROW sans prendre d'emplacement de relique et porte la limite d'ARROW équipées à 2 (la même relique deux fois possible)."), 'cartes'],
+    ["ARROW · ARROWS", "flèches", 'tag', 0, T("Reliques de flèches (tags AMMO et ARROWS). On n'équipe qu'un objet ARROW, 2 avec un QUIVER. Crossbow et Privateer Crossbow épuisent une ARROW équipée pour se redresser."), 'cartes'],
+    ["HARNESS", "harnais", 'tag', 0, T("Companion Harness (The Pit Boss) : on n'équipe qu'un objet HARNESS."), 'cartes'],
+    ["BAG", "sac", 'tag', 0, T("Sacs qui agrandissent le Pack : Hedonist's Potion Bag (+3 places pour POTION, ALCOHOL, DRUG, TOBACCO) et Ye Olde Bag of Holding (+3 places ; les consommables du sac comptent comme équipés ; ne se range pas dans le sac)."), 'cartes'],
+    ["INSTRUMENT", "instrument", 'tag', 0, T("Flûtes de Lupercalia. Leur côté relique a « COMBO : INSTRUMENT » : l'effet PER ENCOUNTER demande un autre objet INSTRUMENT équipé."), 'cartes'],
+    ["TATTOO", "tatouage", 'tag', 0, T("Tag de Runes of the Dark Divine (relique WANDERING). Pas de règle propre."), 'cartes'],
+    ["NON-BOSS", "non-boss", 'tag', 0, T("Figure ou adversaire sans le tag BOSS (p. 91). Les cartes s'en servent pour exclure les boss d'un effet (Casualty Engine, Dream Catcher, Earth Loa Crystal, Stone Mines…)."), 'cartes']
   ];
 
   // Livres des extensions (Bounty Books, Adventure Books) : la page renvoie à ce livre, pas au livre de règles.
-  const SRC = { csq: 'The Cave Sickle Queen', pb: 'The Pit Boss', ht: 'Hungry Tide', sh: 'Shadow Harbinger' };
+  const SRC = { csq: 'The Cave Sickle Queen', pb: 'The Pit Boss', ht: 'Hungry Tide', sh: 'Shadow Harbinger', cartes: T("d'après les cartes") };
   const ENTRIES = RAW.map(([k, fr, cat, p, txt, src], i) => (src ? { id: 'g' + i, k, fr, cat, p, txt, src } : { id: 'g' + i, k, fr, cat, p, txt }));
 
   // Retire accents et casse pour chercher « resistance » comme « Résistance ».
@@ -207,7 +223,27 @@
     return pool.map((e) => [rank(e), e]).filter(([r]) => r >= 0).sort((a, b) => a[0] - b[0] || sk(a[1]).localeCompare(sk(b[1]))).map(([, e]) => e);
   }
 
-  const api = { CATS, SRC, ENTRIES, filter, norm };
+  // Mots-clés à reconnaître dans le texte de l'application (gras + définition au survol).
+  // « +(X) ARMOR PIERCING » → ARMOR PIERCING ; « PUSH (X) » → PUSH ; « A · B » → A et B. Casse exacte, mot entier,
+  // pluriel en s accepté (HEALS, ATKS). Le premier mot-clé du glossaire qui donne un terme le garde.
+  function termsOf(k) {
+    return String(k).split(/ · |, /).map((s) => s.replace(/^\+\(X\)\s*/, '').replace(/\s*:\s*\(.*$/, '').replace(/\s*\([^)]*\)/g, '').replace(/ \+ .*$/, '').replace(/ X$/, '').trim())
+      .filter((s) => s.length >= 2 && !/\b(et|de|des|du)\b/.test(s));
+  }
+  function matcher(entries) {
+    const by = new Map();
+    for (const e of entries) for (const t of termsOf(e.k)) if (!by.has(t)) by.set(t, e);
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\  const api = { CATS, SRC, ENTRIES, filter, norm };');
+    const alt = [...by.keys()].sort((a, b) => b.length - a.length).map(esc).join('|');
+    return { by, re: new RegExp('(?<![A-Za-z0-9\\-])(' + alt + ')(?:s|S)?(?![A-Za-z0-9\\-])', 'g') };
+  }
+  function findTerms(s, m) {
+    const out = []; m.re.lastIndex = 0; let x;
+    while ((x = m.re.exec(s))) out.push({ i: x.index, j: x.index + x[0].length, e: m.by.get(x[1]) });
+    return out;
+  }
+
+  const api = { CATS, SRC, ENTRIES, filter, norm, termsOf, matcher, findTerms };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraGloss = api;
 })(typeof self !== 'undefined' ? self : this);
