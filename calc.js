@@ -60,6 +60,21 @@
     return r;
   }
 
+  // Lancer virtuel : chaque dé tombe sur une de ses 6 faces, toutes également probables.
+  // rnd() renvoie un nombre dans [0, 1[ ; par défaut, le hasard cryptographique du navigateur s'il existe.
+  const rand = () => {
+    const c = typeof globalThis !== 'undefined' && globalThis.crypto;
+    if (c && c.getRandomValues) return c.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    return Math.random();
+  };
+  function rollDie(c, rnd) {
+    const f = FACES[c]; if (!f) return null;
+    return Math.min(f.length - 1, Math.floor((rnd || rand)() * f.length));
+  }
+  function rollPool(pool, rnd) {
+    return (pool || []).map((d) => ({ ...d, f: FACES[d && d.c] ? rollDie(d.c, rnd) : d.f }));
+  }
+
   function symbolBonus(counts, cfg) {
     const out = { dmg: 0, roll: 0 };
     for (const k of ['shield', 'book', 'burst']) {
@@ -501,7 +516,7 @@
     return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, items, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
   }
 
-  const api = { computeAttack, computeSpell, FACES, readPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
+  const api = { computeAttack, computeSpell, FACES, readPool, rollDie, rollPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraCalc = api;
 })(this);

@@ -606,3 +606,22 @@ test('Défense : un objet qui ajoute Armure ou Défense (jeton Energy, terrain) 
   assert.equal(enemyAttack({ ...base, items: [{ name: 'Animate Breastplate', armor: -2 }], armor: 1 }).atk.final, 3);
   assert.equal(enemyAttack({ ...base, items: [{ name: 'Bodysuit of Allurement', def: 4 }] }).atk.hit, false);
 });
+
+test("Lancer virtuel : chaque dé reçoit une face de 0 à 5 tirée au hasard, couleur gardée", () => {
+  const { rollPool, FACES } = require('./calc.js');
+  const seq = [0, 0.99, 0.5];
+  let k = 0;
+  const out = rollPool([{ c: 'white', f: null }, { c: 'black', f: 2 }, { c: 'purple', f: 1 }], () => seq[k++]);
+  assert.deepEqual(out, [{ c: 'white', f: 0 }, { c: 'black', f: 5 }, { c: 'purple', f: 3 }]);
+  assert.ok(FACES.black[out[1].f].skull);
+  // Sans générateur fourni : faces valides, dés inconnus laissés tels quels.
+  const r = rollPool([{ c: 'red', f: null }, { c: 'nope', f: null }]);
+  assert.ok(r[0].f >= 0 && r[0].f < 6);
+  assert.equal(r[1].f, null);
+});
+
+test("Lancer virtuel : un seul dé (esquive) donne une face de 0 à 5", () => {
+  const { rollDie } = require('./calc.js');
+  assert.equal(rollDie('black', () => 0.2), 1);
+  assert.equal(rollDie('nope', () => 0.2), null);
+});
