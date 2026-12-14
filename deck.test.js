@@ -622,3 +622,65 @@ test('extensions : objets de KS1, Lupercalia, Hungry Tide, Shadow Harbinger, Tra
   const sb = card('Stay-Hot Trunks');
   assert.deepEqual([sb.armor, sb.def, sb.hp, sb.mov], [0, 1, 6, 1]);
 });
+
+// Passifs des extensions (2026-12-14).
+test('HEAVY (p. 93) : −1 Mouvement par objet HEAVY ; Minimalist Garb ignore le premier', () => {
+  const sc = D.cardToItem(card('Arsen Heirloom Scythe'), 'weapons'); // HEAVY
+  const hero = { hp: 10, def: 7, mov: 5 };
+  assert.equal(D.deckStats(D.sanitizeDeck({ hero, weapons: [sc] }), ITEMS).mov, 4);
+  assert.deepEqual(D.statSources(D.sanitizeDeck({ hero, weapons: [sc] }), ITEMS).mov.slice(-1), [['HEAVY (p. 93)', -1]]);
+  // Garb : +1 Mouvement (icône) et la pénalité du premier HEAVY ignorée.
+  const g = D.cardToItem(card('Minimalist Garb'), 'accessory');
+  assert.equal(D.deckStats(D.sanitizeDeck({ hero, weapons: [sc], accessory: g }), ITEMS).mov, 6);
+  // Deux objets HEAVY : −2.
+  const ab = D.cardToItem(card('Animate Breastplate'), 'armor');
+  assert.equal(D.deckStats(D.sanitizeDeck({ hero, weapons: [sc], armor: ab }), ITEMS).mov, 3);
+});
+
+test('Infused Runestone : COMBO HEAVY, +2 PV par tag HEAVY équipé', () => {
+  const rs = D.cardToItem(card('Infused Runestone'), 'core'); // Défense +2, PV +2
+  const sc = D.cardToItem(card('Arsen Heirloom Scythe'), 'weapons');
+  const ab = D.cardToItem(card('Animate Breastplate'), 'armor'); // PV +2
+  assert.equal(D.deckStats(D.sanitizeDeck({ core: rs }), ITEMS).hp, 2);
+  assert.equal(D.deckStats(D.sanitizeDeck({ core: rs, weapons: [sc] }), ITEMS).hp, 4);
+  assert.equal(D.deckStats(D.sanitizeDeck({ core: rs, weapons: [sc], armor: ab }), ITEMS).hp, 2 + 2 + 4);
+});
+
+test('Obscene Rings : Armure imprimée de l\'armure à 0 ; Défense +1 perdue si un autre objet (hors armure et cœur) en donne', () => {
+  const ring = D.cardToItem(card('Obscene Rings'), 'accessory'); // Défense +1, PV +2
+  const cu = D.cardToItem(card('Cuirass'), 'armor'); // Armure 2
+  const dc = D.cardToItem(card('Defensive Core'), 'core'); // Défense +1
+  const s = D.deckStats(D.sanitizeDeck({ hero: { def: 7 }, armor: cu, core: dc, accessory: ring }), ITEMS);
+  assert.deepEqual([s.armor, s.def], [0, 9]);
+  const rel = { name: 'Marque', bonus: { def: 1 } };
+  assert.equal(D.deckStats(D.sanitizeDeck({ hero: { def: 7 }, core: dc, accessory: ring, relics: [rel] }), ITEMS).def, 9);
+});
+
+test('Byon Byon Bōto Keys et Companion Harness : relique en plus ; sacs plus grands', () => {
+  const rel = (n) => D.cardToItem(card(n), 'relics');
+  assert.equal(D.relicLimit(D.sanitizeDeck({ relics: [rel('Byon Byon Bōto Keys')] })), 4);
+  const h = rel('Companion Harness');
+  assert.equal(D.relicLimit(D.sanitizeDeck({ relics: [h] })), 3);
+  assert.equal(D.relicLimit(D.sanitizeDeck({ relics: [h], companion: { name: 'Adlet Pup' } })), 4);
+  assert.equal(D.packLimit(D.sanitizeDeck({})), 3);
+  assert.equal(D.packLimit(D.sanitizeDeck({ relics: [h] })), 5);
+  assert.equal(D.packLimit(D.sanitizeDeck({ accessory: D.cardToItem(card('Ye Olde Bag of Holding'), 'accessory') })), 6);
+  const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => ({ name }));
+  assert.equal(D.sanitizeDeck({ relics: [rel("Hedonist's Potion Bag")], pack: six }).pack.length, 6);
+  // Hedonist's Potion Bag : les 3 places en plus seulement pour POTION, ALCOHOL, DRUG ou TOBACCO.
+  const d = D.sanitizeDeck({ relics: [rel("Hedonist's Potion Bag")], pack: six });
+  assert.match(D.deckIssues(d, [], DISCIPLINES, ITEMS).join(), /Hedonist/);
+  const pots = six.slice(0, 3).concat(['Arkallan Beard Oil', "Capital's Curative Cordial", 'Sickle Remedy Applicator'].map((n) => D.cardToItem(card(n), 'pack')));
+  assert.deepEqual(D.deckIssues(D.sanitizeDeck({ relics: [rel("Hedonist's Potion Bag")], pack: pots }), [], DISCIPLINES, ITEMS), []);
+});
+
+test('onglet Défense : jeton Energy des maillots (+2 Armure), Bodysuit en terrain gênant (+1 Défense), Animate Breastplate', () => {
+  const fx = (d) => D.itemEffects(D.sanitizeDeck(d), ITEMS, [], 'def');
+  const sw = fx({ armor: D.cardToItem(card('Stay-Hot Trunks'), 'armor') });
+  assert.deepEqual(D.itemEffect(sw[0], true), { name: 'Stay-Hot Trunks', armor: 2 });
+  const bs = fx({ armor: D.cardToItem(card('Bodysuit of Allurement'), 'armor') });
+  assert.deepEqual(D.itemEffect(bs[0], true), { name: 'Bodysuit of Allurement', def: 1 });
+  const ab = fx({ armor: D.cardToItem(card('Animate Breastplate'), 'armor') });
+  assert.deepEqual(D.itemEffect(ab.find((e) => e.mode === 'amt'), 2), { name: 'Animate Breastplate', armor: -2 });
+  assert.equal(fx({ armor: D.cardToItem(card("Naiad's Girdle"), 'armor') }).length, 2);
+});

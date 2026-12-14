@@ -476,8 +476,8 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261214b"></script>
-<script src="i18n-en.js?v=20261214b"></script>
+<script src="i18n.js?v=20261214c"></script>
+<script src="i18n-en.js?v=20261214c"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -497,13 +497,13 @@ main.full .resw{display:none}
   }
 }
 </script>
-<script src="calc.js?v=20261214b"></script>
-<script src="items.js?v=20261214b"></script>
-<script src="adventurers.js?v=20261214b"></script>
-<script src="deck.js?v=20261214b"></script>
-<script src="enemies.js?v=20261214b"></script>
-<script src="foes.js?v=20261214b"></script>
-<script src="glossary.js?v=20261214b"></script>
+<script src="calc.js?v=20261214c"></script>
+<script src="items.js?v=20261214c"></script>
+<script src="adventurers.js?v=20261214c"></script>
+<script src="deck.js?v=20261214c"></script>
+<script src="enemies.js?v=20261214c"></script>
+<script src="foes.js?v=20261214c"></script>
+<script src="glossary.js?v=20261214c"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -851,7 +851,7 @@ main.full .resw{display:none}
       acc === 'accessory-004' && T('Swashbuckler\'s Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.')].filter(Boolean);
     h += list('relics', T('Reliques (Relics)'), T('Relique'), MD.relicLimit(d), xr.length ? '<p class="note" style="margin:0">' + xr.join(' ') + '</p>' : '');
     h += list('consumables', T('Consommables (Consumables)'), T('Consommable'), MD.consumableLimit(d));
-    h += list('pack', T('Sac (Pack)'), 'Objet', L.pack, T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
+    h += list('pack', T('Sac (Pack)'), 'Objet', MD.packLimit(d), T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
     h += T('<fieldset><legend>Or et expérience</legend>') + stepH('gold', T('Or (Gold)')) + stepH('xp', T('Expérience (XP)')) + '</fieldset>';
     h += T('<fieldset><legend>Autres disciplines</legend><p class="note" style="margin:0">Cartes pas encore dans le calculateur : gardées dans la fiche, sans effet sur les calculs.</p>') + d.otherDisc.map((n, i) => '<div class="it">' + head('Discipline', ['otherDisc', i]) + '<div class="ln">' + tx('otherDisc.' + i, T('Nom de la carte')) + '</div></div>').join('') + '<div class="bar">' + add('otherDisc', T('Autre discipline'), d.otherDisc.length >= 40) + '</div></fieldset>';
     $('deckBody').innerHTML = h;

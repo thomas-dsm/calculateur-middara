@@ -927,5 +927,10 @@ window.MiddaraEN = {
   ", p. ": ", p. ",
   "terrain": "terrain",
   "jeton (Bounty)": "token (Bounty)",
-  "Un seul objet QUIVER équipé (Quiver et Minimalist Quiver)": "Only one QUIVER item equipped (Quiver and Minimalist Quiver)"
+  "Un seul objet QUIVER équipé (Quiver et Minimalist Quiver)": "Only one QUIVER item equipped (Quiver and Minimalist Quiver)",
+  "Jeton Energy sur la carte : +2 Armure": "Energy token on the card: +2 Armor",
+  "Jetons Energy sur la carte (0 à 2) : −1 Armure chacun": "Energy tokens on the card (0 to 2): −1 Armor each",
+  "Sur un terrain gênant (Hindering) : +1 Défense": "On Hindering Terrain: +1 Defense",
+  "EXHAUST : +X Défense (X = 2 + niveau de votre discipline la plus haute)": "EXHAUST: +X Defense (X = 2 + your highest Discipline LVL)",
+  "Hedonist's Potion Bag : les 3 places en plus du sac sont pour les objets POTION, ALCOHOL, DRUG ou TOBACCO": "Hedonist's Potion Bag: the 3 extra Pack slots are for POTION, ALCOHOL, DRUG or TOBACCO Items"
 };

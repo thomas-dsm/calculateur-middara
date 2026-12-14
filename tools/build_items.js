@@ -62,6 +62,8 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (/Gain \+X HP, where X equals the amount of Disciplines/.test(text)) pass.push({ hp: 'disc' });
   // Hair Beads of Ebon Rule : X = niveau de la discipline de plus haut niveau.
   if (/If you do not have the HEAVY tag, Gain \+X HP, where X is equal to your highest LVL Discipline/.test(text)) pass.push({ hp: 'lvl', if: 'noheavy' });
+  // Infused Runestone : « COMBO: HEAVY — Gain +X HP. Where X equals twice the total number of HEAVY TAGS your equipped Items have ».
+  if (/COMBO: HEAVY — Gain \+X HP\. Where X equals twice the total number of HEAVY TAGS/.test(text)) pass.push({ hp: 'heavy2' });
   m = text.match(/If your equipped Armor has the CLOTH Tag, Gain \+(\d+) Armor/); if (m) pass.push({ armor: +m[1], if: 'cloth' });
   // « The maximum amount of Consumables you can equip is reduced by 1 » (Minimalist Garb, Minimalist Quiver, Pushle).
   m = text.match(/The maximum amount of Consumables you can equip is reduced by (\d+)/); if (m) it.consMinus = +m[1];

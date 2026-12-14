@@ -62,7 +62,14 @@
   const consMinus = (d) => [d.accessory].concat(arr(d.relics)).filter((o) => o && CONS_MINUS.includes(o.card)).length;
   // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
   const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0) - consMinus(d);
-  const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0);
+  // Byon Byon Bōto Keys : « You may Equip an additional Relic ». Companion Harness : « COMBO: COMPANION — You may equip
+  // an additional Relic » (un compagnon nommé sur la fiche).
+  const BYON = 'tp-004', HARNESS = 'pb-001', BAG_HOLDING = 'pb-012', HEDONIST = 'ksr-011', GARB_MINI = 'ksr-002', RINGS = 'ks1-004';
+  const hasRelic = (d, id) => arr(d.relics).some((r) => r && r.card === id);
+  const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0) + (hasRelic(d, BYON) ? 1 : 0) + (hasRelic(d, HARNESS) && d.companion && d.companion.name ? 1 : 0);
+  // Sac : Companion Harness « Your Pack size increases by 2 », Ye Olde Bag of Holding « Increase your Pack Size by 3 »,
+  // Hedonist's Potion Bag « 3 additional Items in your Pack so long as they contain the POTION, ALCOHOL, DRUG, or TOBACCO Tag ».
+  const packLimit = (d) => LIMITS.pack + (hasRelic(d, HARNESS) ? 2 : 0) + (d.accessory && d.accessory.card === BAG_HOLDING ? 3 : 0) + (hasRelic(d, HEDONIST) ? 3 : 0);
   // Carte d'aventurier de base → valeurs de la fiche (la capacité reste lisible sur la carte).
   function adventurerToHero(a) {
     return { adv: a.id, name: a.name, hp: a.hp, def: a.def, mov: a.mov, sp: a.sp, spMax: a.spMax, skills: { ...a.skills }, conv: a.conv.slice(), cast: a.cast, note: '' };
@@ -88,7 +95,7 @@
     }
     d.relics = arr(r.relics).map(obj).map(item).slice(0, relicLimit(d));
     d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: cardId(c.card) })).slice(0, consumableLimit(d));
-    d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, LIMITS.pack);
+    d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, packLimit(d));
     d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
     d.gold = int(r.gold, 99999);
     d.xp = int(r.xp, 99999);
@@ -122,7 +129,9 @@
     put(T("Carte d'aventurier"), { hp: d.hero.hp, def: d.hero.def, mov: d.hero.mov });
     const named = (o, def) => o.name || def;
     d.weapons.forEach((w, i) => put(named(w, T('Arme ') + (i + 1)), w.bonus));
-    put(named(d.armor, T('Armure')), d.armor.bonus); put(named(d.core, T('Cœur')), d.core.bonus); put(named(d.accessory, T('Accessoire')), d.accessory.bonus); put(named(d.familiar, T('Familier')), d.familiar.bonus);
+    // Obscene Rings : « Any Armor Value printed on your equipped Armor is reduced to 0 ».
+    const rings = d.accessory && d.accessory.card === RINGS;
+    put(named(d.armor, T('Armure')), rings ? { ...d.armor.bonus, armor: 0 } : d.armor.bonus); put(named(d.core, T('Cœur')), d.core.bonus); put(named(d.accessory, T('Accessoire')), d.accessory.bonus); put(named(d.familiar, T('Familier')), d.familiar.bonus);
     d.relics.forEach((r, i) => put(named(r, T('Relique ') + (i + 1)), r.bonus));
     const UP = Object.fromEntries(arr(items).filter((i) => i.type === 'upgrade').map((i) => [i.name.toLowerCase(), i]));
     for (const u of d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg)) { const c = UP[u.trim().toLowerCase()]; if (c) put(c.name, c); }
@@ -137,6 +146,9 @@
       if (ok) comboDone = true; return ok;
     });
     const heavy = eq.some((x) => tags(x).includes('HEAVY')) || combo.length > 0;
+    // HEAVY (p. 93) : « Adventurers with HEAVY must incur a -1 to their total Movement Value […] HEAVY on 2 different
+    // Items must incur a -2 ». Minimalist Garb : « You ignore the negative to [Movement] from the first instance of HEAVY ».
+    const nHeavy = eq.filter((x) => tags(x).includes('HEAVY')).length + combo.filter((x) => !tags(x).includes('HEAVY')).length;
     const weaponArmor = d.weapons.reduce((t, w) => t + w.bonus.armor, 0);
     const nDisc = arr(sel).length + d.otherDisc.length;
     const LV = Object.fromEntries(arr(catalog).map((c) => [c.id, c.lvl || 0]));
@@ -144,7 +156,15 @@
     const armorCard = eq.find((x) => x.o === d.armor), cloth = !!armorCard && tags(armorCard).includes('CLOTH');
     for (const x of eq) for (const p of (x.c && x.c.pass) || []) {
       const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : p.if === 'cloth' ? cloth : true;
-      if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp === 'lvl' ? topLvl : p.hp || 0 });
+      if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp === 'lvl' ? topLvl : p.hp === 'heavy2' ? 2 * nHeavy : p.hp || 0 });
+    }
+    const heavyMov = nHeavy - (d.accessory && d.accessory.card === GARB_MINI && nHeavy ? 1 : 0);
+    if (heavyMov) put('HEAVY (p. 93)', { mov: -heavyMov });
+    // Obscene Rings : « If another Ability, other than those on Armor or Cores, passively adds to your Defense, this card
+    // does not add its Defense bonus ».
+    if (rings) {
+      const mine = named(d.accessory, T('Accessoire')), keep = [T("Carte d'aventurier"), named(d.armor, T('Armure')), named(d.core, T('Cœur')), mine];
+      if (src.def.some(([n2, v]) => v > 0 && !keep.includes(n2))) src.def = src.def.filter(([n2]) => n2 !== mine);
     }
     // Disciplines de l'histoire : « PASSIVE • -1 [Health] » (The Joining, The Feasting).
     for (const [id, name] of [['the_joining', 'The Joining'], ['the_feasting', 'The Feasting']]) if (arr(sel).some((s) => s && s.id === id)) put(name, { hp: -1 });
@@ -257,6 +277,7 @@
   const MELEE2 = (k, v) => [{ mode: 'tog', t: T('Attaque ') + k + ' : −' + v + T(' dégâts physiques subis'), eff: { reduce: v } }];
   const IGNORE = (w) => [{ mode: 'tog', t: w + T(' : ignore tous les dégâts physiques de l\'attaque'), eff: { reduce: 999 } }];
   const PLATE = [{ mode: 'tog', t: T('EXHAUST : −4 dégâts physiques subis'), eff: { reduce: 4 } }];
+  const SWIM = [{ mode: 'tog', t: T('Jeton Energy sur la carte : +2 Armure'), eff: { armor: 2 } }];
   const RESP = (w) => [{ mode: 'tog', t: w + T(' : RESISTANCE PHYSICAL DMG'), eff: { resPhys: true } }];
   const CLUB = DIE(T('violet'), 1, 7).map((e) => ({ ...e, t: T('Écart inférieur à votre Strength : ') + e.t }));
   const STAFF = (c, lo, hi) => [{ mode: 'amt', t: T('jetons Energy défaussés (2 au plus) : +1 Force chacun'), max: 2, per: { force: 1 } },
@@ -302,7 +323,15 @@
       'ancient fullplate': PLATE, 'angel plate': PLATE, "hater's plate": PLATE, 'plate of superiority': PLATE,
       'too many belts': [{ t: T('Si vous esquivez (Dodge) : −2 dégâts physiques subis'), eff: { reduce: 2, when: 'dodge' } }],
       'hidden piercings of protection': RESP('PER ENCOUNTER'), 'sylphia undergarment': RESP('EXHAUST'), 'hardcore core': RESP('EXHAUST'),
-      'apotropaic bracers': [{ t: T('PASSIVE : RESISTANCE MAGIC DMG'), eff: { resMagic: true } }]
+      'apotropaic bracers': [{ t: T('PASSIVE : RESISTANCE MAGIC DMG'), eff: { resMagic: true } }],
+      // Maillots de Hungry Tide : « While this card has an Energy token, Gain […] +2 Armor ».
+      'stay-hot trunks': SWIM, 'tachyon strand': SWIM, 'prince of waves partysuit': SWIM, 'tbs heartfire-kini': SWIM,
+      "naiad's girdle": SWIM.concat(MELEE2(T('de mêlée'), 2)),
+      // « For each Energy token on this card, Gain +2 HP and reduce your Total Armor Value by 1 » (Limit 2).
+      'animate breastplate': [{ mode: 'amt', max: 2, t: T('Jetons Energy sur la carte (0 à 2) : −1 Armure chacun'), per: { armor: -1 } }].concat(IGNORE('PER ENCOUNTER')),
+      'bodysuit of allurement': [{ mode: 'tog', t: T('Sur un terrain gênant (Hindering) : +1 Défense'), eff: { def: 1 } }],
+      'aftermarket core': [{ mode: 'amt', max: 7, t: T('EXHAUST : +X Défense (X = 2 + niveau de votre discipline la plus haute)'), per: { def: 1 } }],
+      'carapace defender': IGNORE('FLIP'), 'jeong heirloom zanbato': IGNORE('FLIP')
     }
   };
   const baseName = (s) => String(s || '').replace(/ \(côté retourné\)$/, '').trim().toLowerCase();
@@ -387,6 +416,11 @@
     if (arrows > arrowMax) out.push(T('Reliques ARROW : ') + arrows + T(' équipées, ') + arrowMax + T(' au plus') + (free === QUIVER ? ' (Quiver)' : T(' (2 avec Quiver)')));
     if (arms.length && free !== GARB) out.push(T('Une arme ne peut être équipée en relique qu\'avec Swashbuckler\'s Garb'));
     else if (arms.length > 1) out.push(T('Swashbuckler\'s Garb : une seule arme équipée en relique'));
+    // Hedonist's Potion Bag : les places en plus du sac ne prennent que POTION, ALCOHOL, DRUG ou TOBACCO.
+    if (hasRelic(d, HEDONIST)) {
+      const other = packLimit(d) - 3, okTag = (p) => !!(C[p.card] && C[p.card].tags.split(' • ').some((t) => ['POTION', 'ALCOHOL', 'DRUG', 'TOBACCO'].includes(t)));
+      if (d.pack.filter((p) => !okTag(p)).length > other) out.push(T("Hedonist's Potion Bag : les 3 places en plus du sac sont pour les objets POTION, ALCOHOL, DRUG ou TOBACCO"));
+    }
     if (free === GARB && arms.some((w) => C[w.card].hands !== 1)) out.push(T('Swashbuckler\'s Garb : seule une arme à 1 main peut être équipée en relique'));
     // L'emplacement en plus ne prend qu'une ARROW (Quiver) ou une arme (Swashbuckler's Garb).
     const fits = free === QUIVER ? arrows > 0 : free === GARB ? arms.length > 0 : false;
@@ -439,7 +473,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

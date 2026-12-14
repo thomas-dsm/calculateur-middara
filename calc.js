@@ -453,12 +453,14 @@
     if (barrier) used.push({ id: 'barrier', t: T('+ 1 Armure') });
     // Objets du personnage attaqué : réduction des dégâts physiques, Résistance ; 'dodge' = seulement s'il esquive.
     const items = (inp.items || []).filter((e) => e && (e.when !== 'dodge' || (inp.dodge !== null && inp.dodge !== undefined)));
+    // Armure et Défense en plus (jeton Energy des maillots de Hungry Tide, Bodysuit of Allurement en terrain gênant…).
+    const iArm = items.reduce((t, e) => t + n(e.armor), 0), iDef = items.reduce((t, e) => t + n(e.def), 0);
     const iRed = items.reduce((t, e) => t + n(e.reduce), 0), iResP = items.some((e) => e.resPhys), iResM = items.some((e) => e.resMagic);
     const cst = (a) => n(a.cost.shield) + n(a.cost.book) + n(a.cost.burst);
     const abs = (inp.abilities || []).filter((a) => a && EFF.includes(a.eff) && a.cost && cst(a) > 0);
     const base = {
-      roll: p.sum, rollBonus: n(inp.rollBonus) + dark + sitV, skull: p.skull, defense: inp.defense, dodgeShields: dodge,
-      armor: n(inp.armor) + barrier, physBonus: n(inp.physBonus), pierce: n(inp.pierce), magic: n(inp.magic), irreducible: n(inp.irr),
+      roll: p.sum, rollBonus: n(inp.rollBonus) + dark + sitV, skull: p.skull, defense: iDef ? n(inp.defense) + iDef : inp.defense, dodgeShields: dodge,
+      armor: Math.max(0, n(inp.armor) + barrier + iArm), physBonus: n(inp.physBonus), pierce: n(inp.pierce), magic: n(inp.magic), irreducible: n(inp.irr),
       reduce: n(inp.reduce) + iRed, resPhys: !!inp.resPhys || iResP, resMagic: !!inp.resMagic || iResM
     };
     const dealt = (r) => r.hit && (r.physical > 0 || r.magic > 0 || r.irreducible > 0);

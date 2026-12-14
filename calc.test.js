@@ -598,3 +598,11 @@ test("The Feasting : « FU: Deal a PURPLE of PHYSICAL DMG » ajoute le dé viole
   // Dé violet : 1 à 7.
   assert.equal(DISCIPLINES.find((d) => d.id === 'the_feasting').amt.max, 7);
 });
+
+test('Défense : un objet qui ajoute Armure ou Défense (jeton Energy, terrain) compte', () => {
+  const { enemyAttack } = require('./calc.js');
+  const base = { pool: W2, defense: 10, armor: 0 };
+  assert.equal(enemyAttack({ ...base, items: [{ name: 'Stay-Hot Trunks', armor: 2 }] }).atk.final, 1);
+  assert.equal(enemyAttack({ ...base, items: [{ name: 'Animate Breastplate', armor: -2 }], armor: 1 }).atk.final, 3);
+  assert.equal(enemyAttack({ ...base, items: [{ name: 'Bodysuit of Allurement', def: 4 }] }).atk.hit, false);
+});
