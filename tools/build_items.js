@@ -7,7 +7,10 @@ const SET = { mundane: ['mundane', 0], common: ['common', 0], uncommon: ['uncomm
   // V1.2 (tools/extract12.py) : accessoires sans rang, Rare, butin de monstres, objets cachés d'histoire, familiers.
   accessory: ['', 0, 'norank'], rare: ['rare', 0], loot: ['', 0, 'loot'], hidden: ['', 0, 'story'], familiar: ['', 0],
   // Promo KS 10 pack Resin Kits (Cross Promotion Pack, cartes 27-44 / 068) : rang, Unique et source carte par carte.
-  ksr: ['', 0] };
+  ksr: ['', 0],
+  // Autres extensions et promos : rang, Unique et source carte par carte ; images en planches (tools/build_sheets.py).
+  ks1: ['', 0], lup: ['', 0], ht: ['', 0], sh: ['', 0], tp: ['', 0], pb: ['', 0], csq: ['', 0] };
+const SHEETS = ['ks1', 'lup', 'ht', 'sh', 'tp', 'pb', 'csq'];
 const items = [];
 for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (!line.trim() || line.startsWith('#')) continue;
@@ -66,8 +69,10 @@ for (const line of fs.readFileSync(DATA, 'utf8').split(/\r?\n/)) {
   if (type === 'upgrade') it.kind = tags.split(' ')[0].toLowerCase();
   if (it.dice.some((c) => !c)) throw new Error('bad dice ' + id);
   items.push(it);
-  if (OUTIMG) fs.copyFileSync(path.join(CARDS, id + '.jpg'), path.join(OUTIMG, id + '.jpg'));
+  if (OUTIMG && !SHEETS.includes(set)) fs.copyFileSync(path.join(CARDS, id + '.jpg'), path.join(OUTIMG, id + '.jpg'));
 }
+// Planche : cards/x-<code>.jpg#<rang>-<nombre>, recadrée par index.html.
+for (const code of SHEETS) { const g = items.filter((i) => i.id.replace(/-\d+$/, '') === code); g.forEach((i, k) => { i.img = 'cards/x-' + code + '.jpg#' + k + '-' + g.length; }); }
 const js = '// Catalogue des cartes d\'objets de Middara (Acte 1, V1.2), relevé depuis les PDF de cartes.\n'
   + '// Rang : celui du PDF (Mundane, Common, Uncommon, Rare) ; les cartes Unique du PDF mixte sont classées par leurs dés et leur prix. Accessoires (src norank, catégorie « Sans rang »), Monster Loot, objets cachés et familiers : sans rang.\n'
   + '// Généré par tools/build_items.js : ne pas modifier à la main.\n'

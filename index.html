@@ -220,6 +220,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .zm svg{width:17px;height:17px}
 /* Loupe d'une carte Discipline : lire la carte avant de la choisir. */
 .cards .ctw .card{flex:1;padding-right:44px}
+.isheet{aspect-ratio:360/556;object-fit:cover}
+.zoom img.isheet{width:min(360px,100%);aspect-ratio:360/556;height:auto;object-fit:cover}
 .zoom img.dsheet{width:min(480px,100%);aspect-ratio:480/330;height:auto;object-fit:cover}
 .zm.dz{top:auto;bottom:7px;right:7px;width:30px;height:30px}
 .zm.dz svg{width:15px;height:15px}
@@ -474,8 +476,8 @@ main.full .resw{display:none}
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261214a"></script>
-<script src="i18n-en.js?v=20261214a"></script>
+<script src="i18n.js?v=20261214b"></script>
+<script src="i18n-en.js?v=20261214b"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -495,13 +497,13 @@ main.full .resw{display:none}
   }
 }
 </script>
-<script src="calc.js?v=20261214a"></script>
-<script src="items.js?v=20261214a"></script>
-<script src="adventurers.js?v=20261214a"></script>
-<script src="deck.js?v=20261214a"></script>
-<script src="enemies.js?v=20261214a"></script>
-<script src="foes.js?v=20261214a"></script>
-<script src="glossary.js?v=20261214a"></script>
+<script src="calc.js?v=20261214b"></script>
+<script src="items.js?v=20261214b"></script>
+<script src="adventurers.js?v=20261214b"></script>
+<script src="deck.js?v=20261214b"></script>
+<script src="enemies.js?v=20261214b"></script>
+<script src="foes.js?v=20261214b"></script>
+<script src="glossary.js?v=20261214b"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -629,6 +631,10 @@ main.full .resw{display:none}
   const kind = (d) => d.id === 'the_joining' ? T('Défense · passif') : !d.tab ? T('sans effet') : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
   // Loupe : lire une carte avant de la choisir. Une planche par école (cards/disc-<école>.jpg, tools/extract_disc.py) :
   // cartes de 480 x 330 empilées dans l'ordre de M.DISCIPLINES ; l'image agrandie est recadrée en CSS (object-position).
+  // Objets d'extension : une planche par extension (tools/build_sheets.py), img = cards/x-<code>.jpg#<rang>-<nombre>.
+  const SHEET_RE = /#(\d+)-(\d+)$/;
+  const sheetPos = (m) => '0 ' + (+m[2] > 1 ? (100 * +m[1]) / (+m[2] - 1) : 0) + '%';
+  const imgAt = (src) => { const m = String(src).match(SHEET_RE); return ' src="' + src + '"' + (m ? ' class="isheet" style="object-position:' + sheetPos(m) + '"' : ''); };
   const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
   const dzm = (d, cls) => '<button type="button" class="' + cls + '" data-zoomsrc="cards/disc-' + d.school + '.jpg" data-disc="' + d.id + '" data-zoomalt="' + d.name + T('" aria-label="Lire la carte ') + d.name + T('" title="Lire la carte">') + LOUPE + '</button>';
   function zoomDisc(b) {
@@ -639,7 +645,10 @@ main.full .resw{display:none}
     $('zoomOv').hidden = false; document.body.style.overflow = 'hidden';
   }
   // Les autres loupes (objets, ennemis) remettent l'image entière.
-  new MutationObserver(() => { const im = $('zoomImg'); if (!/cards\/disc-/.test(im.getAttribute('src') || '')) { im.classList.remove('dsheet'); im.style.objectPosition = ''; } }).observe($('zoomImg'), { attributes: true, attributeFilter: ['src'] });
+  new MutationObserver(() => { const im = $('zoomImg'), src = im.getAttribute('src') || '', sh = src.match(SHEET_RE);
+    im.classList.toggle('isheet', !!sh);
+    if (sh) im.style.objectPosition = sheetPos(sh);
+    else if (!/cards\/disc-/.test(src)) { im.classList.remove('dsheet'); im.style.objectPosition = ''; } }).observe($('zoomImg'), { attributes: true, attributeFilter: ['src'] });
   let school = null;
   try { school = localStorage.getItem(KEY + '-school'); } catch (e) {}
   if (!SCH[school]) school = 'subterfuge';
@@ -744,7 +753,7 @@ main.full .resw{display:none}
   // Cartes sans rang : butin de monstres (Monster Loot) et objets cachés d'histoire (Hidden Items).
   const SRCN = { norank: T('Sans rang'), loot: T('Monster Loot'), story: T('Histoire (objet caché)'), wandering: 'Wandering' };
   // Extensions et promos (champ exp des cartes) : filtre et mention sous la carte.
-  const EXPS = { ksr: 'KS Resin Kits', csq: 'The Cave Sickle Queen', pb: 'The Pit Boss' };
+  const EXPS = { ksr: 'KS Resin Kits', ks1: 'KS1 Promo Pack', lup: 'Lupercalia 2021', ht: 'Hungry Tide', sh: 'Shadow Harbinger', tp: 'Trail of a Princess', csq: 'The Cave Sickle Queen', pb: 'The Pit Boss' };
   const rankH = (c) => (c.tier ? TIERN[c.tier] + (c.unique ? T(' Unique') : '') : c.src ? SRCN[c.src] : '');
   const SYMI = { shield: IC.shield, burst: IC.burst, book: IC.book };
   const pickBtn = (slot, i, label) => '<button type="button" class="btn2" data-act="pick" data-slot="' + slot + '"' + (i === null ? '' : ' data-i="' + i + '"') + '>' + label + '</button>';
@@ -753,7 +762,7 @@ main.full .resw{display:none}
   function cardBox(id) {
     const c = ITD[id]; if (!c) return '';
     const stats = [c.cost && c.cost + T(' or'), c.hands && c.hands + T(' main') + (c.hands > 1 ? 's' : ''), c.range && T('portée ') + c.range, c.armor && T('Armure +') + c.armor, c.def && T('Défense +') + c.def, c.hp && T('PV +') + c.hp, c.mov && T('Mouvement +') + c.mov, c.ap && T('perce-armure ') + c.ap].filter(Boolean).join(' · ');
-    return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + T('" aria-label="Agrandir la carte ') + esc(c.name) + '"><img src="' + c.img + '" alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
+    return '<div class="cbox"><button type="button" class="thumb" data-zoom="' + c.id + T('" aria-label="Agrandir la carte ') + esc(c.name) + '"><img' + imgAt(c.img) + ' alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
       + '<small>' + (rankH(c) ? rankH(c) + ' · ' : '') + esc(c.tags || c.kind || '') + '</small>' + (stats ? '<small>' + stats + '</small>' : '')
       + (c.bars.length ? '<div class="bars">' + barH(c) + '</div>' : '') + T('<details><summary>Texte de la carte</summary><p>') + esc(c.text) + '</p></details></div></div>';
   }
@@ -910,7 +919,7 @@ main.full .resw{display:none}
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : c.src === 'wandering' ? 4 : 0);
     cards.sort((a, b) => order[a.tier] - order[b.tier] || so(a) - so(b) || a.unique - b.unique || a.cost - b.cost || a.name.localeCompare(b.name));
     const ctH = (c) => { const no = p.slot === 'weapons' && c.type === 'weapon' && cost(c) > room;
-      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img src="' + c.img + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + (c.exp && !p.kind ? ' · ' + EXPS[c.exp] : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
+      return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img' + imgAt(c.img) + ' alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + (c.exp && !p.kind ? ' · ' + EXPS[c.exp] : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
     // Améliorations : rangées par origine (jeu de base, puis chaque bounty).
     const EXPN = [['', T('Jeu de base')], ['csq', 'The Cave Sickle Queen'], ['pb', 'The Pit Boss']];
     $('ovGrid').innerHTML = (p.kind ? EXPN.map(([k, v]) => { const g = cards.filter((c) => (c.exp || '') === k); return g.length ? '<p class="ghead">' + v + '</p>' + g.map(ctH).join('') : ''; }).join('') : cards.map(ctH).join(''))

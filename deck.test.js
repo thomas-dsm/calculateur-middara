@@ -362,9 +362,9 @@ test('FINESSE « paired » : deux Flintlock, une seule passe en teal', () => {
 test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, familiers', () => {
   const ITEMS = require('./items.js'), C = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
   const count = (f) => ITEMS.filter(f).length;
-  assert.equal(count((i) => i.tier === 'rare' && !i.unique), 52);
-  assert.equal(count((i) => i.src === 'loot'), 25);
-  assert.equal(count((i) => i.src === 'story'), 30);
+  assert.equal(count((i) => i.tier === 'rare' && !i.unique && !i.exp), 52);
+  assert.equal(count((i) => i.src === 'loot' && !i.exp), 25);
+  assert.equal(count((i) => i.src === 'story' && !i.exp), 30);
   assert.equal(count((i) => i.type === 'familiar'), 4);
   assert.equal(count((i) => i.type === 'accessory' && !i.unique && i.src === 'norank' && !i.exp), 9);
   assert.ok(ITEMS.filter((i) => i.src === 'norank').every((i) => !i.tier && i.type === 'accessory'), 'accessoires V1.2 : sans rang');
@@ -376,7 +376,7 @@ test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, fam
   assert.equal(C['accessory-008'].hp, 4);
   assert.equal(C['rare-018'].atk, 'any');
   assert.deepEqual(C['loot-020'].bars[0], { cost: { shield: 4 }, gain: '+6 PHYSICAL DMG' });
-  for (const i of ITEMS) assert.ok(require('fs').existsSync(i.img), i.img);
+  for (const i of ITEMS) assert.ok(require('fs').existsSync(i.img.replace(/#.*/, '')), i.img);
 });
 
 test('anciens accessoires V1.1 : la fiche passe sur la carte V1.2', () => {
@@ -607,4 +607,18 @@ test('KS Resin : Minimalist Quiver (relique) agit comme Quiver pour les ARROW, 1
   assert.deepEqual(D.deckIssues(ok, [], DISCIPLINES, ITEMS), []);
   const both = D.sanitizeDeck({ accessory: D.cardToItem(card('Quiver'), 'accessory'), relics: [mq] });
   assert.match(D.deckIssues(both, [], DISCIPLINES, ITEMS).join(), /QUIVER/);
+});
+
+// Autres extensions et promos (relevé du 2026-12-14) : images en planches, cartes/x-<code>.jpg#<rang>-<nombre>.
+test('extensions : objets de KS1, Lupercalia, Hungry Tide, Shadow Harbinger, Trail of a Princess, Pit Boss, Cave Sickle Queen', () => {
+  const n = (e) => ITEMS.filter((i) => i.exp === e && i.type !== 'upgrade').length;
+  assert.deepEqual(['ks1', 'lup', 'ht', 'sh', 'tp', 'pb', 'csq'].map(n), [6, 17, 31, 9, 4, 17, 21]);
+  const ht = ITEMS.filter((i) => i.exp === 'ht');
+  assert.ok(ht.every((i, k) => i.img === 'cards/x-ht.jpg#' + k + '-31'));
+  // Pas de nom en double dans le catalogue, sauf les faces retournées et variantes nommées.
+  const names = ITEMS.filter((i) => i.type !== 'upgrade').map((i) => i.name);
+  const dup = names.filter((x, k) => names.indexOf(x) !== k);
+  assert.ok(dup.every((x) => ['Chipped Chitin'].includes(x) || ITEMS.filter((i) => i.name === x).every((i) => !i.exp)), dup.join());
+  const sb = card('Stay-Hot Trunks');
+  assert.deepEqual([sb.armor, sb.def, sb.hp, sb.mov], [0, 1, 6, 1]);
 });
