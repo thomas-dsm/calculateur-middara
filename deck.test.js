@@ -271,7 +271,7 @@ test('Organic Clothes : +1 PV par discipline', () => {
 
 const ADV = require('./adventurers.js');
 test('aventuriers de base : choisir Rook remplit la carte d\'aventurier', () => {
-  assert.deepEqual(ADV.map((a) => a.id), ['remi', 'nightingale', 'rook', 'zeke', 'aisling', 'padric', 'justice', 'damocles', 'echo', 'zafir', 'shayliss', 'remi-v11', 'nightingale-v11', 'rook-v11', 'zeke-v11']);
+  assert.deepEqual(ADV.map((a) => a.id), ['remi', 'nightingale', 'rook', 'zeke', 'aisling', 'padric', 'justice', 'damocles', 'echo', 'zafir', 'shayliss']);
   const d = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook')) });
   assert.equal(d.hero.adv, 'rook');
   assert.equal(d.hero.name, 'Rook Lars');
@@ -297,15 +297,14 @@ test('ancienne fiche sans compétences : tout à 0, SP à 0', () => {
   assert.equal(d.hero.sp, 0);
 });
 
-test('V1.2 et V1.1 : seule la Défense change (7 contre 9), et Rook V1.1 garde ses 4 consommables', () => {
-  for (const id of ['remi', 'nightingale', 'rook', 'zeke']) {
-    const a = ADV.find((x) => x.id === id), b = ADV.find((x) => x.id === id + '-v11');
-    assert.equal(a.ver, '1.2'); assert.equal(b.ver, '1.1');
-    assert.deepEqual([a.def, b.def], [7, 9]);
-    assert.deepEqual([a.hp, a.mov, a.sp, a.spMax, a.skills], [b.hp, b.mov, b.sp, b.spMax, b.skills]);
-  }
-  const r = D.sanitizeDeck({ hero: D.adventurerToHero(ADV.find((a) => a.id === 'rook-v11')) });
+test('V1.2 seulement : plus de carte V1.1 ; une ancienne fiche « rook-v11 » passe sur Rook V1.2 (Défense 7, 4 consommables)', () => {
+  assert.ok(ADV.every((a) => a.ver === '1.2' && !/-v11$/.test(a.id)));
+  for (const id of ['remi', 'nightingale', 'rook', 'zeke']) assert.equal(ADV.find((x) => x.id === id).def, 7);
+  assert.match(ADV.find((x) => x.id === 'zeke').ability[0][2], /did not roll a skull/);
+  const r = D.sanitizeDeck({ hero: { adv: 'rook-v11', name: 'Rook Lars', hp: 14, def: 9, mov: 6 } });
+  assert.equal(r.hero.adv, 'rook'); assert.equal(r.hero.def, 7);
   assert.equal(D.consumableLimit(r), 4);
+  assert.equal(D.sanitizeDeck({ hero: { adv: 'zeke-v11', def: 10 } }).hero.def, 10);
 });
 
 // Améliorations de Conviction et d'incantation : dans les bonus de la carte, modifiables sur l'objet.

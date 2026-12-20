@@ -35,10 +35,12 @@
   const convBase = (v) => (Array.isArray(v) ? v.filter((c) => COLORS.includes(c) && c !== 'black').slice(0, 4) : ['purple', 'purple']);
   const SKILLS = ['presence', 'lore', 'agility', 'perception', 'strength'];
   const skillsOf = (v) => { const o = obj(v); return Object.fromEntries(SKILLS.map((k) => [k, int(o[k], 20)])); };
+  // Ancienne fiche sur une carte d'aventurier V1.1 (« rook-v11 »...) : passe sur la carte V1.2, Défense 9 → 7.
+  const fromV11 = (h) => (/-v11$/.test(h.adv) ? { ...h, adv: h.adv.replace(/-v11$/, ''), def: h.def === 9 ? 7 : h.def } : h);
   const clean = {
     // cast : couleur du dé d'incantation imprimé sur la carte d'aventurier (p. 53), '' si aucun.
     // adv : id de l'aventurier de base (adventurers.js) ; sp / spMax : Stamina Recovery Bar (p. 25) ; skills : compétences.
-    hero: (o) => ({ adv: str(o.adv), sp: int(o.sp, 9), spMax: int(o.spMax, 9), skills: skillsOf(o.skills), name: str(o.name), hp: int(o.hp), def: int(o.def), mov: int(o.mov), cast: pick(o.cast, [''].concat(COLORS)), conv: convBase(o.conv), note: note(o.note) }),
+    hero: (o) => fromV11({ adv: str(o.adv), sp: int(o.sp, 9), spMax: int(o.spMax, 9), skills: skillsOf(o.skills), name: str(o.name), hp: int(o.hp), def: int(o.def), mov: int(o.mov), cast: pick(o.cast, [''].concat(COLORS)), conv: convBase(o.conv), note: note(o.note) }),
     armor: (o) => ({ ...item(o), bonus: bonusOf(o, { armor: o.armor, def: o.def }), upg: str(o.upg) }),
     core: (o) => ({ ...item(o), bonus: bonusOf(o, { def: o.def }), upg: str(o.upg) }),
     accessory: item,
@@ -61,7 +63,7 @@
   const CONS_MINUS = ['ksr-002', 'ksr-004', 'ksr-015'];
   const consMinus = (d) => [d.accessory].concat(arr(d.relics)).filter((o) => o && CONS_MINUS.includes(o.card)).length;
   // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
-  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook(-v11)?$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0) - consMinus(d);
+  const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0) - consMinus(d);
   // Byon Byon Bōto Keys : « You may Equip an additional Relic ». Companion Harness : « COMBO: COMPANION — You may equip
   // an additional Relic » (un compagnon nommé sur la fiche).
   const BYON = 'tp-004', HARNESS = 'pb-001', BAG_HOLDING = 'pb-012', HEDONIST = 'ksr-011', GARB_MINI = 'ksr-002', RINGS = 'ks1-004';

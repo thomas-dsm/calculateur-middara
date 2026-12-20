@@ -169,7 +169,6 @@ window.MiddaraEN = {
   "Chercher un nom, un tag, un mot du texte…": "Search a name, a tag, a word of the text…",
   "Choisir une amélioration": "Choose an upgrade",
   "Choisir : ": "Choose: ",
-  "V1.2 (actuelle)": "V1.2 (current)",
   "</span><small>Carte V": "</span><small>Card V",
   "</small><small>Capacité : ": "</small><small>Ability: ",
   "Tous": "All",

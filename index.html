@@ -962,7 +962,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   try { spoilOk = new Set(JSON.parse(localStorage.getItem(SPOIL_KEY) || '[]')); } catch (e) {}
   const saveSpoil = () => { try { localStorage.setItem(SPOIL_KEY, JSON.stringify([...spoilOk])); } catch (e) {} };
   function openPicker(p) {
-    picking = p; ovTier = p.adv ? '1.2' : 'all'; ovType = 'all'; $('ovQ').value = '';
+    picking = p; ovTier = 'all'; ovType = 'all'; $('ovQ').value = '';
     $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
     $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
@@ -974,9 +974,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const p = picking; if (!p) return;
     const q = $('ovQ').value.trim().toLowerCase();
     if (p.adv) {
-      // Version des cartes d'aventurier : V1.2 (actuelle) ou V1.1.
+      // Cartes d'aventurier V1.2 seulement : pas de filtre.
       $('ovType').innerHTML = '';
-      $('ovTier').innerHTML = [['1.2', T('V1.2 (actuelle)')], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
+      $('ovTier').innerHTML = '';
       // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
       const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
       const card = (a) => '<div class="ctw"><button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small>' + chap(a) + '<small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>' + zmB(a.img, a.name) + '</div>';
@@ -985,7 +985,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       // Initiales seules (« A. D. ») : on reconnaît son personnage sans voir le nom des autres.
       const ini = (a) => a.name.split(/\s+/).map((w) => w[0].toUpperCase() + '.').join(' ');
       const hidden = (a) => '<button type="button" class="ct adv spoil" data-reveal="' + a.id + T('" aria-label="Aventurier caché : toucher pour révéler">') + '<div class="hid">' + ini(a) + '</div>' + T('<span>Aventurier caché</span>') + chap(a) + T('<small>Spoiler : toucher pour révéler la carte</small></button>');
-      const vis = ADV.filter((a) => a.ver === ovTier), base = vis.filter((a) => !a.story), story = vis.filter((a) => a.story);
+      const vis = ADV, base = vis.filter((a) => !a.story), story = vis.filter((a) => a.story);
       const hit = (a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q);
       const shown = story.filter((a) => (spoilOk.has(a.id) ? hit(a) : !q || a.name.toLowerCase().includes(q)));
       const anyOpen = story.some((a) => spoilOk.has(a.id));
