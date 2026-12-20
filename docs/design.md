@@ -107,7 +107,10 @@ p. 92 « When making an Attack against a figure with Arcane, [shield], [book], a
 ### Chances avant le jet (Attaque, Sort, Défense)
 `odds` de calc.js : chaque dé tombe sur une de ses 6 faces, toutes aussi probables (faces p. 102). Le calcul reprend tous les réglages de l'onglet et rejoue le moteur sur chaque combinaison de faces : vos dés (et le dé noir d'esquive de la cible si une face d'esquive est choisie) pour l'attaque ; dé d'incantation, noir d'Empower et dés de Conviction de la cible pour le sort ; dés de l'ennemi et votre dé d'esquive pour la défense. Exact jusqu'à 4 096 combinaisons (6 dés), au-delà 4 096 tirages d'un hasard fixe (même résultat à chaque fois). Affiche : toucher / le sort passe, au moins 1 dégât, dégâts moyens, répartition des dégâts, et la chance de vaincre la cible quand le suivi des dégâts connaît ses PV.
 
+Le bloc se replie (▾ / ▸ devant son titre) ; replié, la ligne de chances de la barre du bas (téléphone) disparaît aussi. Le choix est gardé dans le navigateur (`middara-fold`), pour toutes les pages.
+
 ### Suivi des dégâts (simulation d'un tour)
+Repliable comme les chances.
 Dans le panneau de résultat d'Attaque et de Sort (la cible) et de Défense (vous). « Ajouter ce résultat » additionne les dégâts du calcul en cours ; annuler le dernier, remettre à zéro. PV de départ : ceux de l'ennemi choisi, ou ceux de la fiche pour vous, modifiables. Choisir un autre ennemi remet le suivi à zéro.
 - Seuils de la carte (`thresholds` de foes.js) : Gatekeeper « If the Gatekeeper has 20 or more Damage, it Gains +3 » (icône Armure, relevée dans la note de la carte). Dans l'onglet Attaque, l'Armure de la cible monte de 3 dès que le cumul atteint 20, et redescend si on annule. Les seuils « from a single source » (Damocles, Subjugated Oblation) ne sont pas des cumuls : non suivis.
 

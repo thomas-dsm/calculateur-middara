@@ -79,6 +79,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .sum li.tot{border-bottom:0;font-size:18px}
 .odds{margin:12px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
 .odds h3,.trk h3{margin:0 0 6px;font:700 15px Cinzel,serif;color:var(--red)}
+.fold{display:block;width:100%;min-height:36px;margin:-4px 0 0;padding:0;border:0;background:none;text-align:left;font:700 15px Cinzel,serif;color:var(--red);cursor:pointer}
+.fold::before{content:"▾ ";color:var(--gold)}
+.fold[aria-expanded=false]{margin-bottom:-4px}
+.fold[aria-expanded=false]::before{content:"▸ "}
 .odds .ob{display:flex;align-items:center;gap:8px;font-size:16px;margin:3px 0}
 .odds .ob span:first-child{flex:1;min-width:0}
 .odds .ob b{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -529,8 +533,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261220c"></script>
-<script src="i18n-en.js?v=20261220c"></script>
+<script src="i18n.js?v=20261220d"></script>
+<script src="i18n-en.js?v=20261220d"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -550,13 +554,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261220c"></script>
-<script src="items.js?v=20261220c"></script>
-<script src="adventurers.js?v=20261220c"></script>
-<script src="deck.js?v=20261220c"></script>
-<script src="enemies.js?v=20261220c"></script>
-<script src="foes.js?v=20261220c"></script>
-<script src="glossary.js?v=20261220c"></script>
+<script src="calc.js?v=20261220d"></script>
+<script src="items.js?v=20261220d"></script>
+<script src="adventurers.js?v=20261220d"></script>
+<script src="deck.js?v=20261220d"></script>
+<script src="enemies.js?v=20261220d"></script>
+<script src="foes.js?v=20261220d"></script>
+<script src="glossary.js?v=20261220d"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1599,16 +1603,27 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     return { big, cls, verdict, note, rows };
   }
 
+  // Blocs repliables du panneau de résultat (chances, suivi), gardés d'une visite à l'autre.
+  const FOLD_KEY = 'middara-fold';
+  let folded = new Set(); try { folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch (e) {}
+  const foldH = (k, title) => '<button type="button" class="fold" data-fold="' + k + '" aria-expanded="' + !folded.has(k) + '">' + title + '</button>';
+  $('res').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-fold]'); if (!b) return;
+    const k = b.dataset.fold; if (folded.has(k)) folded.delete(k); else folded.add(k);
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch (e) {}
+    update();
+  });
   // Chances avant le jet (calc.js odds) : toutes les faces possibles, chacune aussi probable.
   const pct = (x) => (x >= 0.995 && x < 1 ? '> 99' : x > 0 && x < 0.005 ? '< 1' : Math.round(x * 100)) + ' %';
   const dec = (x) => (Math.round(x * 10) / 10).toLocaleString(FR ? 'fr-FR' : 'en-US');
   function drawOdds(o, t, x) {
-    const box = $('odds'); box.hidden = !o; $('oddsMini').hidden = !o; if (!o) return;
+    const box = $('odds'); box.hidden = !o; $('oddsMini').hidden = !o || folded.has('odds'); if (!o) return;
+    if (folded.has('odds')) { box.innerHTML = foldH('odds', T('Chances avant le jet')); return; }
     // Téléphone : une ligne dans la barre du bas, le reste dans « Voir le détail ».
     $('oddsMini').innerHTML = esc(t[0]) + ' : <b>' + pct(o.pHit) + '</b> · ' + esc(t[2].toLowerCase()) + ' <b>' + dec(o.mean) + '</b>';
     const left = trkLeft(), keys = Object.keys(o.dist).map(Number), mx = Math.max(...keys, 1), top = Math.max(...keys.filter((k) => k > 0).map((k) => o.dist[k]), 0) || 1; // la barre « 0 dégât » plafonne : les autres restent lisibles
     const bar = (lab, p) => '<div class="ob"><span>' + lab + '</span><b>' + pct(p) + '</b></div><div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>';
-    box.innerHTML = '<h3>' + T('Chances avant le jet') + '</h3>' + bar(t[0], o.pHit) + bar(t[1], o.pDmg)
+    box.innerHTML = foldH('odds', T('Chances avant le jet')) + bar(t[0], o.pHit) + bar(t[1], o.pDmg)
       + '<div class="ob"><span>' + t[2] + '</span><b>' + dec(o.mean) + '</b></div>'
       + (left > 0 && pg.view !== 'def' ? bar(T('Vaincre la cible (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
       + (left > 0 && pg.view === 'def' ? bar(T('Vous êtes vaincu (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
@@ -1638,11 +1653,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
   function drawTrk(gain) {
     const box = $('trk'); box.hidden = !['atk', 'spl', 'def'].includes(pg.view); if (box.hidden) return;
+    if (folded.has('trk')) { box.innerHTML = foldH('trk', T('Suivi des dégâts')); return; }
     const me = pg.view === 'def', k = trkCur(), e = me ? null : trkFoe(), tot = trkSum(k), left = k.hp ? Math.max(0, k.hp - tot) : null;
     const who = me ? esc(pg.deck.hero.name || T('Vous')) : e ? esc(e.name) : T('La cible');
     const hpStep = '<span class="step"><button type="button" data-trk="hp" data-d="-1" aria-label="' + T('PV moins') + '">−</button><input id="trkHp" type="number" inputmode="numeric" min="0" value="' + k.hp + '" aria-label="' + T('PV de départ') + '"><button type="button" data-trk="hp" data-d="1" aria-label="' + T('PV plus') + '">+</button></span>';
     const ths = e ? FO.thresholds(e) : [];
-    box.innerHTML = '<h3>' + T('Suivi des dégâts') + '</h3>'
+    box.innerHTML = foldH('trk', T('Suivi des dégâts'))
       + '<p class="note" style="margin:0 0 6px;font-size:13px">' + (me ? T('Ajoutez chaque attaque ennemie du tour pour voir ce qu\'il vous reste.') : T('Ajoutez chaque attaque ou sort du tour : les dégâts s\'additionnent sur la cible.')) + '</p>'
       + '<div class="row2"><span>' + who + T(' · PV de départ') + '</span>' + hpStep + '</div>'
       + '<div class="row2"><span>' + T('Dégâts cumulés') + '</span><b>' + tot + (left !== null ? T(' · reste ') + left + T(' PV') : '') + '</b></div>'
