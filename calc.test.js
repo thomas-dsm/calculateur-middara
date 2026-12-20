@@ -692,3 +692,10 @@ test('Sort : castChoose = le meilleur des dés non noirs lancés', () => {
   assert.equal(r.spell.power, 6 + 7 + 3);
   assert.equal(r.cv.chosen, 1);
 });
+
+// Deux Otherworldly (arme à 2 mains) : chacun dépense ses 2 livres ; le dé d'incantation n'en montre que 2 au plus.
+test('Sort : deux Otherworldly → +1 Force seulement avec 2 livres', () => {
+  const M = require('./calc.js'), it = [{ name: 'Otherworldly', bookForce: 2 }, { name: 'Otherworldly', bookForce: 2 }];
+  const a = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 4 }], convPool: [], items: it }, []);
+  assert.equal(a.spell.power, 13); assert.equal(a.m.by.force.length, 1);
+});
