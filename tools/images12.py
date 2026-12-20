@@ -1,6 +1,5 @@
-# Remplace les images V1.1 (mundane, unique-mundane, upgrade 001-015) par la page V1.2 la plus proche.
+# Images des cartes mundane, unique-mundane et upgrade 001-015 : page des PDF V1.2 la plus proche de l'image actuelle.
 # Usage : py -3.12 -P tools/images12.py <dossier de sortie> [write]   (write = écrit aussi dans cards/)
-# Fait le 2026-12-20 : tools/extract.py lisait encore des PDF V1.1 pour ces trois jeux.
 # Choix : la page du PDF V1.2 la plus ressemblante à l'image actuelle (comparaison en niveaux de gris).
 import sys, io, json, re, pymupdf
 from PIL import Image, ImageChops, ImageStat

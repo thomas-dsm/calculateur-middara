@@ -26,21 +26,17 @@
   // Le Mouvement d'un objet peut être négatif (Ravishingly Disguised Core : −1).
   const sint = (v) => { const x = Math.trunc(Number(v)); return Number.isFinite(x) ? Math.min(99, Math.max(-99, x)) : 0; };
   const bonusOf = (o, extra) => { const b = obj(o.bonus), x = extra || {}; return { armor: int(b.armor) + int(x.armor), def: int(b.def) + int(x.def), hp: int(b.hp), mov: sint(b.mov), conv: upc(b.conv), cast: upc(b.cast) }; };
-  // Anciennes cartes d'accessoires (texte V1.1, rang Mundane) remplacées par le paquet Accessoires V1.2.
-  const ALIAS = { 'mundane-025': 'accessory-001', 'mundane-026': 'accessory-002', 'mundane-027': 'accessory-003' };
-  const cardId = (v) => { const s = str(v); return ALIAS[s] || s; };
+  const cardId = (v) => str(v);
   const item = (o) => ({ name: str(o.name), tier: pick(o.tier, TIERS), note: note(o.note), card: cardId(o.card), bonus: bonusOf(o) });
   const syms = (o) => { const y = obj(o); return { shield: int(y.shield), burst: int(y.burst), book: int(y.book) }; };
   // Dés de Conviction de la carte d'aventurier : « 2 PURPLE when making a Conviction Check » par défaut (p. 33).
   const convBase = (v) => (Array.isArray(v) ? v.filter((c) => COLORS.includes(c) && c !== 'black').slice(0, 4) : ['purple', 'purple']);
   const SKILLS = ['presence', 'lore', 'agility', 'perception', 'strength'];
   const skillsOf = (v) => { const o = obj(v); return Object.fromEntries(SKILLS.map((k) => [k, int(o[k], 20)])); };
-  // Ancienne fiche sur une carte d'aventurier V1.1 (« rook-v11 »...) : passe sur la carte V1.2, Défense 9 → 7.
-  const fromV11 = (h) => (/-v11$/.test(h.adv) ? { ...h, adv: h.adv.replace(/-v11$/, ''), def: h.def === 9 ? 7 : h.def } : h);
   const clean = {
     // cast : couleur du dé d'incantation imprimé sur la carte d'aventurier (p. 53), '' si aucun.
     // adv : id de l'aventurier de base (adventurers.js) ; sp / spMax : Stamina Recovery Bar (p. 25) ; skills : compétences.
-    hero: (o) => fromV11({ adv: str(o.adv), sp: int(o.sp, 9), spMax: int(o.spMax, 9), skills: skillsOf(o.skills), name: str(o.name), hp: int(o.hp), def: int(o.def), mov: int(o.mov), cast: pick(o.cast, [''].concat(COLORS)), conv: convBase(o.conv), note: note(o.note) }),
+    hero: (o) => ({ adv: str(o.adv), sp: int(o.sp, 9), spMax: int(o.spMax, 9), skills: skillsOf(o.skills), name: str(o.name), hp: int(o.hp), def: int(o.def), mov: int(o.mov), cast: pick(o.cast, [''].concat(COLORS)), conv: convBase(o.conv), note: note(o.note) }),
     armor: (o) => ({ ...item(o), bonus: bonusOf(o, { armor: o.armor, def: o.def }), upg: str(o.upg) }),
     core: (o) => ({ ...item(o), bonus: bonusOf(o, { def: o.def }), upg: str(o.upg) }),
     accessory: item,
@@ -132,6 +128,8 @@
   }
   // Famille d'une carte (tri du sélecteur) : 1er tag qui ne dit ni le rang, ni la matière, ni le maniement.
   const NOFAM = ['MONSTER LOOT', 'MATERIAL', 'DOUBLE', 'LIGHT', 'HEAVY', 'WANDERING', 'UNIQUE'];
+  // Tous les tags imprimés sur la carte (SPELLCRAFT • BLUNT • TOME → les trois), pour le filtre par tag.
+  const itemTags = (c) => String((c && c.tags) || '').split(' • ').map((t) => t.trim()).filter((t) => t && t !== '-');
   const itemFamily = (c) => String((c && c.tags) || '').split(' • ').map((t) => t.trim()).find((t) => t && !NOFAM.includes(t) && !/ ONLY$/.test(t)) || '';
   // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
   // catalog : disciplines (calc.js) pour connaître leur niveau (Hair Beads of Ebon Rule).
@@ -524,7 +522,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { passiveOf, itemFamily, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

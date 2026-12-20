@@ -988,6 +988,7 @@ window.MiddaraEN = {
   "Autres": "Others",
   "<span class=\"tyl\">Type</span>": "<span class=\"tyl\">Type</span>",
   "Tous les types": "All types",
+  "Autres tags": "Other tags",
   "Type d'objet": "Item type",
   "Chances avant le jet": "Odds before the roll",
   "Vaincre la cible (reste ": "Defeat the target (",

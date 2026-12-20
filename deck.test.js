@@ -297,14 +297,16 @@ test('ancienne fiche sans compétences : tout à 0, SP à 0', () => {
   assert.equal(d.hero.sp, 0);
 });
 
-test('V1.2 seulement : plus de carte V1.1 ; une ancienne fiche « rook-v11 » passe sur Rook V1.2 (Défense 7, 4 consommables)', () => {
-  assert.ok(ADV.every((a) => a.ver === '1.2' && !/-v11$/.test(a.id)));
+test('aventuriers de base : cartes V1.2 (Défense 7, Zeke relance sans crâne)', () => {
+  assert.ok(ADV.every((a) => a.ver === '1.2'));
   for (const id of ['remi', 'nightingale', 'rook', 'zeke']) assert.equal(ADV.find((x) => x.id === id).def, 7);
   assert.match(ADV.find((x) => x.id === 'zeke').ability[0][2], /did not roll a skull/);
-  const r = D.sanitizeDeck({ hero: { adv: 'rook-v11', name: 'Rook Lars', hp: 14, def: 9, mov: 6 } });
-  assert.equal(r.hero.adv, 'rook'); assert.equal(r.hero.def, 7);
-  assert.equal(D.consumableLimit(r), 4);
-  assert.equal(D.sanitizeDeck({ hero: { adv: 'zeke-v11', def: 10 } }).hero.def, 10);
+});
+
+test('tags d\'une carte : tous les tags imprimés, pour le filtre par tag', () => {
+  assert.deepEqual(D.itemTags({ tags: 'SPELLCRAFT • BLUNT • TOME' }), ['SPELLCRAFT', 'BLUNT', 'TOME']);
+  assert.deepEqual(D.itemTags({ tags: '-' }), []);
+  assert.equal(D.itemFamily({ tags: 'SPELLCRAFT • BLUNT • TOME' }), 'SPELLCRAFT');
 });
 
 // Améliorations de Conviction et d'incantation : dans les bonus de la carte, modifiables sur l'objet.
@@ -387,12 +389,6 @@ test('catalogue V1.2 : Rare, accessoires, butin de monstres, objets cachés, fam
   assert.equal(C['rare-018'].atk, 'any');
   assert.deepEqual(C['loot-020'].bars[0], { cost: { shield: 4 }, gain: '+6 PHYSICAL DMG' });
   for (const i of ITEMS) assert.ok(require('fs').existsSync(i.img.replace(/#.*/, '')), i.img);
-});
-
-test('anciens accessoires V1.1 : la fiche passe sur la carte V1.2', () => {
-  const d = D.sanitizeDeck({ accessory: { name: 'Cloak', card: 'mundane-026' }, pack: [{ name: 'Quiver', card: 'mundane-027' }] });
-  assert.equal(d.accessory.card, 'accessory-002');
-  assert.equal(d.pack[0].card, 'accessory-003');
 });
 
 test('familier tiré d\'une carte : ses icônes comptent (Animism +4 PV, Tatva +1 Mouvement)', () => {

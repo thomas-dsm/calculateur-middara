@@ -243,6 +243,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ovb .pages{flex-wrap:wrap;overflow:visible}
 #ovType:empty{display:none}
 #ovType .pg{min-height:36px;font-size:14px;padding:0 10px}
+#ovType .pg.tagmore{border:2px solid var(--gold);background:var(--panel);color:var(--ink)}
+#ovType .car{color:var(--gold)}
 .tyl{flex:none;align-self:center;font:700 13px Cinzel,serif;color:var(--red);margin-right:2px}
 .ovb .pg{min-height:40px}
 .cgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:2px 2px 8px}
@@ -955,14 +957,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 
   // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
-  let picking = null, ovTier = 'all', ovType = 'all';
+  let picking = null, ovTier = 'all', ovType = 'all', moreTags = false, lastExtra = [];
   // Aventuriers de l'histoire déjà révélés par le joueur (gardés dans le navigateur).
   const SPOIL_KEY = 'middara-spoil-adv';
   let spoilOk = new Set();
   try { spoilOk = new Set(JSON.parse(localStorage.getItem(SPOIL_KEY) || '[]')); } catch (e) {}
   const saveSpoil = () => { try { localStorage.setItem(SPOIL_KEY, JSON.stringify([...spoilOk])); } catch (e) {} };
   function openPicker(p) {
-    picking = p; ovTier = 'all'; ovType = 'all'; $('ovQ').value = '';
+    picking = p; ovTier = 'all'; ovType = 'all'; moreTags = false; $('ovQ').value = '';
     $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
     $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
@@ -1007,9 +1009,15 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const fam = (c) => (p.slot === 'pack' ? c.type : MD.itemFamily(c));
     const famN = (k) => (p.slot === 'pack' ? (Object.values(SLOT).find((x) => x[0] === k) || [0, k])[1] : k || T('Autres'));
     const fams = Object.entries(cards.reduce((o, c) => { const k = fam(c); o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => (!a[0]) - (!b[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
-    if (!fams.some(([k]) => k === ovType)) ovType = 'all';
-    $('ovType').innerHTML = p.kind || fams.length < 2 ? '' : T('<span class="tyl">Type</span>') + [['all', T('Tous les types')], ...fams.map(([k, n]) => [k, famN(k) + ' (' + n + ')'])].map(([k, v]) => '<button type="button" class="pg" data-type="' + esc(k) + '" aria-current="' + (ovType === k) + '">' + esc(v) + '</button>').join('');
-    if (ovType !== 'all') cards = cards.filter((c) => fam(c) === ovType);
+    // Autres tags de la carte (LIGHT, HEAVY, DOUBLE, TOME, LONG SWORD…) : un type filtre sur tous les tags, pas seulement le premier.
+    const tagsOf = (c) => (p.slot === 'pack' ? [] : MD.itemTags(c));
+    const extra = Object.entries(cards.reduce((o, c) => { for (const t of tagsOf(c)) if (!fams.some(([k]) => k === t)) o[t] = (o[t] || 0) + 1; return o; }, {})).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (!fams.some(([k]) => k === ovType) && !extra.some(([k]) => k === ovType)) ovType = 'all';
+    lastExtra = extra.map(([k]) => k); if (lastExtra.includes(ovType)) moreTags = true;
+    const pgB = ([k, v]) => '<button type="button" class="pg" data-type="' + esc(k) + '" aria-current="' + (ovType === k) + '">' + esc(v) + '</button>';
+    $('ovType').innerHTML = p.kind || fams.length + extra.length < 2 ? '' : T('<span class="tyl">Type</span>') + [['all', T('Tous les types')], ...fams.map(([k, n]) => [k, famN(k) + ' (' + (k ? cards.filter((c) => fam(c) === k || tagsOf(c).includes(k)).length : n) + ')'])].map(pgB).join('')
+      + (extra.length ? '<button type="button" class="pg tagmore" data-moretags aria-expanded="' + moreTags + '">' + T('Autres tags') + ' <span class="car">' + (moreTags ? '▾' : '▸') + '</span></button>' + (moreTags ? extra.map(([k, n]) => [k, k + ' (' + n + ')']).map(pgB).join('') : '') : '');
+    if (ovType !== 'all') cards = cards.filter((c) => fam(c) === ovType || tagsOf(c).includes(ovType));
     cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : ovTier.startsWith('x-') ? c.exp === ovTier.slice(2) : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : c.src === 'wandering' ? 4 : 0);
@@ -1025,7 +1033,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
   $('ovQ').addEventListener('input', drawPicker2);
   $('ovTier').addEventListener('click', (e) => { const b = e.target.closest('[data-tier]'); if (!b) return; ovTier = b.dataset.tier; drawPicker2(); });
-  $('ovType').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; ovType = b.dataset.type; drawPicker2(); });
+  $('ovType').addEventListener('click', (e) => { if (e.target.closest('[data-moretags]')) { moreTags = !moreTags; if (!moreTags && lastExtra.includes(ovType)) ovType = 'all'; drawPicker2(); return; } const b = e.target.closest('[data-type]'); if (!b) return; ovType = b.dataset.type; drawPicker2(); });
   $('ovX').addEventListener('click', closeOv);
   $('cardOv').addEventListener('click', (e) => { if (e.target === $('cardOv')) closeOv(); });
   $('zoomOv').addEventListener('click', () => { $('zoomOv').hidden = true; if ($('cardOv').hidden) document.body.style.overflow = ''; });

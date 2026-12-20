@@ -1,5 +1,4 @@
 // Aventuriers de base de Middara, relevés à la main depuis les cartes V1.2 (Adventurers 1p2).
-// L'application ne propose que la V1.2 (les cartes V1.1 ont été retirées le 2026-12-20).
 // sp : SP gagnés par tour (points rouges) ; spMax : total des points (« Stamina Recovery Bar », p. 25).
 // conv / cast : dés de Conviction et d'incantation imprimés sur la carte (p. 33).
 (function (root) {
