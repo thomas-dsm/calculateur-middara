@@ -301,10 +301,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct.foe img{aspect-ratio:1248/1048}
 .ct.foe[aria-pressed=true]{border:2px solid var(--gold)}
 .foesel{margin-left:0;max-width:100%}
-.link .foepick{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;max-width:100%}
-.foepick .sel{margin-left:0;min-width:0}
-.foepick .foelv{flex:0 1 150px}
-.foepick .foesel{flex:1 1 180px}
+.foepickb{flex:none}
+.pfgrid{overflow:auto;min-height:0}
+#foeOv .foecats{flex-wrap:wrap !important;overflow:visible;margin:0}
+#pfLvl .pg{min-height:38px;font-size:15px}
+.thm{flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-top:4px;border:2px solid var(--gold);border-radius:22px;background:var(--panel);color:var(--gold);cursor:pointer;padding:0 10px}
+.thm svg{width:20px;height:20px;fill:currentColor}
+.hbtns{flex:none;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.hbtns .langs{order:-1}
 .foeinfo{display:block;font-size:13px;color:var(--soft)}
 .foeinfo b{color:var(--ink)}
 .link .foechosen{display:flex;gap:8px;align-items:flex-start;margin-top:4px;flex:none;font-size:13px}
@@ -371,7 +375,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
 </head>
 <body>
 <header>
-  <div class="hrow"><h1>Calculateur Middara</h1><div class="langs" id="lang" role="group" aria-label="Langue · Language"><button type="button" data-l="fr" lang="fr" aria-pressed="true"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>FR</button><button type="button" data-l="en" lang="en" aria-pressed="false"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>EN</button></div></div>
+  <div class="hrow"><h1>Calculateur Middara</h1><div class="hbtns"><button type="button" class="thm" id="thm" aria-label="Mode clair ou sombre" title="Mode clair ou sombre"></button><div class="langs" id="lang" role="group" aria-label="Langue · Language"><button type="button" data-l="fr" lang="fr" aria-pressed="true"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>FR</button><button type="button" data-l="en" lang="en" aria-pressed="false"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#ukc)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg>EN</button></div></div></div>
   <p class="sub">Une page par personnage ou par attaque : chacune garde ses dés et ses réglages.</p>
   <div class="pages" id="pages" aria-label="Pages de calcul"></div>
   <div class="pedit"><label for="pname">Nom de la page</label><input id="pname" maxlength="30" autocomplete="off"><button type="button" id="pdel" class="x">Supprimer</button></div>
@@ -405,7 +409,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div id="ifxAtk"></div>
       </fieldset>
       <fieldset><legend>Cible</legend>
-        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><span class="foepick"><select class="sel foelv" id="foeLvA" data-k="A" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelA" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi"></select></span></div>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><button type="button" class="btn2 foepickb" data-foepick="A" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi">Choisir l'ennemi</button></div>
         <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
@@ -433,7 +437,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div id="ifxSpl"></div>
       </fieldset>
       <fieldset><legend>Cible</legend>
-        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><span class="foepick"><select class="sel foelv" id="foeLvS" data-k="S" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelS" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi"></select></span></div>
+        <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoS"></small></span><button type="button" class="btn2 foepickb" data-foepick="S" aria-label="Prendre les dés de Conviction et la Résistance magique d'un ennemi">Choisir l'ennemi</button></div>
         <div class="pool" id="convPool"></div>
         <div class="add" id="addConv" data-p="convPool"><span>Dés de Conviction de la cible : touchez leur couleur, puis la face</span></div>
         <div class="tally" id="convTally"></div>
@@ -447,7 +451,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     </section>
     <section class="view" id="v-def" hidden>
       <fieldset><legend>Ennemi qui attaque</legend>
-        <div class="link"><span>Attaquant : un ennemi<small class="foeinfo" id="foeInfoD"></small></span><span class="foepick"><select class="sel foelv" id="foeLvD" data-k="D" aria-label="Niveau de l'ennemi (d'abord)"></select><select class="sel foesel" id="foeSelD" aria-label="Prendre les dés de combat et les symboles d'un ennemi"></select></span></div>
+        <div class="link"><span>Attaquant : un ennemi<small class="foeinfo" id="foeInfoD"></small></span><button type="button" class="btn2 foepickb" data-foepick="D" aria-label="Prendre les dés de combat et les symboles d'un ennemi">Choisir l'ennemi</button></div>
         <div class="pool" id="defPool"></div>
         <div class="add" id="addDef" data-p="defPool"><span>Dés de combat de l'ennemi : touchez leur couleur, puis la face obtenue</span></div>
         <div class="tally" id="defTally"></div>
@@ -540,9 +544,16 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="pages" id="ovType" aria-label="Type d'objet"></div>
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
+<div class="ov" id="foeOv" hidden role="dialog" aria-modal="true" aria-labelledby="foeOvT"><div class="ovb">
+  <div class="ovh"><h2 id="foeOvT">Choisir l'ennemi</h2><button type="button" class="x" id="foeOvX">Fermer</button></div>
+  <div class="pages foecats" id="pfCats" aria-label="Catégorie d'ennemis"></div>
+  <div class="pages foecats" id="pfLvl" aria-label="Niveau de butin"></div>
+  <input class="tx" id="pfQ" placeholder="Chercher un nom, un type, un mot-clé…" aria-label="Chercher un ennemi" autocomplete="off">
+  <div id="pfGrid" class="pfgrid"></div>
+</div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261220g"></script>
-<script src="i18n-en.js?v=20261220g"></script>
+<script src="i18n.js?v=20261220h"></script>
+<script src="i18n-en.js?v=20261220h"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -562,13 +573,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261220g"></script>
-<script src="items.js?v=20261220g"></script>
-<script src="adventurers.js?v=20261220g"></script>
-<script src="deck.js?v=20261220g"></script>
-<script src="enemies.js?v=20261220g"></script>
-<script src="foes.js?v=20261220g"></script>
-<script src="glossary.js?v=20261220g"></script>
+<script src="calc.js?v=20261220h"></script>
+<script src="items.js?v=20261220h"></script>
+<script src="adventurers.js?v=20261220h"></script>
+<script src="deck.js?v=20261220h"></script>
+<script src="enemies.js?v=20261220h"></script>
+<script src="foes.js?v=20261220h"></script>
+<script src="glossary.js?v=20261220h"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1204,23 +1215,6 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       : T('Défense ') + (t.defense ?? '?') + T(' · Armure ') + (t.armor ?? '?') + (t.resPhys ? T(' · Résistance physique') : '') + (t.resMagic ? T(' · Résistance magique') : '');
     return foeShot(e, T('Choisi : <b>') + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
-  // Sélecteur d'ennemi en deux temps : d'abord le niveau de butin, puis les ennemis de ce niveau, groupés par catégorie.
-  // « Sans niveau » a la valeur « - » (la valeur vide sert à « Niveau… »). Le niveau choisi est gardé par onglet.
-  const lvKey = (v) => (v === '-' ? '' : v);
-  const lvOpts = (cur) => T('<option value="">Niveau…</option>') + FO.byLevel(EN).map(([l]) => '<option value="' + (l || '-') + '"' + ((l || '-') === cur ? ' selected' : '') + '>' + esc(Object.fromEntries(FO.LEVELS)[l]) + '</option>').join('');
-  const foeOpts = (lv) => (lv ? T('<option value="">Choisir l\'ennemi…</option>') + FO.CATS.map(([k, n]) => { const list = EN.filter((e) => e.cat === k && (e.loot || '') === lvKey(lv)); return list.length ? '<optgroup label="' + n + '">' + list.map((e) => '<option value="' + e.id + '">' + esc(FO.label(e)) + '</option>').join('') + '</optgroup>' : ''; }).join('')
-    : T('<option value="">Choisir d\'abord le niveau</option>'));
-  const foeLv = {};
-  for (const k of ['A', 'S', 'D']) {
-    try { foeLv[k] = localStorage.getItem(KEY + '-foelv' + k) || ''; } catch (e) { foeLv[k] = ''; }
-    if (foeLv[k] && !FO.byLevel(EN).some(([l]) => (l || '-') === foeLv[k])) foeLv[k] = '';
-    const fillFoes = () => { $('foeSel' + k).innerHTML = foeOpts(foeLv[k]); $('foeSel' + k).disabled = !foeLv[k]; };
-    $('foeLv' + k).innerHTML = lvOpts(foeLv[k]); fillFoes();
-    $('foeLv' + k).addEventListener('change', () => {
-      foeLv[k] = $('foeLv' + k).value; fillFoes();
-      try { localStorage.setItem(KEY + '-foelv' + k, foeLv[k]); } catch (e) {}
-    });
-  }
   // Cible d'une attaque : Défense, Armure, Résistances sans condition (p. 93). Une valeur étoile laisse le champ tel quel.
   function foeToAtk(id) {
     const e = END[id]; if (!e) return; const t = FO.target(e);
@@ -1249,9 +1243,6 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     return foeShot(e, T('Choisi : <b>') + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + T(' · dés <span class="dsqs">') + dsqs(FO.parseDice(e.dice)) + '</span>'
       + (e.notes ? T('<br>Notes : ') + FO.rich(T(e.notes), (c) => (c === '*' ? '*' : dsq(c))) : '') + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
   }
-  $('foeSelD').addEventListener('change', () => { foeToDef($('foeSelD').value); $('foeSelD').value = ''; });
-  $('foeSelA').addEventListener('change', () => { foeToAtk($('foeSelA').value); $('foeSelA').value = ''; });
-  $('foeSelS').addEventListener('change', () => { foeToSpl($('foeSelS').value); $('foeSelS').value = ''; });
   for (const k of ['A', 'S', 'D']) $('foeInfo' + k).addEventListener('click', (ev) => {
     const z = ev.target.closest('[data-zoomsrc]'); if (!z) return;
     $('zoomImg').src = z.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden';
@@ -1267,7 +1258,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       return '<span class="bar1">' + ic + (m[2] ? ' ' + esc(m[2]) : '') + '</span>'; }).join('') + '</span>';
   }
   const LVN = Object.fromEntries(FO.LEVELS);
-  const foeCard = (e) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (pg.foe === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + T('</small><small>PV ') + stv(e.hp) + T(' · Déf ') + stv(e.def) + T(' · Arm ') + stv(e.armor) + '</small></button>';
+  const foeCard = (e, cur = pg.foe) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (cur === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + T('</small><small>PV ') + stv(e.hp) + T(' · Déf ') + stv(e.def) + T(' · Arm ') + stv(e.armor) + '</small></button>';
   let lastQ = '';
   function drawFoes() {
     // Garde les groupes ouverts à la main (pas ceux ouverts par une recherche).
@@ -1281,7 +1272,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     // Cartes groupées par niveau de butin (Mundane → Rare), un titre par niveau.
     const groups = FO.byLevel(FO.filter(EN, foeCat, q, foeLvl));
     // Un groupe repliable par niveau, replié au départ ; ouvert pendant une recherche. Les groupes ouverts restent ouverts.
-    $('foeGrid').innerHTML = groups.map(([k, l]) => { const key = foeCat + '|' + k; return '<details class="fgrp" data-grp="' + key + '"' + (q.trim() || openGrp.has(key) ? ' open' : '') + '><summary>' + LVN[k] + ' <small>' + l.length + T(' carte') + (l.length > 1 ? 's' : '') + '</small></summary><div class="cgrid foes">' + l.map(foeCard).join('') + '</div></details>'; }).join('')
+    $('foeGrid').innerHTML = groups.map(([k, l]) => { const key = foeCat + '|' + k; return '<details class="fgrp" data-grp="' + key + '"' + (q.trim() || openGrp.has(key) ? ' open' : '') + '><summary>' + LVN[k] + ' <small>' + l.length + T(' carte') + (l.length > 1 ? 's' : '') + '</small></summary><div class="cgrid foes">' + l.map((x) => foeCard(x)).join('') + '</div></details>'; }).join('')
       || T('<p class="note">Aucune carte ne correspond.</p>');
     const e = END[pg.foe];
     $('foeBox').hidden = !e;
@@ -1328,6 +1319,49 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     if (e.target.closest('#foeSpl')) { foeToSpl(pg.foe); show('spl'); window.scrollTo(0, 0); }
     if (e.target.closest('#foeDef')) { foeToDef(pg.foe); show('def'); window.scrollTo(0, 0); }
   });
+
+  // Choix de la cible (Attaque, Sort) ou de l'attaquant (Défense) : la même grille que l'onglet Ennemis, dans une fenêtre.
+  const PFK = { A: 'foeA', S: 'foeS', D: 'dFoe' }, PFDO = { A: foeToAtk, S: foeToSpl, D: foeToDef };
+  let pfK = null, pfCat = foeCat, pfLvl = 'all';
+  const pfOpen = new Set();
+  function drawPf() {
+    const q = $('pfQ').value, cur = pg[PFK[pfK]];
+    if (!q.trim()) for (const d of $('pfGrid').querySelectorAll('details[data-grp]')) { if (d.open) pfOpen.add(d.dataset.grp); else pfOpen.delete(d.dataset.grp); }
+    $('pfCats').innerHTML = FO.CATS.concat([['all', T('Toutes')]]).map(([k, n]) => '<button type="button" class="pg" data-fcat="' + k + '" aria-current="' + (pfCat === k) + '">' + n + ' <small>' + (k === 'all' ? EN.length : EN.filter((e) => e.cat === k).length) + '</small></button>').join('');
+    const lv = [['all', T('Tous niveaux')]].concat(FO.byLevel(FO.filter(EN, pfCat, '')).map(([k]) => [k, LVN[k]]));
+    if (!lv.some(([k]) => k === pfLvl)) pfLvl = 'all';
+    $('pfLvl').innerHTML = lv.map(([k, n]) => '<button type="button" class="pg" data-flvl="' + k + '" aria-current="' + (pfLvl === k) + '">' + n + '</button>').join('');
+    $('pfGrid').innerHTML = FO.byLevel(FO.filter(EN, pfCat, q, pfLvl)).map(([k, l]) => { const key = pfCat + '|' + k; return '<details class="fgrp" data-grp="' + key + '"' + (q.trim() || pfOpen.has(key) || l.some((e) => e.id === cur) ? ' open' : '') + '><summary>' + LVN[k] + ' <small>' + l.length + T(' carte') + (l.length > 1 ? 's' : '') + '</small></summary><div class="cgrid foes">' + l.map((e) => foeCard(e, cur)).join('') + '</div></details>'; }).join('')
+      || T('<p class="note">Aucune carte ne correspond.</p>');
+  }
+  function openPf(k) {
+    pfK = k; const cur = END[pg[PFK[k]]]; if (cur) pfCat = cur.cat;
+    $('foeOvT').textContent = k === 'D' ? T('Choisir l\'ennemi qui attaque') : T('Choisir l\'ennemi ciblé');
+    $('pfGrid').innerHTML = ''; drawPf(); $('foeOv').hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function closePf() { $('foeOv').hidden = true; if ($('zoomOv').hidden) document.body.style.overflow = ''; pfK = null; }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-foepick]'); if (b) openPf(b.dataset.foepick); });
+  $('foeOvX').addEventListener('click', closePf);
+  $('foeOv').addEventListener('click', (e) => { if (e.target === $('foeOv')) closePf(); });
+  $('pfQ').addEventListener('input', drawPf);
+  $('pfCats').addEventListener('click', (e) => { const b = e.target.closest('[data-fcat]'); if (!b) return; pfCat = b.dataset.fcat; drawPf(); });
+  $('pfLvl').addEventListener('click', (e) => { const b = e.target.closest('[data-flvl]'); if (!b) return; pfLvl = b.dataset.flvl; drawPf(); });
+  $('pfGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-foe]'); if (!b || !pfK) return; const k = pfK; closePf(); PFDO[k](b.dataset.foe); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('foeOv').hidden && $('zoomOv').hidden) closePf(); });
+
+  // Mode clair / sombre : suit le système au départ, puis le choix est gardé.
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 2.8l2.8 2.8-1.4 1.4-2.8-2.8zM17 17l2.8 2.8-1.4 1.4-2.8-2.8zM2.8 19.8l2.8-2.8 1.4 1.4-2.8 2.8zM17 7l2.8-2.8 1.4 1.4L18.4 8.4z"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg>';
+  const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  function drawThm() {
+    const d = isDark(); $('thm').innerHTML = d ? SUN : MOON;
+    const lb = d ? T('Passer en mode clair') : T('Passer en mode sombre'); $('thm').title = lb; $('thm').setAttribute('aria-label', lb);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#22150e' : '#f3e6c9';
+  }
+  try { const th = localStorage.getItem(KEY + '-theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}
+  $('thm').addEventListener('click', () => { const th = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = th; try { localStorage.setItem(KEY + '-theme', th); } catch (e) {} drawThm(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawThm);
+  drawThm();
 
   // ---- Liens du deck avec les onglets Attaque et Sort ----
   function drawLinks() {
