@@ -348,6 +348,10 @@
       'wand of the depths (côté relique)': [{ combo: ['SPELLCRAFT'], mode: 'tog', t: T('COMBO SPELLCRAFT, PER ENCOUNTER, cible dans l\'eau (Water) : +1 Force'), eff: { force: 1 } }],
       'sea witch fetish': FORCE1(T('Vous êtes dans l\'eau (Water) : +1 Force')),
       'codex of moonless tides': FORCE1(T('Cible dans l\'eau (Water) : +1 Force')),
+      // Wand of Coiled Fragments : « roll your Casting die and both of your Conviction dice and choose 1 to use » ;
+      // côté arme : COMBO WAND (un autre objet WAND), côté relique : PER ENCOUNTER sans COMBO.
+      'wand of coiled fragments': [{ combo: ['WAND'], mode: 'tog', t: T('COMBO WAND, EXHAUST : lancez aussi vos 2 dés de Conviction, le meilleur des 3 sert de dé d\'incantation'), eff: { castChoose: true } }],
+      'wand of coiled fragments (côté relique)': [{ mode: 'tog', t: T('PER ENCOUNTER : lancez aussi vos 2 dés de Conviction, le meilleur des 3 sert de dé d\'incantation'), eff: { castChoose: true } }],
       // Otherworldly : « you may spend 2 books on your Casting Die to Gain +1 Force » ; compté tout seul sur la face du dé.
       otherworldly: [{ t: T('Amélioration : 📖📖 sur le dé d\'incantation → +1 Force'), eff: { bookForce: 2 } }]
     },

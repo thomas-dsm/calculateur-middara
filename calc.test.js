@@ -679,3 +679,16 @@ test('Sort : bookForce = +1 Force si le dé d\'incantation montre 2 livres', () 
   const c = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 0 }, { c: 'black', f: 4 }], convPool: [], items: it }, []);
   assert.equal(c.spell.power, 6 + 1 + 4);
 });
+
+// Wand of Coiled Fragments : « When determining the Force of a Spell, roll your Casting die and both of your Conviction
+// dice and choose 1 to use ».
+test('Sort : castChoose = le meilleur des dés non noirs lancés', () => {
+  const M = require('./calc.js');
+  const pool = [{ c: 'purple', f: 0 }, { c: 'white', f: 5 }, { c: 'teal', f: 1 }, { c: 'black', f: 1 }];
+  assert.equal(M.castValue(pool).best, 1);
+  const cv = M.castValue(pool, true);
+  assert.equal(cv.best, 7); assert.equal(cv.extra, 0); assert.equal(cv.books, 3);
+  const r = M.spellWithDisciplines({ force: 6, castPool: pool, convPool: [], items: [{ name: 'Wand of Coiled Fragments', castChoose: true }] }, []);
+  assert.equal(r.spell.power, 6 + 7 + 3);
+  assert.equal(r.cv.chosen, 1);
+});

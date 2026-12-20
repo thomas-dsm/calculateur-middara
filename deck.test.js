@@ -766,3 +766,13 @@ test('Sort : Imbued, Runa\'s Poppet, Wand of the Depths et Otherworldly ajoutent
   const ow = D.itemEffects(o, ITEMS, [], 'spl').find((e) => e.card === 'Otherworldly');
   assert.deepEqual(D.itemEffect(ow), { name: 'Otherworldly', bookForce: 2 });
 });
+
+test('Sort : Wand of Coiled Fragments (COMBO WAND côté arme, sans COMBO côté relique)', () => {
+  const wcf = D.cardToItem(card('Wand of Coiled Fragments'), 'weapons');
+  const alone = D.itemEffects(D.sanitizeDeck({ weapons: [wcf] }), ITEMS, [], 'spl').find((e) => e.card === 'Wand of Coiled Fragments');
+  assert.equal(alone.ok, false);
+  const two = D.itemEffects(D.sanitizeDeck({ weapons: [wcf, D.cardToItem(card('Wand of the Depths'), 'weapons')] }), ITEMS, [], 'spl').find((e) => e.card === 'Wand of Coiled Fragments');
+  assert.equal(two.ok, true); assert.deepEqual(D.itemEffect(two, true), { name: 'Wand of Coiled Fragments', castChoose: true });
+  const rel = D.itemEffects(D.sanitizeDeck({ relics: [D.cardToItem(ITEMS.find((i) => i.id === 'uncommon-049'), 'relics')] }), ITEMS, [], 'spl');
+  assert.equal(rel.length, 1); assert.equal(rel[0].ok, true);
+});

@@ -88,8 +88,10 @@
   // (l'amélioration remplace le dé, elle ne s'ajoute pas), plus le dé noir si le sort est Empower.
   // best = chiffre du dé d'incantation (le premier dé non noir), books = livres du dé noir (+1 Force chacun),
   // extra = dés non noirs en trop (à signaler au joueur, ils ne comptent pas).
-  function castValue(pool) {
-    let best = 0, skull = false, books = 0, dice = 0;
+  // choose (Wand of Coiled Fragments) : « roll your Casting die and both of your Conviction dice and choose 1 to use » :
+  // on garde le plus haut des dés non noirs ; chosen = sa place parmi eux (0 = le dé d'incantation).
+  function castValue(pool, choose) {
+    let best = 0, skull = false, books = 0, dice = 0, chosen = 0;
     for (const d of pool || []) {
       if (d && d.c === 'black') {
         const face = FACES.black[d.f];
@@ -101,9 +103,10 @@
       if (!FACES[d && d.c]) continue;
       dice++;
       const face = FACES[d.c][d.f];
-      if (dice === 1 && face) best = face.v;
+      if (choose ? face && (dice === 1 || face.v > best) : dice === 1 && face) { best = face.v; chosen = dice - 1; }
     }
-    return { best, skull, books: skull ? 0 : books, extra: Math.max(0, dice - 1) };
+    const r = { best, skull, books: skull ? 0 : books, extra: choose ? 0 : Math.max(0, dice - 1) };
+    return choose ? { ...r, chosen } : r;
   }
 
 
@@ -410,7 +413,7 @@
   }
 
   function spellWithDisciplines(inp, sel) {
-    const cv = castValue(inp.castPool);
+    const cv = castValue(inp.castPool, (inp.items || []).some((e) => e && e.castChoose));
     const convRoll = readPool(inp.convPool).sum;
     const m0 = disciplineMods(sel, 'spl', { castBest: cv.best });
     const force = m0.spell ? 6 : n(inp.force);
@@ -420,7 +423,7 @@
     // the effect of the Spell » : il touche même si le sort échoue. Résistance magique : moitié, arrondi au-dessus
     // (p. 93), sauf sous Wilt (« your RESISTANCES are ignored »).
     let staff = null;
-    const cd = (inp.castPool || []).find((d) => d && d.c !== 'black' && FACES[d.c]), cf = cd && FACES[cd.c][cd.f];
+    const cd = (inp.castPool || []).filter((d) => d && d.c !== 'black' && FACES[d.c])[cv.chosen || 0], cf = cd && FACES[cd.c][cd.f];
     const castBooks = cf && !cv.skull ? cf.book : 0;
     for (const e of inp.items || []) {
       if (!e) continue;

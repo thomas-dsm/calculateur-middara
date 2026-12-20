@@ -1046,5 +1046,9 @@ window.MiddaraEN = {
   "COMBO SPELLCRAFT, PER ENCOUNTER, cible dans l'eau (Water) : +1 Force": "COMBO SPELLCRAFT, PER ENCOUNTER, target in Water: +1 Force",
   "Vous êtes dans l'eau (Water) : +1 Force": "You are in Water: +1 Force",
   "Cible dans l'eau (Water) : +1 Force": "Target in Water: +1 Force",
-  "Amélioration : 📖📖 sur le dé d'incantation → +1 Force": "Upgrade: 📖📖 on the Casting die → +1 Force"
+  "Amélioration : 📖📖 sur le dé d'incantation → +1 Force": "Upgrade: 📖📖 on the Casting die → +1 Force",
+  " · votre Conviction (Wand)": " · your Conviction (Wand)",
+  " (le meilleur des dés, Wand of Coiled Fragments)": " (best of the dice, Wand of Coiled Fragments)",
+  "COMBO WAND, EXHAUST : lancez aussi vos 2 dés de Conviction, le meilleur des 3 sert de dé d'incantation": "COMBO WAND, EXHAUST: also roll your 2 Conviction dice, the best of the 3 is your Casting die",
+  "PER ENCOUNTER : lancez aussi vos 2 dés de Conviction, le meilleur des 3 sert de dé d'incantation": "PER ENCOUNTER: also roll your 2 Conviction dice, the best of the 3 is your Casting die"
 };
