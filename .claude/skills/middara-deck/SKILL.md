@@ -1,6 +1,6 @@
 ---
 name: middara-deck
-description: Onglet Deck du calculateur Middara (deck.js, items.js, adventurers.js, partie Deck d'index.html) : fiche de personnage, aventuriers V1.2/V1.1, catalogue des 183 cartes d'objets avec images, bonus de stats des objets et de leurs passifs, mains et Gigas Grip, dés de Conviction et d'incantation, récapitulatif, export/import JSON, boutons « Calculer une attaque / un sort ». Utiliser dès qu'on ajoute ou corrige une carte d'objet ou un aventurier, qu'on relit un PDF de cartes, ou qu'on touche au Deck.
+description: Onglet Deck du calculateur Middara (deck.js, items.js, adventurers.js, partie Deck d'index.html) : fiche de personnage, aventuriers V1.2, catalogue des 183 cartes d'objets avec images, bonus de stats des objets et de leurs passifs, mains et Gigas Grip, dés de Conviction et d'incantation, récapitulatif, export/import JSON, boutons « Calculer une attaque / un sort ». Utiliser dès qu'on ajoute ou corrige une carte d'objet ou un aventurier, qu'on relit un PDF de cartes, ou qu'on touche au Deck.
 ---
 
 # Onglet Deck (constructeur de personnage)
@@ -16,9 +16,9 @@ Projet : `E:\ClaudeProjet\calculateur-middara\calculateur-middara\`. PDF des car
   - `weaponLoadout` : dés et symboles des armes ; `deckDice` : dés de Conviction (max 2 améliorations) et d'incantation (1) après améliorations (p. 33).
   - `deckIssues` : mains > 2, mêlée + distance seule (p. 89), relique en double, niveau de discipline.
   - `cardToItem`, `adventurerToHero`, `exportDeck` / `importDeck` (mode permissif `{gigas: true}`).
-- `items.js` : **généré**, ne pas modifier à la main. `cards/*.jpg` : 300 images (accessoires V1.2, Rare, Monster Loot `src: 'loot'`, objets cachés `src: 'story'`, familiers ; relevés par `tools/extract12.py`). Les anciens ids mundane-025 à 027 sont redirigés (`ALIAS` de deck.js).
-- `adventurers.js` : 4 aventuriers de base × 2 versions, plus 7 aventuriers de l'histoire V1.2 (`story: true`, cachés par l'anti-spoiler de la fenêtre de choix, `spoilOk` / localStorage `middara-spoil-adv`). Ids `remi`… = V1.2 (Défense 7), `remi-v11`… = V1.1 (Défense 9). Seules la Défense et la capacité de Zeke diffèrent. `ver` sert au filtre de la fenêtre de choix. Images `adventurers/<id>.jpg`.
-- `index.html` : `SAN(d)` = sanitize avec Gigas Grip ; `GG()` ; fenêtres `#cardOv` (choix de carte / d'aventurier, `picking.adv`, filtre `#ovTier`) et `#zoomOv` ; `advBox`, `dsq(c)` (petit carré de couleur d'un dé) ; récapitulatif dans `#sum` (lignes `li(..., 'wrap')` pour les listes d'objets).
+- `items.js` : **généré**, ne pas modifier à la main. `cards/*.jpg` : 300 images (accessoires V1.2, Rare, Monster Loot `src: 'loot'`, objets cachés `src: 'story'`, familiers ; relevés par `tools/extract12.py`).
+- `adventurers.js` : 4 aventuriers de base et 7 aventuriers de l'histoire, en V1.2 seulement (`story: true`, cachés par l'anti-spoiler de la fenêtre de choix, `spoilOk` / localStorage `middara-spoil-adv`). Images `adventurers/<id>.jpg`.
+- `index.html` : `SAN(d)` = sanitize avec Gigas Grip ; `GG()` ; fenêtres `#cardOv` (choix de carte / d'aventurier, `picking.adv`, filtres `#ovTier` et `#ovType` : le type filtre sur tous les tags, `MD.itemTags`, autres tags derrière « Autres tags ▸ ») et `#zoomOv` ; `advBox`, `dsq(c)` (petit carré de couleur d'un dé) ; récapitulatif dans `#sum` (lignes `li(..., 'wrap')` pour les listes d'objets).
 
 ## Ajouter ou corriger une carte d'objet
 
@@ -33,7 +33,7 @@ Projet : `E:\ClaudeProjet\calculateur-middara\calculateur-middara\`. PDF des car
 
 ## Ajouter un aventurier
 
-Rendre la page avec `tools/adv12.py <pdf> <dossier>` (le PDF V1.2 a une couche de texte ; le V1.1 n'en a pas : lire l'image). Carte p. 25 : points rouges = SP gagnés par tour, total des points = SP max. Images 640 px de large, ratio 919/769.
+Rendre la page avec `tools/adv12.py <pdf> <dossier>` (le PDF V1.2 a une couche de texte). Carte p. 25 : points rouges = SP gagnés par tour, total des points = SP max. Images 640 px de large, ratio 919/769.
 
 ## Règles appliquées (pages du livre V1.2)
 
