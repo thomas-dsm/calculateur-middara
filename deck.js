@@ -308,6 +308,7 @@
   const CLUB = DIE(T('violet'), 1, 7).map((e) => ({ ...e, t: T('Écart inférieur à votre Strength : ') + e.t }));
   const STAFF = (c, lo, hi) => [{ mode: 'amt', t: T('jetons Energy défaussés (2 au plus) : +1 Force chacun'), max: 2, per: { force: 1 } },
     { mode: 'amt', t: T('EXHAUST, 1 SP : dé ') + c + T(' de dégâts magiques avant le test de Conviction, même si le sort échoue : valeur obtenue (') + lo + T(' à ') + hi + ')', max: hi, per: { staff: 1 } }];
+  const FORCE1 = (t) => [{ mode: 'tog', t, eff: { force: 1 } }];
   const ITEM_FX = {
     atk: {
       'long sword': LS(2), 'elenian edge': LS(3), "dweller's long sword": LS(4), 'soul blade of perpetuity': LS(5),
@@ -339,7 +340,16 @@
     },
     // Onglet Sort : force (+1 au jet de Force), staff (valeur du dé de dégâts magiques du bâton).
     spl: {
-      'magic staff': STAFF(T('blanc'), 2, 7), 'inscribed casting rod': STAFF(T('sarcelle'), 3, 8), 'the iridescent': STAFF(T('vert'), 4, 9), doomcaster: STAFF(T('bleu'), 5, 10)
+      'magic staff': STAFF(T('blanc'), 2, 7), 'inscribed casting rod': STAFF(T('sarcelle'), 3, 8), 'the iridescent': STAFF(T('vert'), 4, 9), doomcaster: STAFF(T('bleu'), 5, 10),
+      // « When determining the Force of a Spell, add +1 to the roll » : à activer quand on l'utilise (EXHAUST) ou si la condition tient.
+      imbued: FORCE1(T('Amélioration, EXHAUST : +1 Force')),
+      "runa's poppet": FORCE1(T('EXHAUST : +1 Force')),
+      'wand of the depths': FORCE1(T('EXHAUST, cible dans l\'eau (Water) : +1 Force')),
+      'wand of the depths (côté relique)': [{ combo: ['SPELLCRAFT'], mode: 'tog', t: T('COMBO SPELLCRAFT, PER ENCOUNTER, cible dans l\'eau (Water) : +1 Force'), eff: { force: 1 } }],
+      'sea witch fetish': FORCE1(T('Vous êtes dans l\'eau (Water) : +1 Force')),
+      'codex of moonless tides': FORCE1(T('Cible dans l\'eau (Water) : +1 Force')),
+      // Otherworldly : « you may spend 2 books on your Casting Die to Gain +1 Force » ; compté tout seul sur la face du dé.
+      otherworldly: [{ t: T('Amélioration : 📖📖 sur le dé d\'incantation → +1 Force'), eff: { bookForce: 2 } }]
     },
     def: {
       'bad-ass leather jacket': MELEE2(T('de mêlée'), 2), "perpetrator's catsuit": MELEE2(T('de mêlée'), 2), 'morbid leather': MELEE2(T('de mêlée'), 2), 'reinforced shearling': MELEE2(T('de mêlée'), 2),

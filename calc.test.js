@@ -666,3 +666,16 @@ test("ARCANE : les symboles obtenus au jet ne comptent pas", () => {
   // Le crâne du dé noir n'est pas un symbole annulé : raté quand même.
   assert.equal(M.attackWithDisciplines({ ...base, pool: [{ c: 'white', f: 5 }, { c: 'black', f: 5 }], arcane: true }, []).atk.autoMiss, true);
 });
+
+// Otherworldly : « When determining the Force of a Spell, you may spend 2 books on your Casting Die to Gain +1 Force ».
+test('Sort : bookForce = +1 Force si le dé d\'incantation montre 2 livres', () => {
+  const M = require('./calc.js'), it = [{ name: 'Otherworldly', bookForce: 2 }];
+  // Violet face 5 : 6, 1 bouclier, 2 livres. Face 4 : 5, 1 livre.
+  const a = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 4 }], convPool: [], items: it }, []);
+  assert.equal(a.spell.power, 13); assert.deepEqual(a.m.by.force, [{ name: 'Otherworldly', v: 1 }]);
+  const b = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 3 }], convPool: [], items: it }, []);
+  assert.equal(b.spell.power, 11);
+  // Les livres du dé noir (Empower) ne comptent pas : ils sont déjà +1 Force chacun.
+  const c = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 0 }, { c: 'black', f: 4 }], convPool: [], items: it }, []);
+  assert.equal(c.spell.power, 6 + 1 + 4);
+});

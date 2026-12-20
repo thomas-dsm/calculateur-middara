@@ -1038,5 +1038,13 @@ window.MiddaraEN = {
   "Le sort passe": "The spell succeeds",
   "Cible ARCANE": "ARCANE target",
   "les boucliers, livres et éclats de vos dés ne comptent pas (livre p. 92) ; coché tout seul si l'ennemi choisi l'a (Water Loa…)": "the shields, books and bursts on your dice don't count (rulebook p. 92); ticked automatically if the chosen enemy has it (Water Loa…)",
-  "ARCANE (cible) : symboles des dés ignorés": "ARCANE (target): dice symbols ignored"
+  "ARCANE (cible) : symboles des dés ignorés": "ARCANE (target): dice symbols ignored",
+  "Objets et améliorations de la fiche qui changent la Force (Imbued, Runa's Poppet, baguettes de l'eau, jetons Energy des bâtons, Otherworldly) ou ajoutent un dé de dégâts magiques. Activez ceux que vous utilisez pour ce sort.": "Items and upgrades from the sheet that change the Force (Imbued, Runa's Poppet, water wands, staff Energy tokens, Otherworldly) or add a die of magic damage. Turn on the ones you use for this spell.",
+  "Amélioration, EXHAUST : +1 Force": "Upgrade, EXHAUST: +1 Force",
+  "EXHAUST : +1 Force": "EXHAUST: +1 Force",
+  "EXHAUST, cible dans l'eau (Water) : +1 Force": "EXHAUST, target in Water: +1 Force",
+  "COMBO SPELLCRAFT, PER ENCOUNTER, cible dans l'eau (Water) : +1 Force": "COMBO SPELLCRAFT, PER ENCOUNTER, target in Water: +1 Force",
+  "Vous êtes dans l'eau (Water) : +1 Force": "You are in Water: +1 Force",
+  "Cible dans l'eau (Water) : +1 Force": "Target in Water: +1 Force",
+  "Amélioration : 📖📖 sur le dé d'incantation → +1 Force": "Upgrade: 📖📖 on the Casting die → +1 Force"
 };

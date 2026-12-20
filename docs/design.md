@@ -101,6 +101,10 @@ Un ennemi attaque le personnage de la page (`enemyAttack` de calc.js, mêmes ét
 - Position de l'ennemi (p. 21, 22, 43, 50) et effets propres à l'onglet (`pg.dfx`) : Darkness, Courage et jetons Vow sur l'ennemi ; Darkness (esquive impossible), Barrier, Wilt, Nemesis, Poison et Condemn (rappel) sur vous.
 - Résultat : dégâts subis ; à 0 ou en cas d'échec, rappel de COUNTER (p. 49). Les disciplines ne s'affichent pas sur cet onglet.
 
+### Force des sorts : objets et améliorations (onglet Sort)
+Texte des cartes : « When determining the Force of a Spell, add +1 to the roll ». Bascule à activer pour ce sort : Imbued (amélioration, EXHAUST), Runa's Poppet (EXHAUST), Wand of the Depths (EXHAUST, cible dans l'eau ; côté relique : COMBO SPELLCRAFT, PER ENCOUNTER), Sea Witch Fetish (vous dans l'eau), Codex of Moonless Tides (cible dans l'eau). Jetons Energy des bâtons : +1 chacun (2 au plus). Otherworldly : « spend 2 books on your Casting Die to Gain +1 Force », compté tout seul sur la face du dé d'incantation (pas le noir, dont les livres donnent déjà +1 chacun avec Empower). Chaque source a sa ligne dans le détail, et les chances avant le jet en tiennent compte.
+Non modélisé : Wand of Coiled Fragments (« roll your Casting die and both of your Conviction dice and choose 1 to use »).
+
 ### ARCANE (onglet Attaque)
 p. 92 « When making an Attack against a figure with Arcane, [shield], [book], and [burst] rolled during the Attack roll are considered non-existent ». Bascule « Cible ARCANE » dans Cible, cochée toute seule quand l'ennemi choisi a le mot-clé (Water Loa). Seuls les symboles des dés sont retirés : ceux d'une discipline ou de Courage restent, le crâne du dé noir rate toujours. Le détail montre les symboles ignorés.
 

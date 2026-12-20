@@ -420,10 +420,14 @@
     // the effect of the Spell » : il touche même si le sort échoue. Résistance magique : moitié, arrondi au-dessus
     // (p. 93), sauf sous Wilt (« your RESISTANCES are ignored »).
     let staff = null;
+    const cd = (inp.castPool || []).find((d) => d && d.c !== 'black' && FACES[d.c]), cf = cd && FACES[cd.c][cd.f];
+    const castBooks = cf && !cv.skull ? cf.book : 0;
     for (const e of inp.items || []) {
       if (!e) continue;
       if (n(e.force)) { m0.force += n(e.force); m0.by.force.push({ name: e.name, v: n(e.force) }); }
       if (n(e.staff) > 0) staff = { name: e.name, raw: (staff ? staff.raw : 0) + n(e.staff) };
+      // Otherworldly : « spend 2 books on your Casting Die to Gain +1 Force » (le dé d'incantation, pas le noir).
+      if (n(e.bookForce) && castBooks >= n(e.bookForce)) { m0.force += 1; m0.by.force.push({ name: e.name, v: 1 }); }
     }
     const spell = computeSpell({ force: force + m0.force, castDie: cv.best, books: cv.books, conviction, skull: cv.skull });
     const ctx = { castBest: cv.best, power: spell.power, conviction, lvl: schoolLevels(sel) };

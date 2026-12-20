@@ -749,3 +749,20 @@ test('itemFamily : famille de la carte', () => {
   assert.equal(D.itemFamily({ tags: 'MONSTER LOOT • MATERIAL • SWORD' }), 'SWORD');
   assert.equal(D.itemFamily({ tags: 'DOUBLE • LIGHT' }), '');
 });
+
+// Objets et améliorations qui augmentent la Force d'un sort (« When determining the Force of a Spell, add +1 to the roll »).
+test('Sort : Imbued, Runa\'s Poppet, Wand of the Depths et Otherworldly ajoutent de la Force', () => {
+  const staff = D.cardToItem(card('Magic Staff'), 'weapons'); staff.upg = ['Imbued'];
+  const wand = D.cardToItem(card('Wand of the Depths'), 'weapons');
+  const d = D.sanitizeDeck({ weapons: [staff], relics: [D.cardToItem(card("Runa's Poppet"), 'relics')] });
+  const fx = D.itemEffects(d, ITEMS, [], 'spl').concat(D.itemEffects(D.sanitizeDeck({ weapons: [wand] }), ITEMS, [], 'spl'));
+  const of = (n) => fx.filter((e) => e.card === n);
+  assert.deepEqual(D.itemEffect(of('Imbued')[0], true), { name: 'Imbued', force: 1 });
+  assert.deepEqual(D.itemEffect(of("Runa's Poppet")[0], true), { name: "Runa's Poppet", force: 1 });
+  assert.deepEqual(D.itemEffect(of('Wand of the Depths')[0], true), { name: 'Wand of the Depths', force: 1 });
+  assert.equal(D.itemEffect(of('Imbued')[0], false), null);
+  // Otherworldly : automatique, +1 Force si le dé d'incantation montre 2 livres.
+  const o = D.sanitizeDeck({ weapons: [Object.assign(D.cardToItem(card('Magic Staff'), 'weapons'), { upg: ['Otherworldly'] })] });
+  const ow = D.itemEffects(o, ITEMS, [], 'spl').find((e) => e.card === 'Otherworldly');
+  assert.deepEqual(D.itemEffect(ow), { name: 'Otherworldly', bookForce: 2 });
+});
