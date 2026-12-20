@@ -363,6 +363,7 @@ window.MiddaraEN = {
   "Dégâts finaux (attaque + après)": "Final damage (attack + after)",
   "Disciplines appliquées": "Disciplines applied",
   "Nouvelle attaque": "New attack",
+  "Attaque contre vous": "Attack against you",
   "Nouvelle attaque ennemie": "New enemy attack",
   "Cible d'une attaque": "Target of an attack",
   "Exporter la fiche (JSON)": "Export sheet (JSON)",

@@ -104,6 +104,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .trk .th.on b{color:var(--red)}
 .trk .row2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;margin:4px 0}
 .reset{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 17px Cinzel,serif;cursor:pointer}
+/* Onglet Ennemis : deux boutons côte à côte (Cible d'une attaque, Attaque contre vous). */
+.rbar{display:flex;gap:8px}
+.rbar .reset{flex:1 1 0;min-width:0}
+.rbar:has(#reset2:not([hidden])) .reset{font-size:15px;line-height:1.15;padding:4px 6px}
+.reset.alt{background:var(--panel);color:var(--ink);border:2px solid var(--gold)}
+.reset[hidden]{display:none}
 .src{color:var(--soft);font-size:14px;margin:10px 0 0}
 .pick-tg{display:block;width:100%;min-height:42px;margin:2px 0 8px;border-radius:22px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
 .pick-tg::before{content:"▾ ";color:var(--gold)}
@@ -522,7 +528,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     <div class="odds" id="odds" hidden></div>
     <ul class="sum" id="sum"></ul>
     <div class="trk" id="trk" hidden></div>
-    <button class="reset" id="reset" type="button">Nouvelle attaque</button>
+    <div class="rbar"><button class="reset" id="reset" type="button">Nouvelle attaque</button><button class="reset alt" id="reset2" type="button" hidden>Attaque contre vous</button></div>
     <p class="src">Règles : livre de règles V1.2, p. 41-45 (attaque) et 52-55 (sorts).</p>
   </aside>
   </div>
@@ -1695,6 +1701,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
     if (pg.view === 'gls') { save(); return; }
     drawIfx();
+    $('reset2').hidden = !(pg.view === 'foe' && END[pg.foe]);
     const tok = $('tok');
     let big, verdict, note, rows, cls, od = null, odT = null, odX = '', gain = null;
     // Wand of Coiled Fragments activée : vos 2 dés de Conviction (fiche) rejoignent le dé d'incantation ; retirés sinon.
@@ -1822,6 +1829,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   $('f').addEventListener('change', update);
   $('f').addEventListener('submit', (e) => e.preventDefault());
   $('more').addEventListener('click', () => { const o = $('res').classList.toggle('open'); $('more').textContent = o ? T('Masquer le détail') : T('Voir le détail'); });
+  // Onglet Ennemis : l'ennemi choisi devient l'attaquant de l'onglet Défense.
+  $('reset2').addEventListener('click', () => { if (pg.view === 'foe' && END[pg.foe]) { foeToDef(pg.foe); show('def'); window.scrollTo(0, 0); } });
   $('reset').addEventListener('click', () => {
     if (pg.view === 'deck') { exportDeck(); return; }
     if (pg.view === 'foe') { if (END[pg.foe]) { foeToAtk(pg.foe); show('atk'); window.scrollTo(0, 0); } return; }
