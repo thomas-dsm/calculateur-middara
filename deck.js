@@ -121,6 +121,16 @@
     const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
     return d.weapons.concat([d.armor, d.core, d.accessory, d.familiar], d.relics).map((o) => ({ o, c: C[o.card] && !(d.relics.includes(o) && C[o.card].type === 'weapon') ? C[o.card] : null })).filter((x) => x.o.name || x.c);
   }
+  // Bonus de passif d'une carte équipée (Collar of Ebon Rule…), pour l'afficher sur la ligne de l'objet ; null sans passif actif.
+  function passiveOf(d, items, sel, catalog, id) {
+    const C = Object.fromEntries(arr(items).map((i) => [i.id, i])), c = C[id]; if (!c || !c.pass) return null;
+    const src = statSources(d, items, sel, catalog), nm = c.name + T(' (passif)'), out = {};
+    for (const k of Object.keys(src)) for (const [n2, v] of src[k]) if (n2 === nm) out[k] = (out[k] || 0) + v;
+    return Object.keys(out).length ? out : null;
+  }
+  // Famille d'une carte (tri du sélecteur) : 1er tag qui ne dit ni le rang, ni la matière, ni le maniement.
+  const NOFAM = ['MONSTER LOOT', 'MATERIAL', 'DOUBLE', 'LIGHT', 'HEAVY', 'WANDERING', 'UNIQUE'];
+  const itemFamily = (c) => String((c && c.tags) || '').split(' • ').map((t) => t.trim()).find((t) => t && !NOFAM.includes(t) && !/ ONLY$/.test(t)) || '';
   // sel : disciplines choisies (pour Organic Clothes : +X PV, X = nombre de disciplines).
   // catalog : disciplines (calc.js) pour connaître leur niveau (Hair Beads of Ebon Rule).
   function statSources(d, items, sel, catalog) {
@@ -407,8 +417,17 @@
     // L'amélioration notée sur l'objet compte ; sinon (null, ancienne fiche) celle de sa carte.
     const up = (x, k, ck) => (x.o.bonus && x.o.bonus[k] != null ? x.o.bonus[k] : (x.c && x.c[ck]) || '');
     const eq = equipped(d, items);
-    const best = (k) => eq.map((x) => [x.o.name || x.c.name, up(x, k === 'convUp' ? 'conv' : 'cast', k)]).filter((x) => x[1]).sort((a, b) => (UPR[b[1]] || 0) - (UPR[a[1]] || 0));
+    // « X » (Swashbuckler's Garb, Coral Extract) n'est pas une couleur : traité à part.
+    const best = (k) => eq.map((x) => [x.o.name || x.c.name, up(x, k === 'convUp' ? 'conv' : 'cast', k)]).filter((x) => UPR[x[1]]).sort((a, b) => (UPR[b[1]] || 0) - (UPR[a[1]] || 0));
     const cu = best('convUp').slice(0, 2), ca = best('castUp').slice(0, 1);
+    // Coral Extract (Coral Loa, consommable) : « If you do not have a Conviction Upgrade printed on an equipped Item, Gain
+    // Conviction Upgrade: X, where X equals a die printed on one of your equipped Weapons » ; on prend le meilleur (hors noir).
+    const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
+    const coral = d.consumables.map((o) => C[o.card]).find((c) => c && c.convUp === 'x');
+    if (coral && !cu.length) {
+      const wd = d.weapons.flatMap((w) => w.dice || []).filter((c) => UPR[c]).sort((a, b) => UPR[b] - UPR[a]);
+      if (wd.length) cu.push([coral.name, wd[0]]);
+    }
     const conv = d.hero.conv.slice();
     for (const [, c] of cu) { const i = conv.reduce((m, x, j) => ((UPR[x] || 0) < (UPR[conv[m]] || 0) ? j : m), 0); if (conv.length) conv[i] = c; else conv.push(c); }
     conv.sort((a, b) => (UPR[b] || 0) - (UPR[a] || 0));
@@ -489,7 +508,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { passiveOf, itemFamily, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

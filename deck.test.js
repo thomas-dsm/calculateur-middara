@@ -713,3 +713,39 @@ test('onglet Défense : jeton Energy des maillots (+2 Armure), Bodysuit en terra
   assert.deepEqual(D.itemEffect(ab.find((e) => e.mode === 'amt'), 2), { name: 'Animate Breastplate', armor: -2 });
   assert.equal(fx({ armor: D.cardToItem(card("Naiad's Girdle"), 'armor') }).length, 2);
 });
+
+// Coral Extract (côté Coral Loa, HT) : « If you do not have a Conviction Upgrade printed on an equipped Item, Gain
+// Conviction Upgrade: X, where X equals a die printed on one of your equipped Weapons ».
+test('Coral Extract : amélioration de Conviction = un dé imprimé sur une arme équipée', () => {
+  const coral = ITEMS.find((i) => i.id === 'ht-022');
+  const sword = D.cardToItem(card('Magic Staff'), 'weapons');
+  sword.dice = ['green', 'black'];
+  const d = D.sanitizeDeck({ weapons: [sword], consumables: [D.cardToItem(coral, 'consumables')] });
+  const x = D.deckDice(d, ITEMS);
+  assert.deepEqual(x.conv, ['green', 'purple']);
+  assert.deepEqual(x.convSrc, [['Coral Extract (côté retourné)', 'green']]);
+  // Sans arme : rien.
+  assert.deepEqual(D.deckDice(D.sanitizeDeck({ consumables: [D.cardToItem(coral, 'consumables')] }), ITEMS).conv, ['purple', 'purple']);
+  // Avec une amélioration imprimée sur un objet équipé : Coral Extract ne donne rien.
+  const d2 = D.sanitizeDeck({ weapons: [sword], core: D.cardToItem(card('Deflection Core'), 'core'), consumables: [D.cardToItem(coral, 'consumables')] });
+  assert.deepEqual(D.deckDice(d2, ITEMS).convSrc.map((s) => s[0]), ['Deflection Core']);
+});
+test("Swashbuckler's Garb : son « X » n'est pas une couleur de dé", () => {
+  const d = D.sanitizeDeck({ accessory: D.cardToItem(ITEMS.find((i) => i.id === 'accessory-004'), 'accessory') });
+  assert.deepEqual(D.deckDice(d, ITEMS).conv, ['purple', 'purple']);
+});
+// Passif affiché sur la ligne de l'objet (Collar of Ebon Rule : +1 Armure sans HEAVY).
+test('passiveOf : bonus de passif d\'un objet de la fiche', () => {
+  const collar = ITEMS.find((i) => i.name === 'Collar of Ebon Rule');
+  const d = D.sanitizeDeck({ relics: [D.cardToItem(collar, 'relics')] });
+  assert.deepEqual(D.passiveOf(d, ITEMS, [], DISCIPLINES, collar.id), { armor: 1 });
+  assert.equal(D.passiveOf(d, ITEMS, [], DISCIPLINES, 'nope'), null);
+});
+// Famille d'une carte pour le tri du sélecteur : 1er tag qui n'est pas un tag de rang ou de matière.
+test('itemFamily : famille de la carte', () => {
+  const f = (n) => D.itemFamily(ITEMS.find((i) => i.name === n));
+  assert.equal(f('Magic Staff'), 'SPELLCRAFT');
+  assert.equal(f('Collar of Ebon Rule'), '');
+  assert.equal(D.itemFamily({ tags: 'MONSTER LOOT • MATERIAL • SWORD' }), 'SWORD');
+  assert.equal(D.itemFamily({ tags: 'DOUBLE • LIGHT' }), '');
+});

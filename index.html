@@ -77,6 +77,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .dsq{display:inline-block;width:15px;height:15px;border-radius:3px;background:var(--dc);border:1px solid rgba(0,0,0,.45);vertical-align:-2px;margin:0 1px}
 .dsqs{white-space:nowrap;flex:none}
 .sum li.tot{border-bottom:0;font-size:18px}
+.odds{margin:12px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
+.odds h3,.trk h3{margin:0 0 6px;font:700 15px Cinzel,serif;color:var(--red)}
+.odds .ob{display:flex;align-items:center;gap:8px;font-size:16px;margin:3px 0}
+.odds .ob span:first-child{flex:1;min-width:0}
+.odds .ob b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.odds .meter{height:8px;border-radius:4px;background:var(--edge);overflow:hidden;margin:2px 0 6px}
+.odds .meter i{display:block;height:100%;background:var(--gold)}
+.odds .dist{display:flex;align-items:flex-end;gap:2px;height:46px;margin:8px 0 2px}
+.odds .dist i{flex:1;min-width:3px;background:var(--gold);border-radius:2px 2px 0 0}
+.odds .dist i.z{background:var(--soft);opacity:.5}
+.odds .dl{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.trk{margin:12px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px}
+.trk .hp{height:10px;border-radius:5px;background:var(--edge);overflow:hidden;margin:4px 0 6px}
+.trk .hp i{display:block;height:100%;background:var(--red)}
+.trk .lg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.trk .lg span{padding:1px 8px;border-radius:10px;border:1px solid var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
+.trk .bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.trk .btn2{min-height:40px;font-size:13px;padding:0 12px}
+.trk .th{font-size:14px;margin:4px 0;color:var(--soft)}
+.trk .th.on{color:var(--ink)}
+.trk .th.on b{color:var(--red)}
+.trk .row2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;margin:4px 0}
 .reset{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 17px Cinzel,serif;cursor:pointer}
 .src{color:var(--soft);font-size:14px;margin:10px 0 0}
 .pick-tg{display:block;width:100%;min-height:42px;margin:2px 0 8px;border-radius:22px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer}
@@ -213,6 +235,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ovh h2{margin:0;font-size:22px}
 .ovb .tx,.ovb .pages{flex:none}
 .ovb .pages{flex-wrap:wrap;overflow:visible}
+#ovType:empty{display:none}
+#ovType .pg{min-height:36px;font-size:14px;padding:0 10px}
+.tyl{align-self:center;font:700 13px Cinzel,serif;color:var(--red);margin-right:2px}
 .ovb .pg{min-height:40px}
 .cgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:2px 2px 8px}
 .ct{display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
@@ -364,6 +389,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
         <div class="row"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
+        <div class="row"><span style="flex:1">Cible ARCANE<small>les boucliers, livres et éclats de vos dés ne comptent pas (livre p. 92) ; coché tout seul si l'ennemi choisi l'a (Water Loa…)</small></span><button type="button" class="tg" data-res="arcane" aria-pressed="false">Non</button></div>
         <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>appliqués au calcul (livre p. 95) ; Poison et Condemn agissent au début de son tour, rappelés dans le détail ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="target"></div></div>
       </fieldset>
       <fieldset><legend>Autres dégâts</legend>
@@ -478,7 +504,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       <div class="tok" id="tok"><b id="big">0</b></div>
       <div><p class="verdict" id="verdict"></p><p class="note" id="note"></p><button class="more" id="more" type="button">Voir le détail</button></div>
     </div>
+    <div class="odds" id="odds" hidden></div>
     <ul class="sum" id="sum"></ul>
+    <div class="trk" id="trk" hidden></div>
     <button class="reset" id="reset" type="button">Nouvelle attaque</button>
     <p class="src">Règles : livre de règles V1.2, p. 41-45 (attaque) et 52-55 (sorts).</p>
   </aside>
@@ -488,11 +516,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="ovh"><h2 id="ovT">Choisir une carte</h2><button type="button" class="x" id="ovX">Fermer</button></div>
   <input class="tx" id="ovQ" placeholder="Chercher un nom, un tag, un mot du texte…" aria-label="Chercher une carte" autocomplete="off">
   <div class="pages" id="ovTier" aria-label="Rang"></div>
+  <div class="pages" id="ovType" aria-label="Type d'objet"></div>
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261214j"></script>
-<script src="i18n-en.js?v=20261214j"></script>
+<script src="i18n.js?v=20261220b"></script>
+<script src="i18n-en.js?v=20261220b"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -512,13 +541,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261214j"></script>
-<script src="items.js?v=20261214j"></script>
-<script src="adventurers.js?v=20261214j"></script>
-<script src="deck.js?v=20261214j"></script>
-<script src="enemies.js?v=20261214j"></script>
-<script src="foes.js?v=20261214j"></script>
-<script src="glossary.js?v=20261214j"></script>
+<script src="calc.js?v=20261220b"></script>
+<script src="items.js?v=20261220b"></script>
+<script src="adventurers.js?v=20261220b"></script>
+<script src="deck.js?v=20261220b"></script>
+<script src="enemies.js?v=20261220b"></script>
+<script src="foes.js?v=20261220b"></script>
+<script src="glossary.js?v=20261220b"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -549,8 +578,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   const blank = (name) => ({
     name, view: 'atk', deck: MD.blankDeck(), ifx: {}, pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
-    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
+    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, arcane: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
     // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
+    // Suivi des dégâts : t = la cible des onglets Attaque et Sort, s = vous (onglet Défense).
+    trk: { t: { foe: '', hp: 0, log: [], arm: 0 }, s: { hp: 0, log: [] } },
     dFoe: null, defPool: [], dDodge: null, dsit: [], dfx: [], dRollBonus: 0, dDefense: 0, dDodgeUp: 0, dArmor: 0, dReduce: 0, dResPhys: false, dResMagic: false, dPhys: 0, dPierce: 0, dMagic: 0, dIrr: 0
   });
   // Exemples du livre au premier lancement : attaque de Remi, sort de Zeke (livre V1.2 p. 54-55).
@@ -569,6 +600,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit', 'dsit', 'dfx')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
     if (!o.ifx || typeof o.ifx !== 'object' || Array.isArray(o.ifx)) o.ifx = {};
+    const tk = o.trk && typeof o.trk === 'object' ? o.trk : {}, lg = (l) => (Array.isArray(l) ? l.map((x) => Math.max(0, x | 0)) : []);
+    o.trk = { t: { foe: String((tk.t && tk.t.foe) || ''), hp: Math.max(0, (tk.t && tk.t.hp) | 0), log: lg(tk.t && tk.t.log), arm: Math.max(0, (tk.t && tk.t.arm) | 0) }, s: { hp: Math.max(0, (tk.s && tk.s.hp) | 0), log: lg(tk.s && tk.s.log) } };
     o.deck = SAN(o.deck);
     return o;
   };
@@ -816,7 +849,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     return BON.filter(([k]) => b && b[k]).map(([k, lab]) => lab.replace(/ [(].*/, '') + ' +' + b[k])
       .concat(UPN.filter(([k, , ck]) => upEff(P, k, ck)).map(([k, lab, ck]) => lab.replace(/ [(].*/, '') + ' ' + dsq(upEff(P, k, ck)))).join(' · '); };
   // Objet tiré d'une carte : bonus repliés ; objet saisi à la main : réglages visibles.
-  const bonusH = (P) => (getP(P + '.card') ? modsH(P, T('Bonus de la carte : ') + (bonusTxt(P) || T('aucun')), bonusRaw(P)) : bonusRaw(P));
+  // Passif chiffré de la carte (Collar of Ebon Rule : +1 Armure sans HEAVY), compté dans le récapitulatif.
+  const pasTxt = (P) => { const pv = MD.passiveOf(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES, getP(P + '.card'));
+    return pv ? T('passif ') + BON.filter(([k]) => pv[k]).map(([k, lab]) => lab.replace(/ [(].*/, '') + ' ' + (pv[k] < 0 ? '−' + (-pv[k]) : '+' + pv[k])).join(', ') : ''; };
+  const bonusH = (P) => (getP(P + '.card') ? modsH(P, T('Bonus de la carte : ') + ([bonusTxt(P), pasTxt(P)].filter(Boolean).join(' · ') || T('aucun')), bonusRaw(P)) : bonusRaw(P));
   // Stats d'une arme en une ligne : dés, perce-armure, bonus, valeur par symbole.
   // Dés après FINESSE (COMBO, Jack of All Blades, arme jumelée), avec la raison ; sinon les dés imprimés.
   const wDice = (w, P) => {
@@ -906,14 +942,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 
   // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
-  let picking = null, ovTier = 'all';
+  let picking = null, ovTier = 'all', ovType = 'all';
   // Aventuriers de l'histoire déjà révélés par le joueur (gardés dans le navigateur).
   const SPOIL_KEY = 'middara-spoil-adv';
   let spoilOk = new Set();
   try { spoilOk = new Set(JSON.parse(localStorage.getItem(SPOIL_KEY) || '[]')); } catch (e) {}
   const saveSpoil = () => { try { localStorage.setItem(SPOIL_KEY, JSON.stringify([...spoilOk])); } catch (e) {} };
   function openPicker(p) {
-    picking = p; ovTier = p.adv ? '1.2' : 'all'; $('ovQ').value = '';
+    picking = p; ovTier = p.adv ? '1.2' : 'all'; ovType = 'all'; $('ovQ').value = '';
     $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
     $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
@@ -926,6 +962,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const q = $('ovQ').value.trim().toLowerCase();
     if (p.adv) {
       // Version des cartes d'aventurier : V1.2 (actuelle) ou V1.1.
+      $('ovType').innerHTML = '';
       $('ovTier').innerHTML = [['1.2', T('V1.2 (actuelle)')], ['1.1', 'V1.1']].map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
       // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
       const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
@@ -953,6 +990,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     let cards = IT.filter((c) => p.kind ? c.type === 'upgrade' && (c.kind === p.kind || c.kind === 'universal') : c.type !== 'upgrade' && (!SLOT[p.slot][0] || c.type === SLOT[p.slot][0] || (garb && c.type === 'weapon' && c.hands === 1)));
     const tiers = [['all', T('Tous')], ...Object.entries(TIERN).filter(([k]) => cards.some((c) => c.tier === k)), ...(cards.some((c) => c.unique) ? [['unique', T('Unique')]] : []), ...Object.entries(SRCN).filter(([k]) => cards.some((c) => c.src === k)), ...Object.entries(EXPS).filter(([k]) => cards.some((c) => c.exp === k)).map(([k, v]) => ['x-' + k, v])];
     $('ovTier').innerHTML = p.kind ? '' : tiers.map(([k, v]) => '<button type="button" class="pg" data-tier="' + k + '" aria-current="' + (ovTier === k) + '">' + v + '</button>').join('');
+    // Type d'objet : famille de la carte (SWORD, BLUNT, CLOTH, POTION…) ; dans le sac, sa sorte (arme, armure…).
+    const fam = (c) => (p.slot === 'pack' ? c.type : MD.itemFamily(c));
+    const famN = (k) => (p.slot === 'pack' ? (Object.values(SLOT).find((x) => x[0] === k) || [0, k])[1] : k || T('Autres'));
+    const fams = Object.entries(cards.reduce((o, c) => { const k = fam(c); o[k] = (o[k] || 0) + 1; return o; }, {})).sort((a, b) => (!a[0]) - (!b[0]) || b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (!fams.some(([k]) => k === ovType)) ovType = 'all';
+    $('ovType').innerHTML = p.kind || fams.length < 2 ? '' : T('<span class="tyl">Type</span>') + [['all', T('Tous les types')], ...fams.map(([k, n]) => [k, famN(k) + ' (' + n + ')'])].map(([k, v]) => '<button type="button" class="pg" data-type="' + esc(k) + '" aria-current="' + (ovType === k) + '">' + esc(v) + '</button>').join('');
+    if (ovType !== 'all') cards = cards.filter((c) => fam(c) === ovType);
     cards = cards.filter((c) => (ovTier === 'all' || (ovTier === 'unique' ? c.unique : ovTier.startsWith('x-') ? c.exp === ovTier.slice(2) : SRCN[ovTier] ? c.src === ovTier : c.tier === ovTier)) && (!q || (c.name + ' ' + c.tags + ' ' + c.text).toLowerCase().includes(q)));
     const order = { mundane: 0, common: 1, uncommon: 2, rare: 3, '': 4 };
     const so = (c) => (c.src === 'norank' ? 1 : c.src === 'loot' ? 2 : c.src === 'story' ? 3 : c.src === 'wandering' ? 4 : 0);
@@ -961,11 +1005,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       return '<div class="ctw"><button type="button" class="ct" data-card="' + c.id + '"' + (no ? T(' disabled title="Pas assez de mains libres"') : '') + '><img' + imgAt(c.img) + ' alt="" loading="lazy"><span>' + esc(c.name) + '</span><small>' + (rankH(c) ? rankH(c) + (c.cost ? ' · ' + c.cost + T(' or') : '') : esc(c.tags) + (c.cost ? ' · ' + c.cost + T(' or') : '')) + (c.hands ? ' · ' + c.hands + ' m.' : '') + (c.exp && !p.kind ? ' · ' + EXPS[c.exp] : '') + '</small></button>' + zmB(c.img, c.name) + '</div>'; };
     // Améliorations : rangées par origine (jeu de base, puis chaque bounty).
     const EXPN = [['', T('Jeu de base')], ['csq', 'The Cave Sickle Queen'], ['pb', 'The Pit Boss']];
-    $('ovGrid').innerHTML = (p.kind ? EXPN.map(([k, v]) => { const g = cards.filter((c) => (c.exp || '') === k); return g.length ? '<p class="ghead">' + v + '</p>' + g.map(ctH).join('') : ''; }).join('') : cards.map(ctH).join(''))
+    // « Tous les types » : cartes rangées par type, un titre par type (le rang reste l'ordre dans chaque type).
+    const byFam = () => fams.map(([k]) => { const g = cards.filter((c) => fam(c) === k); return g.length ? '<p class="ghead">' + esc(famN(k)) + '</p>' + g.map(ctH).join('') : ''; }).join('');
+    $('ovGrid').innerHTML = (p.kind ? EXPN.map(([k, v]) => { const g = cards.filter((c) => (c.exp || '') === k); return g.length ? '<p class="ghead">' + v + '</p>' + g.map(ctH).join('') : ''; }).join('') : ovType === 'all' && fams.length > 1 ? byFam() : cards.map(ctH).join(''))
       || T('<p class="note">Aucune carte ne correspond.</p>');
   }
   $('ovQ').addEventListener('input', drawPicker2);
   $('ovTier').addEventListener('click', (e) => { const b = e.target.closest('[data-tier]'); if (!b) return; ovTier = b.dataset.tier; drawPicker2(); });
+  $('ovType').addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (!b) return; ovType = b.dataset.type; drawPicker2(); });
   $('ovX').addEventListener('click', closeOv);
   $('cardOv').addEventListener('click', (e) => { if (e.target === $('cardOv')) closeOv(); });
   $('zoomOv').addEventListener('click', () => { $('zoomOv').hidden = true; if ($('cardOv').hidden) document.body.style.overflow = ''; });
@@ -1152,7 +1199,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const e = END[id]; if (!e) return; const t = FO.target(e);
     if (t.defense !== null) $('defense').value = t.defense;
     if (t.armor !== null) $('armor').value = t.armor;
-    pg.resPhys = t.resPhys; pg.resMagic = t.resMagic; pg.foeA = id; drawRes(); drawLinks(); update();
+    // ARCANE (p. 92) : mot-clé de la carte (Water Loa…).
+    pg.resPhys = t.resPhys; pg.resMagic = t.resMagic; pg.arcane = /\bARCANE\b/.test(String(e.kw || '')); pg.foeA = id; drawRes(); drawLinks(); update();
   }
   // Cible d'un sort : dés de Conviction (faces à choisir) et Résistance magique.
   function foeToSpl(id) {
@@ -1502,9 +1550,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   // Onglet Défense : l'ennemi attaque le personnage (calc.js enemyAttack, livre p. 41).
   const SYMI2 = (c) => ['shield', 'book', 'burst'].map((k) => IC[k].repeat(c[k] || 0)).join('');
   const EFFN = { phys: T('physique'), magic: T('magique'), pierce: T('perce-armure'), roll: T('au jet') };
+  // Attaque de l'ennemi de l'onglet Défense, pour une réserve de dés et une esquive données.
+  function defCalc(pool, dodge) {
+    const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
+    return M.enemyAttack({ pool, abilities, dodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
+  }
   function defView() {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
-    const R = M.enemyAttack({ pool: pg.defPool, abilities, dodge: pg.dDodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
+    const R = defCalc(pg.defPool, pg.dDodge);
     const r = R.atk, p = R.pool, missing = unset('defPool'), who = e ? e.name : T('L\'ennemi');
     const fe = (id) => R.fx.find((x) => x.id === id), fl = (id) => { const x = fe(id); return x ? li(T('dont ') + x.name + T(' (vous)'), x.t) : ''; };
     $('defTally').innerHTML = T('Dés : ') + p.sum + '<span>' + IC.shield + p.shield + '</span><span>' + IC.burst + p.burst + '</span><span>' + IC.book + p.book + '</span>' + warn(missing);
@@ -1537,14 +1590,86 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     return { big, cls, verdict, note, rows };
   }
 
+  // Chances avant le jet (calc.js odds) : toutes les faces possibles, chacune aussi probable.
+  const pct = (x) => (x >= 0.995 && x < 1 ? '> 99' : x > 0 && x < 0.005 ? '< 1' : Math.round(x * 100)) + ' %';
+  const dec = (x) => (Math.round(x * 10) / 10).toLocaleString(FR ? 'fr-FR' : 'en-US');
+  function drawOdds(o, t, x) {
+    const box = $('odds'); box.hidden = !o; if (!o) return;
+    const left = trkLeft(), keys = Object.keys(o.dist).map(Number), mx = Math.max(...keys, 1), top = Math.max(...keys.filter((k) => k > 0).map((k) => o.dist[k]), 0) || 1; // la barre « 0 dégât » plafonne : les autres restent lisibles
+    const bar = (lab, p) => '<div class="ob"><span>' + lab + '</span><b>' + pct(p) + '</b></div><div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>';
+    box.innerHTML = '<h3>' + T('Chances avant le jet') + '</h3>' + bar(t[0], o.pHit) + bar(t[1], o.pDmg)
+      + '<div class="ob"><span>' + t[2] + '</span><b>' + dec(o.mean) + '</b></div>'
+      + (left > 0 && pg.view !== 'def' ? bar(T('Vaincre la cible (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
+      + (left > 0 && pg.view === 'def' ? bar(T('Vous êtes vaincu (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
+      + '<div class="dist" role="img" aria-label="' + T('Répartition des dégâts') + '">' + Array.from({ length: mx + 1 }, (_, k) => '<i' + (k ? '' : ' class="z"') + ' style="height:' + Math.max(2, Math.min(100, Math.round(((o.dist[k] || 0) / top) * 100))) + '%" title="' + k + ' : ' + pct(o.dist[k] || 0) + '"></i>').join('') + '</div>'
+      + '<div class="dl"><span>' + T('0 dégât') + '</span><span>' + mx + '</span></div>'
+      + '<p class="note" style="font-size:13px">' + (o.exact ? T('Calcul exact sur les ') + o.count + T(' combinaisons de faces') : T('Estimation sur ') + o.count + T(' lancers au hasard')) + x + T(', avec les réglages actuels.') + '</p>';
+  }
+  // Suivi des dégâts (simulation d'un tour) : la cible des onglets Attaque et Sort, ou vous dans l'onglet Défense.
+  const trkFoe = () => END[pg.view === 'spl' ? pg.foeS : pg.foeA] || null;
+  const trkCur = () => (pg.view === 'def' ? pg.trk.s : pg.trk.t);
+  const trkSum = (k) => k.log.reduce((a, b) => a + b, 0);
+  const trkLeft = () => { if (!['atk', 'spl', 'def'].includes(pg.view)) return 0; const k = trkCur(); return k.hp ? Math.max(0, k.hp - trkSum(k)) : 0; };
+  // Nouvelle cible : le suivi repart de zéro avec ses PV ; un seuil déjà appliqué à l'Armure est retiré.
+  function trkSync() {
+    const t = pg.trk.t, e = trkFoe(), id = e ? e.id : '';
+    if (pg.view !== 'def' && id !== t.foe) {
+      if (t.arm && pg.view === 'atk') $('armor').value = Math.max(0, num('armor') - t.arm);
+      pg.trk.t = { foe: id, hp: e && typeof e.hp === 'number' ? e.hp : t.foe ? 0 : t.hp, log: [], arm: 0 };
+    }
+    if (pg.view === 'def' && !pg.trk.s.hp) pg.trk.s.hp = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES).hp || 0;
+    // Seuils (Gatekeeper : +3 Armure à 20 dégâts) : l'Armure de la cible suit les dégâts cumulés.
+    if (pg.view === 'atk' && e) {
+      const want = FO.thresholds(e).filter((h) => trkSum(pg.trk.t) >= h.at).reduce((a, h) => a + h.armor, 0);
+      if (want !== pg.trk.t.arm) { $('armor').value = Math.max(0, num('armor') + want - pg.trk.t.arm); pg.trk.t.arm = want; return true; }
+    }
+    return false;
+  }
+  function drawTrk(gain) {
+    const box = $('trk'); box.hidden = !['atk', 'spl', 'def'].includes(pg.view); if (box.hidden) return;
+    const me = pg.view === 'def', k = trkCur(), e = me ? null : trkFoe(), tot = trkSum(k), left = k.hp ? Math.max(0, k.hp - tot) : null;
+    const who = me ? esc(pg.deck.hero.name || T('Vous')) : e ? esc(e.name) : T('La cible');
+    const hpStep = '<span class="step"><button type="button" data-trk="hp" data-d="-1" aria-label="' + T('PV moins') + '">−</button><input id="trkHp" type="number" inputmode="numeric" min="0" value="' + k.hp + '" aria-label="' + T('PV de départ') + '"><button type="button" data-trk="hp" data-d="1" aria-label="' + T('PV plus') + '">+</button></span>';
+    const ths = e ? FO.thresholds(e) : [];
+    box.innerHTML = '<h3>' + T('Suivi des dégâts') + '</h3>'
+      + '<p class="note" style="margin:0 0 6px;font-size:13px">' + (me ? T('Ajoutez chaque attaque ennemie du tour pour voir ce qu\'il vous reste.') : T('Ajoutez chaque attaque ou sort du tour : les dégâts s\'additionnent sur la cible.')) + '</p>'
+      + '<div class="row2"><span>' + who + T(' · PV de départ') + '</span>' + hpStep + '</div>'
+      + '<div class="row2"><span>' + T('Dégâts cumulés') + '</span><b>' + tot + (left !== null ? T(' · reste ') + left + T(' PV') : '') + '</b></div>'
+      + (k.hp ? '<div class="hp"><i style="width:' + Math.min(100, Math.round((tot / k.hp) * 100)) + '%"></i></div>' : '')
+      + (k.log.length ? '<div class="lg">' + k.log.map((x, i) => '<span title="' + T('Coup ') + (i + 1) + '">' + x + '</span>').join('') + '</div>' : '')
+      + (left === 0 ? '<p class="verdict" style="font-size:18px;color:var(--red)">' + (me ? T('Vous êtes vaincu (Defeated)') : T('Cible vaincue (Defeated)')) + '</p>' : '')
+      + ths.map((h) => '<p class="th' + (tot >= h.at ? ' on' : '') + '">' + esc(h.name) + T(' : à ') + h.at + T(' dégâts ou plus, ') + (h.armor ? '+' + h.armor + T(' Armure') : T('voir la carte')) + ' — ' + (tot >= h.at ? '<b>' + T('atteint') + '</b>' + (h.armor && pg.view === 'atk' ? T(' (Armure de la cible déjà augmentée)') : h.armor ? T(' (pensez à l\'Armure dans l\'onglet Attaque)') : '') : T('encore ') + (h.at - tot)) + '</p>').join('')
+      + '<div class="bar"><button type="button" class="btn2" data-trk="add"' + (gain ? '' : ' disabled') + '>' + T('+ Ajouter ce résultat') + (gain ? ' (' + gain + ')' : '') + '</button>'
+      + '<button type="button" class="btn2" data-trk="undo"' + (k.log.length ? '' : ' disabled') + '>' + T('Annuler le dernier') + '</button>'
+      + '<button type="button" class="btn2" data-trk="clr"' + (k.log.length ? '' : ' disabled') + '>' + T('Remettre à zéro') + '</button></div>';
+    box.dataset.gain = gain || 0;
+  }
+  $('trk').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-trk]'); if (!b || b.disabled) return;
+    const k = trkCur(), a = b.dataset.trk;
+    if (a === 'hp') k.hp = Math.max(0, k.hp + +b.dataset.d);
+    else if (a === 'add') k.log.push(+$('trk').dataset.gain || 0);
+    else if (a === 'undo') k.log.pop();
+    else if (a === 'clr') k.log = [];
+    update();
+  });
+  $('trk').addEventListener('change', (ev) => { if (ev.target.id === 'trkHp') { trkCur().hp = Math.max(0, parseInt(ev.target.value, 10) || 0); update(); } });
+
   function update() {
+    if (['atk', 'spl', 'def'].includes(pg.view)) trkSync();
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
     if (pg.view === 'gls') { save(); return; }
     drawIfx();
     const tok = $('tok');
-    let big, verdict, note, rows, cls;
+    let big, verdict, note, rows, cls, od = null, odT = null, odX = '', gain = null;
     if (pg.view === 'atk') {
-      const R = M.attackWithDisciplines({ pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('atk') }, pg.disc);
+      const inA = { pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, arcane: pg.arcane, fx: pg.fx, items: ifxItems('atk') };
+      const R = M.attackWithDisciplines(inA, pg.disc);
+      // Chances : toutes les faces de vos dés, et du dé noir d'esquive si la cible esquive.
+      const dodging = pg.dodge !== null && pg.dodge !== undefined, ac = pg.pool.map((d) => d.c), na = ac.length;
+      od = M.odds(dodging ? ac.concat('black') : ac, (f) => { const X = M.attackWithDisciplines({ ...inA, pool: pg.pool.map((d, i) => ({ ...d, f: f[i] })), dodge: dodging ? f[na] : null }, pg.disc); return { hit: X.atk.hit, dmg: X.atk.final + (X.after ? X.after.final : 0) }; });
+      odT = [T('Toucher'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = dodging ? T(' + le dé d\'esquive de la cible') : '';
+
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
       const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li(T('dont ') + e.name + ' (' + (id === 'vow' ? T('vous') : T('cible')) + ')', e.t) : ''; };
       const arm = num('armor') + (fe('barrier') ? 1 : 0);
@@ -1560,7 +1685,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       const selfIt = ifxList('atk').filter((e) => e.self && e.ok).reduce((t, e) => t + Math.min(e.max, +pg.ifx[e.id] || 0), 0);
       if (selfIt) note += T(' Unholy Chains : vous vous infligez ') + selfIt + T(' dégâts irréductibles.');
       if (af) note += T(' Blot out the Sun : ') + pl(af.final, T('dégât')) + T(' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).');
-      rows = li(T('Dés') + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + (fe('courage') ? li(T('Courage (vous)'), fe('courage').t) : '') + (sb.roll ? li(T('Symboles au jet'), sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li(T('Autre bonus / malus'), sg(num('rollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (vous)'), '− 1') : '') + li(T('Jet'), r.total, 'tot')
+      const arc = R.arcane && R.arcane.shield + R.arcane.book + R.arcane.burst ? li(T('ARCANE (cible) : symboles des dés ignorés'), '<span class="sy">' + ['shield', 'book', 'burst'].map((k) => IC[k].repeat(R.arcane[k])).join('') + '</span>') : '';
+      rows = li(T('Dés') + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + arc + (fe('courage') ? li(T('Courage (vous)'), fe('courage').t) : '') + (sb.roll ? li(T('Symboles au jet'), sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li(T('Autre bonus / malus'), sg(num('rollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (vous)'), '− 1') : '') + li(T('Jet'), r.total, 'tot')
         + li(T('Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (m.ignoreDodge ? T(' (esquive impossible)') : fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
       if (r.hit) {
         rows += li(T('Écart'), '+ ' + r.margin) + (sb.dmg ? li(T('Symboles aux dégâts'), '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li(T('Dégâts physiques en plus'), sg(num('physBonus'))) : '')
@@ -1573,9 +1699,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       if (af) rows += li(T('Blot out the Sun : X dégâts physiques après l\'attaque'), '+ ' + af.raw) + li(T('Armure ') + (num('armor') + (fe('barrier') ? 1 : 0)) + T(' (sans perce-armure)'), '− ' + af.blocked)
         + (af.raw - af.blocked !== af.final ? li(T('Résistance (moitié, arrondi au-dessus)'), '− ' + (af.raw - af.blocked - af.final)) : '') + li(T('Dégâts finaux (attaque + après)'), big, 'tot');
       if (m.used.length) rows += li(T('Disciplines appliquées'), m.used.join(', '));
+      gain = pg.pool.length && !missing ? big : null;
       $('reset').textContent = T('Nouvelle attaque');
     } else if (pg.view === 'def') {
       ({ big, cls, verdict, note, rows } = defView());
+      const dodging = pg.dDodge !== null && pg.dDodge !== undefined, dc = pg.defPool.map((d) => d.c), nd = dc.length;
+      od = M.odds(dodging ? dc.concat('black') : dc, (f) => { const X = defCalc(pg.defPool.map((d, i) => ({ ...d, f: f[i] })), dodging ? f[nd] : null); return { hit: X.atk.hit, dmg: X.atk.final }; });
+      odT = [T('L\'ennemi vous touche'), T('Vous subissez au moins 1 dégât'), T('Dégâts subis en moyenne')]; odX = dodging ? T(' + votre dé d\'esquive') : '';
+      gain = pg.defPool.length && !unset('defPool') ? big : null;
       $('reset').textContent = T('Nouvelle attaque ennemie');
     } else if (pg.view === 'foe') {
       ({ big, cls, verdict, note, rows } = foeView());
@@ -1584,7 +1715,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       ({ big, cls, verdict, note, rows } = deckView());
       $('reset').textContent = T('Exporter la fiche (JSON)');
     } else {
-      const R = M.spellWithDisciplines({ force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('spl') }, pg.disc);
+      const inS = { force: num('force'), castPool: pg.castPool, convPool: pg.convPool, spellDmg: num('spellDmg'), resMagic: pg.resMagic, fx: pg.fx, items: ifxItems('spl') };
+      const R = M.spellWithDisciplines(inS, pg.disc);
+      // Chances : faces du dé d'incantation (et du noir si Empower) et des dés de Conviction de la cible.
+      const nc = pg.castPool.length;
+      od = M.odds(pg.castPool.concat(pg.convPool).map((d) => d.c), (f) => { const X = M.spellWithDisciplines({ ...inS, castPool: pg.castPool.map((d, i) => ({ ...d, f: f[i] })), convPool: pg.convPool.map((d, i) => ({ ...d, f: f[nc + i] })) }, pg.disc); const xs = X.staff || null; return { hit: X.spell.success, dmg: (X.spell.success ? X.damage : 0) + (xs ? xs.final : 0) }; });
+      odT = [T('Le sort passe'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = '';
       const r = R.spell, st = R.staff && !(unset('castPool') + unset('convPool')) ? R.staff : null, dmg = R.damage + (st ? st.final : 0);
       const mc = unset('castPool'), mv = unset('convPool');
       $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
@@ -1604,6 +1740,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         + (r.success && R.resisted ? li(T('Résistance magique (moitié, arrondi au-dessus)'), '− ' + R.resisted) : '') + (r.success && dmg ? (R.irr ? li(T('Dégâts magiques'), R.magicDmg) + li(T('Irréductibles'), '+ ' + R.irr) : '') + R.fx.map((e) => li(T('dont ') + e.name + ' (' + (e.id === 'vow' ? T('vous') : T('cible')) + ')', e.t)).join('') + li(R.irr ? T('Dégâts finaux') : T('Dégâts magiques'), dmg, 'tot') : '') + (r.autoFail ? li(T('Dégâts irréductibles au lanceur'), r.selfDamage, 'tot') : '');
       if (st) rows += li(esc(st.name) + T(' : dé de dégâts magiques (avant le test)'), '+ ' + st.raw) + (st.raw !== st.final ? li(T('Résistance magique (moitié, arrondi au-dessus)'), '− ' + (st.raw - st.final)) : '') + li(r.success && R.damage ? T('Total (sort + bâton)') : T('Dégâts du bâton'), dmg, 'tot');
       if (R.m.used.length) rows += li(T('Disciplines appliquées'), R.m.used.join(', '));
+      gain = pg.castPool.length && !(mc + mv) && (r.success || st) ? dmg : null;
       $('reset').textContent = T('Nouveau sort');
     }
     // Effets STATUS (Poison, Condemn) : rappel, hors calcul des dégâts.
@@ -1614,6 +1751,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     $('verdict').textContent = verdict;
     $('note').textContent = note;
     $('sum').innerHTML = rows;
+    drawOdds(od, odT, odX); drawTrk(gain);
     const key = big + cls;
     if (key !== last) { tok.classList.add('pop'); setTimeout(() => tok.classList.remove('pop'), 180); last = key; }
     save();

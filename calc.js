@@ -311,6 +311,10 @@
     for (const d of pool) { const f = FACES[d.c] && FACES[d.c][d.f]; if (f && f.v > maxDie) maxDie = f.v; }
     const m = disciplineMods(sel, 'atk', { maxDie });
     const p = readPool(pool);
+    // ARCANE sur la cible (p. 92) : « [shield], [book], and [burst] rolled during the Attack roll are considered non-existent ».
+    // Seuls les symboles des dés : ceux que donnent une discipline ou Courage restent ; le crâne aussi.
+    const arcane = inp.arcane ? { shield: p.shield, book: p.book, burst: p.burst } : null;
+    if (arcane) { p.shield = 0; p.book = 0; p.burst = 0; }
     p.shield += m.shield; p.burst += m.burst;
     const fx = new Set((inp.fx || []).filter((id) => EF[id] && EF[id].tabs.includes('atk')));
     const used = [];
@@ -402,7 +406,7 @@
       after = { raw: m.after, blocked, final: inp.resPhys ? half(left) : left };
     }
     for (const e of atk.iu) m.by.phys.push(e);
-    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, rolled: pre.sum, sit, items: itemsUsed, fx: used.map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
+    return { atk, after, total: atk.final + (after ? after.final : 0), pool: p, sb, m, dodge, arcane, rolled: pre.sum, sit, items: itemsUsed, fx: used.map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
   }
 
   function spellWithDisciplines(inp, sel) {
@@ -516,7 +520,27 @@
     return { atk: best.o.r, pool: p, sym: best.sym, used: spentAb, dodge, sit, items, fx: used.concat(best.o.u).map((e) => ({ ...e, name: EF[e.id].name + (e.n > 1 ? " ×" + e.n : "") })) };
   }
 
-  const api = { computeAttack, computeSpell, FACES, readPool, rollDie, rollPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
+  // Chances avant le jet : chaque dé tombe sur une de ses 6 faces, toutes aussi probables (p. 102).
+  // colors : couleur de chaque dé ; fn(faces) → { hit, dmg } pour une combinaison de faces (indices 0-5).
+  // Jusqu'à max combinaisons : on les essaie toutes (exact) ; au-delà, max tirages d'un hasard fixe (même résultat à chaque fois).
+  function odds(colors, fn, max) {
+    const nd = (colors || []).length; if (!nd) return null;
+    const cap = max || 4096, total = Math.pow(6, nd), exact = total <= cap, count = exact ? total : cap;
+    let s = 0x9e3779b9; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    let hits = 0, some = 0, sum = 0; const dist = {};
+    const faces = new Array(nd);
+    for (let k = 0; k < count; k++) {
+      if (exact) { let x = k; for (let i = 0; i < nd; i++) { faces[i] = x % 6; x = Math.floor(x / 6); } }
+      else for (let i = 0; i < nd; i++) faces[i] = Math.min(5, Math.floor(rnd() * 6));
+      const r = fn(faces.slice()) || {}, d = r.hit ? Math.max(0, n(r.dmg)) : 0;
+      if (r.hit) hits++; if (d > 0) some++; sum += d; dist[d] = (dist[d] || 0) + 1;
+    }
+    for (const k of Object.keys(dist)) dist[k] /= count;
+    const atLeast = (x) => Object.keys(dist).reduce((t, k) => t + (+k >= x ? dist[k] : 0), 0);
+    return { exact, count, pHit: hits / count, pDmg: some / count, mean: sum / count, dist, atLeast };
+  }
+
+  const api = { odds, computeAttack, computeSpell, FACES, readPool, rollDie, rollPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraCalc = api;
 })(this);

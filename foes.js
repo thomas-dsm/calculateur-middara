@@ -75,7 +75,20 @@
   }
 
 
-  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label, symAbilities };
+  // Seuils de dégâts cumulés (suivi des dégâts) : « If the Gatekeeper has **20** or more Damage, it Gains **+3** » ;
+  // la stat gagnée est une icône sur la carte, relevée dans la note (« +3 Armure »). Les seuils « from a single source » n'en sont pas.
+  function thresholds(e) {
+    const out = [];
+    for (const [name, txt] of (e && e.pass) || []) {
+      const m = String(txt).match(/has \*\*(\d+)\*\* or more Damage, (?:it|he|she) Gains \*\*\+(\d+)\*\*/);
+      if (!m) continue;
+      const armor = /Armure/.test(String(e.notes || '')) ? +m[2] : 0;
+      out.push({ name, at: +m[1], armor, t: txt });
+    }
+    return out;
+  }
+
+  const api = { CATS, DIE, LEVELS, parseDice, target, filter, byLevel, levels, rich, label, symAbilities, thresholds };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraFoes = api;
 })(typeof self !== 'undefined' ? self : this);

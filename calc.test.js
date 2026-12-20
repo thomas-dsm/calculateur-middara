@@ -625,3 +625,44 @@ test("Lancer virtuel : un seul dé (esquive) donne une face de 0 à 5", () => {
   assert.equal(rollDie('black', () => 0.2), 1);
   assert.equal(rollDie('nope', () => 0.2), null);
 });
+
+// Chances avant le jet : toutes les combinaisons de faces, chacune aussi probable (1/6 par dé).
+const { odds } = require('./calc.js');
+test("odds : un dé blanc (2 à 7) contre Défense 4 → 4 faces sur 6", () => {
+  const o = odds(['white'], (f) => { const r = computeAttack({ roll: [2, 3, 4, 5, 6, 7][f[0]], defense: 4 }); return { hit: r.hit, dmg: r.final }; });
+  assert.equal(o.exact, true);
+  assert.ok(Math.abs(o.pHit - 4 / 6) < 1e-9);
+  // Dégâts = écart : 0, 1, 2, 3 sur les 4 faces qui touchent.
+  assert.ok(Math.abs(o.mean - 6 / 6) < 1e-9);
+  assert.ok(Math.abs(o.pDmg - 3 / 6) < 1e-9);
+  assert.ok(Math.abs(o.atLeast(3) - 1 / 6) < 1e-9);
+});
+test("odds : deux dés → 36 combinaisons exactes", () => {
+  let n = 0; const o = odds(['white', 'black'], () => { n++; return { hit: true, dmg: 1 }; });
+  assert.equal(n, 36); assert.equal(o.exact, true); assert.equal(o.pHit, 1);
+});
+test("odds : trop de combinaisons → tirage au hasard reproductible", () => {
+  const f = (x) => ({ hit: x[0] >= 3, dmg: 0 });
+  const a = odds(Array(7).fill('white'), f, 2000), b = odds(Array(7).fill('white'), f, 2000);
+  assert.equal(a.exact, false); assert.equal(a.count, 2000); assert.equal(a.pHit, b.pHit);
+  assert.ok(Math.abs(a.pHit - 0.5) < 0.05);
+});
+test("odds : aucun dé → rien", () => {
+  assert.equal(odds([], () => ({ hit: true, dmg: 1 })), null);
+});
+
+// ARCANE (p. 92) : « When making an Attack against a figure with Arcane, [shield], [book], and [burst] rolled during the
+// Attack roll are considered non-existent ».
+test("ARCANE : les symboles obtenus au jet ne comptent pas", () => {
+  const M = require('./calc.js');
+  const cfg = { shield: { val: 2, to: 'dmg' }, burst: { val: 2, to: 'dmg' }, book: { val: 1, to: 'roll' } };
+  // Blanc face 6 : 7, 2 boucliers, 1 livre, 1 éclat.
+  const base = { pool: [{ c: 'white', f: 5 }], cfg, defense: 5, armor: 0 };
+  const a = M.attackWithDisciplines(base, []), b = M.attackWithDisciplines({ ...base, arcane: true }, []);
+  assert.equal(a.atk.total, 8); assert.equal(a.atk.final, 3 + 6);
+  assert.equal(b.atk.total, 7); assert.equal(b.atk.final, 2);
+  assert.deepEqual(b.arcane, { shield: 2, book: 1, burst: 1 });
+  assert.equal(b.pool.shield + b.pool.book + b.pool.burst, 0);
+  // Le crâne du dé noir n'est pas un symbole annulé : raté quand même.
+  assert.equal(M.attackWithDisciplines({ ...base, pool: [{ c: 'white', f: 5 }, { c: 'black', f: 5 }], arcane: true }, []).atk.autoMiss, true);
+});

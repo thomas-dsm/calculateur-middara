@@ -94,3 +94,12 @@ test('capacités de symboles lues sur la barre de la carte (S bouclier, K livre,
   assert.equal(F.symAbilities('S* K* B*')[0].eff, 'other');
   assert.deepEqual(F.symAbilities(''), []);
 });
+
+// Seuils de dégâts d'une carte : Gatekeeper « If the Gatekeeper has 20 or more Damage, it Gains +3 » (icône Armure).
+test('thresholds : Gatekeeper gagne +3 Armure à 20 dégâts', () => {
+  const E = require('./enemies.js'), gk = E.find((e) => e.name === 'Gatekeeper');
+  const t = F.thresholds(gk);
+  assert.equal(t.length, 1);
+  assert.equal(t[0].at, 20); assert.equal(t[0].armor, 3); assert.equal(t[0].name, 'Keys on Keys');
+  assert.deepEqual(F.thresholds({ pass: [['X', 'Any time she is dealt **3** or more Damage from a single source, she Gains a Vow token.']] }), []);
+});
