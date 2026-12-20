@@ -1,3 +1,5 @@
+# ATTENTION : mundane, unique-mundane et upgrade viennent ici de PDF V1.1. Les images en ligne ont été
+# remplacées par la V1.2 avec tools/images12.py : relancer celui-ci après ce script.
 import sys, json, io, re; sys.stdout.reconfigure(encoding="utf-8")
 import pymupdf
 from PIL import Image
