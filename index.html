@@ -302,6 +302,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct.foe[aria-pressed=true]{border:2px solid var(--gold)}
 .foesel{margin-left:0;max-width:100%}
 .foepickb{flex:none}
+.atkcards{display:flex;gap:8px;align-items:flex-end;margin:2px 0 8px}
+.atkcards[hidden]{display:none}
+.atkcards figure{margin:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.atkcards .acHero{flex:1.7 1 0}
+.atkcards .acWpn{flex:1 1 0}
+.atkcards .thumb{width:100%}
+.atkcards figcaption{font-size:12px;line-height:1.15;color:var(--soft);text-align:center;overflow-wrap:anywhere}
+.atkcards figcaption b{font:700 12px Cinzel,serif;color:var(--ink)}
 .pfgrid{overflow:auto;min-height:0}
 #foeOv .foecats{flex-wrap:wrap !important;overflow:visible;margin:0}
 #pfLvl .pg{min-height:38px;font-size:15px}
@@ -392,6 +400,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <form id="f" autocomplete="off">
     <section class="view" id="v-atk">
       <fieldset><legend>Dés de combat</legend>
+        <div class="atkcards" id="atkCards" hidden></div>
         <div class="link" id="atkLink" hidden></div>
         <div class="pool" id="pool"></div>
         <div class="add" id="add" data-p="pool"><span>Ajouter un dé : touchez sa couleur, puis la face obtenue</span></div>
@@ -552,8 +561,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div id="pfGrid" class="pfgrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261220h"></script>
-<script src="i18n-en.js?v=20261220h"></script>
+<script src="i18n.js?v=20261220i"></script>
+<script src="i18n-en.js?v=20261220i"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -573,13 +582,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261220h"></script>
-<script src="items.js?v=20261220h"></script>
-<script src="adventurers.js?v=20261220h"></script>
-<script src="deck.js?v=20261220h"></script>
-<script src="enemies.js?v=20261220h"></script>
-<script src="foes.js?v=20261220h"></script>
-<script src="glossary.js?v=20261220h"></script>
+<script src="calc.js?v=20261220i"></script>
+<script src="items.js?v=20261220i"></script>
+<script src="adventurers.js?v=20261220i"></script>
+<script src="deck.js?v=20261220i"></script>
+<script src="enemies.js?v=20261220i"></script>
+<script src="foes.js?v=20261220i"></script>
+<script src="glossary.js?v=20261220i"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1366,6 +1375,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   // ---- Liens du deck avec les onglets Attaque et Sort ----
   function drawLinks() {
     const d = pg.deck, lo = MD.weaponLoadout(d, GG(), IT, pg.disc), who = esc(d.hero.name || pg.name);
+    // Carte du personnage et cartes de ses armes, au-dessus des dés (touchez pour agrandir).
+    const adv = ADVD[d.hero.adv], wc = d.weapons.map((w) => ITD[w.card]).filter(Boolean);
+    const shot = (img, name, cls, lab) => '<figure class="' + cls + '"><button type="button" class="thumb" data-zoomsrc="' + img + T('" aria-label="Agrandir la carte ') + esc(name) + '"><img' + imgAt(img) + ' alt="" loading="lazy"></button><figcaption>' + lab + '</figcaption></figure>';
+    $('atkCards').hidden = !adv && !wc.length;
+    $('atkCards').innerHTML = (adv ? shot(adv.img, adv.name, 'acHero', '<b>' + esc(adv.name) + '</b>') : '')
+      + wc.map((c, i) => shot(c.img, c.name, 'acWpn', T('Arme ') + (i + 1) + '<br><b>' + esc(c.name) + '</b>')).join('');
     $('atkLink').hidden = !lo.dice.length;
     $('atkLink').innerHTML = lo.dice.length ? T('<span>Armes de <b>') + who + T('</b> : ') + lo.names.map(esc).join(' + ') + (lo.choice ? T('<small style="display:block">Gigas Grip : 2 dés au choix parmi ') + lo.choice.map((c) => CI[c][1].toLowerCase()).join(', ') + T(' (p. 75). Les 2 plus forts sont pris ; changez-les dans le sélecteur si besoin.</small>') : '') + T('</span><button type="button" class="btn2" id="useW">Prendre ces armes</button>') : '';
     const cd = MD.deckDice(SAN(d), IT).cast;
@@ -1396,6 +1411,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     drawPool('castPool'); update();
   }
   $('atkLink').addEventListener('click', (e) => { if (e.target.closest('#useW')) useWeapons(); });
+  $('atkCards').addEventListener('click', (e) => { const z = e.target.closest('[data-zoomsrc]'); if (!z) return; $('zoomImg').src = z.dataset.zoomsrc; $('zoomImg').alt = ''; $('zoomOv').hidden = false; document.body.style.overflow = 'hidden'; });
   // Défense et Armure du personnage de la page (carte d'aventurier + objets équipés).
   function useDefStats() {
     const ds = MD.deckStats(SAN(pg.deck), IT, pg.disc, M.DISCIPLINES);
