@@ -182,6 +182,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .dodge{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:4px 0 8px}
 .dodge .none{background:var(--bg);color:var(--ink);border:1px solid var(--edge);font:600 13px "Alegreya Sans",sans-serif;opacity:1}
 .dodge .none[aria-pressed=true]{border:2px solid var(--ink)}
+.omini{display:none;margin:2px 0 0;font-size:14px;color:var(--ink)}
+.omini b{color:var(--gold)}
 .more{display:none;background:none;border:0;color:var(--teal);font:600 15px "Alegreya Sans",sans-serif;padding:6px 0;min-height:32px;cursor:pointer}
 .it{border:1px solid var(--edge);border-radius:12px;padding:8px 10px;background:var(--bg);margin:8px 0}
 .it .dh{margin-bottom:4px}
@@ -237,7 +239,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ovb .pages{flex-wrap:wrap;overflow:visible}
 #ovType:empty{display:none}
 #ovType .pg{min-height:36px;font-size:14px;padding:0 10px}
-.tyl{align-self:center;font:700 13px Cinzel,serif;color:var(--red);margin-right:2px}
+.tyl{flex:none;align-self:center;font:700 13px Cinzel,serif;color:var(--red);margin-right:2px}
 .ovb .pg{min-height:40px}
 .cgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:2px 2px 8px}
 .ct{display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
@@ -307,14 +309,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @media (max-width:370px){.tabs button{padding:10px 3px;font-size:13.5px}}
 .zoom img{max-width:min(480px,100%);max-height:100%;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 @media (max-width:760px){
-main{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
+main{grid-template-columns:minmax(0,1fr);padding-bottom:250px}
 .resw{position:static;max-height:none;overflow:visible;margin:0;padding:0}
 .res{position:fixed;left:0;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;border-width:2px 0 0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
 .tok{width:84px;height:84px}
 .tok b{font-size:38px}
 .verdict{font-size:20px}
 .sum{display:none}
-.res.open .sum{display:block;max-height:40vh;overflow:auto}
+.res.open .sum{display:block}
+/* Barre du bas : chances et suivi des dégâts seulement dans le détail ouvert ; le panneau ouvert défile. */
+.res:not(.open) .odds,.res:not(.open) .trk{display:none}
+.res.open{max-height:85vh;overflow-y:auto;overscroll-behavior:contain}
+.omini:not([hidden]){display:block}
+/* Choix des cartes : rangs et types sur une ligne qui défile de côté, pour laisser la place aux cartes. */
+.ovb .pages{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.ovb .pg{min-height:38px;font-size:14px;padding:0 11px}
 .reset{margin-top:10px;min-height:44px}
 .src{display:none}
 .more{display:inline-block}
@@ -502,7 +511,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <aside class="res" id="res" aria-live="polite">
     <div class="top">
       <div class="tok" id="tok"><b id="big">0</b></div>
-      <div><p class="verdict" id="verdict"></p><p class="note" id="note"></p><button class="more" id="more" type="button">Voir le détail</button></div>
+      <div><p class="verdict" id="verdict"></p><p class="note" id="note"></p><p class="omini" id="oddsMini" hidden></p><button class="more" id="more" type="button">Voir le détail</button></div>
     </div>
     <div class="odds" id="odds" hidden></div>
     <ul class="sum" id="sum"></ul>
@@ -520,8 +529,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div class="cgrid" id="ovGrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261220b"></script>
-<script src="i18n-en.js?v=20261220b"></script>
+<script src="i18n.js?v=20261220c"></script>
+<script src="i18n-en.js?v=20261220c"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -541,13 +550,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261220b"></script>
-<script src="items.js?v=20261220b"></script>
-<script src="adventurers.js?v=20261220b"></script>
-<script src="deck.js?v=20261220b"></script>
-<script src="enemies.js?v=20261220b"></script>
-<script src="foes.js?v=20261220b"></script>
-<script src="glossary.js?v=20261220b"></script>
+<script src="calc.js?v=20261220c"></script>
+<script src="items.js?v=20261220c"></script>
+<script src="adventurers.js?v=20261220c"></script>
+<script src="deck.js?v=20261220c"></script>
+<script src="enemies.js?v=20261220c"></script>
+<script src="foes.js?v=20261220c"></script>
+<script src="glossary.js?v=20261220c"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -1594,7 +1603,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   const pct = (x) => (x >= 0.995 && x < 1 ? '> 99' : x > 0 && x < 0.005 ? '< 1' : Math.round(x * 100)) + ' %';
   const dec = (x) => (Math.round(x * 10) / 10).toLocaleString(FR ? 'fr-FR' : 'en-US');
   function drawOdds(o, t, x) {
-    const box = $('odds'); box.hidden = !o; if (!o) return;
+    const box = $('odds'); box.hidden = !o; $('oddsMini').hidden = !o; if (!o) return;
+    // Téléphone : une ligne dans la barre du bas, le reste dans « Voir le détail ».
+    $('oddsMini').innerHTML = esc(t[0]) + ' : <b>' + pct(o.pHit) + '</b> · ' + esc(t[2].toLowerCase()) + ' <b>' + dec(o.mean) + '</b>';
     const left = trkLeft(), keys = Object.keys(o.dist).map(Number), mx = Math.max(...keys, 1), top = Math.max(...keys.filter((k) => k > 0).map((k) => o.dist[k]), 0) || 1; // la barre « 0 dégât » plafonne : les autres restent lisibles
     const bar = (lab, p) => '<div class="ob"><span>' + lab + '</span><b>' + pct(p) + '</b></div><div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>';
     box.innerHTML = '<h3>' + T('Chances avant le jet') + '</h3>' + bar(t[0], o.pHit) + bar(t[1], o.pDmg)
