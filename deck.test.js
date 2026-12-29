@@ -791,3 +791,39 @@ test('Companion Harness, Byon Byon : la relique en plus reste sur la fiche (la l
   assert.equal(q.relics.length, 5);
   assert.match(D.deckIssues(q, [], DISCIPLINES, ITEMS).join(), /Quiver/);
 });
+
+const COMP = require('./companions.js');
+const comp = (n) => D.companionToSlot(COMP.find((c) => c.name === n));
+
+test('compagnons (p. 71) : 10 cartes, une seule sur la fiche, carte gardée à l\'import', () => {
+  assert.equal(COMP.length, 10);
+  assert.equal(new Set(COMP.map((c) => c.id)).size, 10);
+  assert.equal(COMP.filter((c) => c.ch).length, 4, 'les 4 compagnons du jeu de base ont leur chapitre');
+  for (const c of COMP) assert.ok(c.text && c.hid && (c.ch || c.exp), c.name);
+  const d = D.sanitizeDeck({ companion: comp('Eli') });
+  assert.deepEqual(d.companion, { name: 'Eli', note: '', card: 'comp-eli' });
+  assert.deepEqual(D.sanitizeDeck({ companion: { name: 'Tom', note: 'x' } }).companion, { name: 'Tom', note: 'x', card: '' });
+  const relics = ['a', 'b', 'c'].map((name) => ({ name }));
+  assert.equal(D.relicLimit(D.sanitizeDeck({ relics: [{ name: 'Companion Harness', card: 'pb-001' }].concat(relics), companion: comp('Eli') })), 4);
+});
+
+test('Bound Aisling : −2 Mouvement, avec sa source, et esquive interdite', () => {
+  const d = D.sanitizeDeck({ hero: { mov: 6 }, companion: comp('Bound Aisling') });
+  assert.equal(D.deckStats(d, [], [], DISCIPLINES).mov, 4);
+  assert.deepEqual(D.statSources(d, [], [], DISCIPLINES).mov[1], ['Bound Aisling', -2]);
+  assert.equal(D.cantDodge(d), true);
+  assert.equal(D.cantDodge(D.sanitizeDeck({ companion: comp('Eli') })), false);
+  assert.equal(D.cantDodge(D.blankDeck()), false);
+  const c = COMP.find((x) => x.name === 'Bound Aisling'); assert.equal(c.mov, -2); assert.ok(c.noDodge);
+});
+
+test('compagnons à vérifier : Gage pour Remi seulement, Pupper Supplies amène déjà Adlet Pup', () => {
+  const iss = (o) => D.deckIssues(D.sanitizeDeck(o), [], DISCIPLINES).filter((t) => /Gage|Pupper/.test(t)).length;
+  assert.equal(iss({ hero: { adv: 'remi', name: 'Remi Moretti' }, companion: comp('Gage') }), 0);
+  assert.equal(iss({ hero: { adv: 'rook', name: 'Rook Lars' }, companion: comp('Gage') }), 1);
+  assert.equal(iss({ companion: comp('Gage') }), 0);
+  const pup = { name: 'Pupper Supplies', card: 'pb-011' };
+  assert.equal(iss({ relics: [pup], companion: comp('Eli') }), 1);
+  assert.equal(iss({ relics: [pup], companion: comp('Adlet Pup') }), 0);
+  assert.equal(iss({ relics: [pup] }), 0);
+});

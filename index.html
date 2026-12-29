@@ -226,6 +226,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .ct.spoil .hid{aspect-ratio:919/769;border-radius:6px;border:1px dashed var(--gold);display:grid;place-items:center;font:700 34px Cinzel,serif;color:var(--gold);background:var(--bg)}
 .cgrid .ghead{grid-column:1/-1;margin:6px 0 0;font:700 15px Cinzel,serif;color:var(--red);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .cgrid .ghead small{font:400 13px "Alegreya Sans",sans-serif;color:var(--soft);flex-basis:100%}
+.ct.spoil.comp .hid{aspect-ratio:360/556}
 .ct small.chap{color:var(--red);font-weight:700}
 .cgrid .ghead .btn2{font-size:12px;padding:3px 10px}
 .ov.zoom img{max-width:min(900px,100%)}
@@ -566,8 +567,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div id="pfGrid" class="pfgrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261229a"></script>
-<script src="i18n-en.js?v=20261229a"></script>
+<script src="i18n.js?v=20261229b"></script>
+<script src="i18n-en.js?v=20261229b"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -587,13 +588,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261229a"></script>
-<script src="items.js?v=20261229a"></script>
-<script src="adventurers.js?v=20261229a"></script>
-<script src="deck.js?v=20261229a"></script>
-<script src="enemies.js?v=20261229a"></script>
-<script src="foes.js?v=20261229a"></script>
-<script src="glossary.js?v=20261229a"></script>
+<script src="calc.js?v=20261229b"></script>
+<script src="items.js?v=20261229b"></script>
+<script src="adventurers.js?v=20261229b"></script>
+<script src="companions.js?v=20261229b"></script>
+<script src="deck.js?v=20261229b"></script>
+<script src="enemies.js?v=20261229b"></script>
+<script src="foes.js?v=20261229b"></script>
+<script src="glossary.js?v=20261229b"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -934,6 +936,16 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       + T('<small>Carte V') + a.ver + '</small><small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Conviction ') + a.conv.map(dieN).join(' + ') + T(' · Incantation ') + dieN(a.cast) + '</small>'
       + T('<details><summary>Capacité</summary>') + a.ability.map(([n, c, t]) => '<p><b style="display:inline;font-size:14px">' + esc(n) + '</b>' + (c ? ' (' + c + ')' : '') + ' : ' + esc(t) + '</p>').join('') + '</details></div></div>';
   }
+  // ---- Compagnons (companions.js, p. 71) : carte choisie, agrandissable ----
+  const CP = window.MiddaraCompanions || [];
+  const CPD = Object.fromEntries(CP.map((c) => [c.id, c]));
+  const compFx = (c) => (c.noDodge ? T('Compté : Mouvement −2, esquive impossible') : '');
+  function compBox(id) {
+    const c = CPD[id]; if (!c) return '';
+    return '<div class="cbox"><button type="button" class="thumb" data-zoomsrc="' + c.img + T('" aria-label="Agrandir la carte ') + esc(c.name) + '"><img' + imgAt(c.img) + ' alt="" loading="lazy"></button><div class="ctext"><b>' + esc(c.name) + '</b>'
+      + '<small>' + esc(c.tags) + '</small><small>' + (c.exp ? EXPS[c.exp] : T('Histoire (Acte 1)')) + '</small>' + (compFx(c) ? '<small>' + compFx(c) + '</small>' : '')
+      + T('<details><summary>Texte de la carte</summary><p>') + esc(c.text) + '</p></details></div></div>';
+  }
   // Compétences et SP : petites cases modifiables (valeurs de la carte d'aventurier).
   const miniH = (rows) => '<div class="bon">' + rows.map(([p, lab]) => '<div class="bst"><span>' + lab + '</span><span class="step"><button type="button" data-dkd="' + p + '" data-d="-1" aria-label="' + lab + T(' moins">−</button><input data-dk="') + p + '" type="number" inputmode="numeric" min="0" aria-label="' + lab + '" value="' + (getP(p) || 0) + '"><button type="button" data-dkd="' + p + '" data-d="1" aria-label="' + lab + ' plus">+</button></span></div>').join('') + '</div>';
 
@@ -964,7 +976,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       + single('core', T('Cœur'), T('Nom du cœur'), bonusH('core') + upgH('core.upg', T('Amélioration (Core Upgrade)'), 'core')) + '</fieldset>';
     h += T('<fieldset><legend>Accessoire, familier, compagnon</legend>') + single('accessory', T('Accessoire (Accessory)'), T('Nom de l\'accessoire'), bonusH('accessory'))
       + single('familiar', T('Familier (Familiar)'), T('Nom du familier'), bonusH('familiar'))
-      + '<div class="it">' + head(T('Compagnon (Companion)')) + '<div class="ln">' + tx('companion.name', T('Nom du compagnon')) + tx('companion.note', T('Capacités, notes…'), 200, 'note-in') + '</div></div></fieldset>';
+      + '<div class="it">' + head(T('Compagnon (Companion)')) + compBox(d.companion.card) + '<div class="ln">' + tx('companion.name', T('Nom du compagnon'))
+        + '<button type="button" class="btn2" data-act="pickcomp">' + (d.companion.card ? T('Changer de carte') : T('Choisir une carte')) + '</button>' + (d.companion.name || d.companion.card ? '<button type="button" class="x" data-act="clear" data-slot="companion' + T('">Vider</button>') : '') + '</div><div class="ln">' + tx('companion.note', T('Capacités, notes…'), 200, 'note-in') + '</div></div></fieldset>';
     const list = (slot, legend, label, max, extra) => '<fieldset><legend>' + legend + ' · ' + d[slot].length + ' / ' + max + '</legend>' + (extra || '')
       + d[slot].map((r, i) => '<div class="it">' + head(label + ' ' + (i + 1), [slot, i]) + cardBox(r.card) + '<div class="ln">' + tx(slot + '.' + i + '.name', T('Nom')) + (slot === 'relics' ? selH(slot + '.' + i + '.tier', TIER, T('Rang')) : '') + (slot === 'pack' ? selH(slot + '.' + i + '.type', PTYPE, T('Type')) : '') + pickBtn(slot, i, r.card ? T('Changer de carte') : T('Choisir une carte')) + '</div>' + (slot === 'relics' ? bonusH('relics.' + i) : '') + '<div class="ln">' + tx(slot + '.' + i + '.note', T('Vos notes…'), 200, 'note-in') + '</div></div>').join('')
       + '<div class="bar">' + pickBtn(slot, null, '+ ' + label + T(' (carte)')).replace('>+', (d[slot].length >= max ? ' disabled' : '') + '>+') + add(slot, label, d[slot].length >= max) + '</div></fieldset>';
@@ -972,7 +985,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const acc = d.accessory.card, xr = [d.core.card === 'rare-053' && T('Seraphim Sidekick : +1 relique et +1 consommable.'),
       acc === 'accessory-003' && T('Quiver : +1 relique, réservée à une ARROW ; 2 ARROW au plus, du même nom possible.'),
       acc === 'accessory-004' && T('Swashbuckler\'s Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.'),
-      d.relics.some((r) => r.card === 'pb-001') && (MD.hasCompanion(d) ? T('Companion Harness : +1 relique (vous avez un compagnon) et +2 places dans le sac.') : T('Companion Harness : +2 places dans le sac. Pour la relique en plus (COMBO: COMPANION), notez votre compagnon plus haut ou équipez Pupper Supplies.'))].filter(Boolean);
+      d.relics.some((r) => r.card === 'pb-001') && (MD.hasCompanion(d) ? T('Companion Harness : +1 relique (vous avez un compagnon) et +2 places dans le sac.') : T('Companion Harness : +2 places dans le sac. Pour la relique en plus (COMBO: COMPANION), choisissez votre compagnon plus haut ou équipez Pupper Supplies.'))].filter(Boolean);
     h += list('relics', T('Reliques (Relics)'), T('Relique'), MD.relicLimit(d), xr.length ? '<p class="note" style="margin:0">' + xr.join(' ') + '</p>' : '');
     h += list('consumables', T('Consommables (Consumables)'), T('Consommable'), MD.consumableLimit(d));
     h += list('pack', T('Sac (Pack)'), 'Objet', MD.packLimit(d), T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
@@ -992,15 +1005,15 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
 
   // Choix d'une carte : fenêtre avec recherche et classement par rang (celui des PDF de cartes).
   let picking = null, ovTier = 'all', ovType = 'all', moreTags = false, lastExtra = [];
-  // Aventuriers de l'histoire déjà révélés par le joueur (gardés dans le navigateur).
+  // Aventuriers de l'histoire et compagnons déjà révélés par le joueur (gardés dans le navigateur).
   const SPOIL_KEY = 'middara-spoil-adv';
   let spoilOk = new Set();
   try { spoilOk = new Set(JSON.parse(localStorage.getItem(SPOIL_KEY) || '[]')); } catch (e) {}
   const saveSpoil = () => { try { localStorage.setItem(SPOIL_KEY, JSON.stringify([...spoilOk])); } catch (e) {} };
   function openPicker(p) {
     picking = p; ovTier = 'all'; ovType = 'all'; moreTags = false; $('ovQ').value = '';
-    $('ovQ').placeholder = p.adv ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
-    $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
+    $('ovQ').placeholder = p.adv || p.comp ? T('Chercher un nom ou une capacité…') : T('Chercher un nom, un tag, un mot du texte…');
+    $('ovT').textContent = p.adv ? T('Choisir un aventurier') : p.comp ? T('Choisir un compagnon') : p.kind ? T('Choisir une amélioration') : T('Choisir : ') + SLOT[p.slot][1].toLowerCase();
     drawPicker2(); $('cardOv').hidden = false; document.body.style.overflow = 'hidden'; $('ovQ').focus();
   }
   function closeOv() { $('cardOv').hidden = true; $('zoomOv').hidden = true; document.body.style.overflow = ''; picking = null; }
@@ -1009,17 +1022,30 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   function drawPicker2() {
     const p = picking; if (!p) return;
     const q = $('ovQ').value.trim().toLowerCase();
+      // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
+    const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
+    // Initiales seules (« A. D. ») : on reconnaît son personnage sans voir le nom des autres.
+    const ini = (a) => a.name.split(/\s+/).map((w) => w[0].toUpperCase() + '.').join(' ');
+    if (p.comp) {
+      // Compagnons : tous viennent d'un paquet de cartes cachées, donc masqués comme les aventuriers de l'histoire.
+      $('ovType').innerHTML = ''; $('ovTier').innerHTML = '';
+      const card = (c) => '<div class="ctw"><button type="button" class="ct" data-comp="' + c.id + '"><img' + imgAt(c.img) + ' alt="" loading="lazy"><span>' + esc(c.name) + '</span>' + chap(c) + (c.only ? '<small>' + T('Remi seulement') + '</small>' : '') + (compFx(c) ? '<small>' + compFx(c) + '</small>' : '') + '</button>' + zmB(c.img, c.name) + '</div>';
+      const hid = (c) => '<button type="button" class="ct spoil comp" data-reveal="' + c.id + T('" aria-label="Compagnon caché : toucher pour révéler">') + '<div class="hid">' + ini(c) + '</div>' + T('<span>Compagnon caché</span>') + chap(c) + T('<small>Spoiler : toucher pour révéler la carte</small></button>');
+      const see = CP.filter((c) => (spoilOk.has(c.id) ? !q || (c.name + ' ' + c.text).toLowerCase().includes(q) : !q || c.name.toLowerCase().includes(q)));
+      const groups = ['', ...Object.keys(EXPS)].map((k) => [k, see.filter((c) => c.exp === k)]).filter(([, g]) => g.length);
+      $('ovGrid').innerHTML = !see.length ? T('<p class="note">Aucune carte ne correspond.</p>')
+        : '<p class="ghead">' + T('Compagnons') + (CP.some((c) => spoilOk.has(c.id)) ? T('<button type="button" class="btn2 sm" data-spoil="hide">Tout cacher</button>') : '') + (CP.some((c) => !spoilOk.has(c.id)) ? T('<button type="button" class="btn2 sm" data-spoil="all">Tout révéler</button>') : '')
+          + '<small>' + T('Un seul compagnon par aventurier, en plus des objets (p. 71). Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir.') + '</small></p>'
+          + groups.map(([k, g]) => '<p class="ghead">' + (k ? EXPS[k] : T('Histoire (Acte 1)')) + '</p>' + g.map((c) => (spoilOk.has(c.id) ? card(c) : hid(c))).join('')).join('');
+      return;
+    }
     if (p.adv) {
       // Cartes d'aventurier V1.2 seulement : pas de filtre.
       $('ovType').innerHTML = '';
       $('ovTier').innerHTML = '';
-      // Chapitre d'UM1 où l'aventurier de l'histoire rejoint le groupe (ordre d'arrivée, adventurers.js).
-      const chap = (a) => (a.ch ? '<small class="chap">' + T('Rejoint le groupe : chapitre ') + a.ch + (a.chAlt ? T(' (ou ') + a.chAlt + ')' : '') + '</small>' : '');
       const card = (a) => '<div class="ctw"><button type="button" class="ct adv" data-adv="' + a.id + '"><img src="' + a.img + '" alt="" loading="lazy"><span>' + esc(a.name) + T('</span><small>Carte V') + a.ver + '</small>' + chap(a) + '<small>' + advStats(a) + '</small><small>' + advSkills(a.skills) + T('</small><small>Capacité : ') + a.ability.map((x) => esc(x[0])).join(', ') + '</small></button>' + zmB(a.img, a.name) + '</div>';
       // Anti-spoiler : un aventurier de l'histoire reste caché (ni image, ni nom) tant qu'on ne l'a pas révélé.
       // Une recherche ne fait apparaître un aventurier caché que si elle porte sur son nom.
-      // Initiales seules (« A. D. ») : on reconnaît son personnage sans voir le nom des autres.
-      const ini = (a) => a.name.split(/\s+/).map((w) => w[0].toUpperCase() + '.').join(' ');
       const hidden = (a) => '<button type="button" class="ct adv spoil" data-reveal="' + a.id + T('" aria-label="Aventurier caché : toucher pour révéler">') + '<div class="hid">' + ini(a) + '</div>' + T('<span>Aventurier caché</span>') + chap(a) + T('<small>Spoiler : toucher pour révéler la carte</small></button>');
       const vis = ADV, base = vis.filter((a) => !a.story), story = vis.filter((a) => a.story);
       const hit = (a) => !q || (a.name + ' ' + a.ability.flat().join(' ')).toLowerCase().includes(q);
@@ -1083,12 +1109,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const rv = e.target.closest('[data-reveal]'), sp = e.target.closest('[data-spoil]');
     if (rv || sp) {
       if (rv) spoilOk.add(rv.dataset.reveal);
-      else if (sp.dataset.spoil === 'all') ADV.filter((a) => a.story).forEach((a) => spoilOk.add(a.id));
-      else spoilOk.clear();
+      else for (const x of picking.comp ? CP : ADV.filter((a) => a.story)) { if (sp.dataset.spoil === 'all') spoilOk.add(x.id); else spoilOk.delete(x.id); }
       saveSpoil(); drawPicker2();
-      const b = rv && $('ovGrid').querySelector('[data-adv="' + rv.dataset.reveal + '"]'); if (b) b.focus();
+      const b = rv && $('ovGrid').querySelector('[data-adv="' + rv.dataset.reveal + '"],[data-comp="' + rv.dataset.reveal + '"]'); if (b) b.focus();
       return;
     }
+    const cb = e.target.closest('[data-comp]');
+    if (cb && picking && picking.comp) { pg.deck.companion = MD.companionToSlot(CPD[cb.dataset.comp]); pg.deck = SAN(pg.deck); closeOv(); drawDeck(); drawDDodge(); update(); return; }
     const ab = e.target.closest('[data-adv]');
     if (ab && picking && picking.adv) {
       // Remplace la carte d'aventurier (stats, dés, compétences) ; l'équipement reste.
@@ -1118,6 +1145,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     }
     const a = b.dataset.act; if (!a) return;
     if (a === 'pick') { openPicker(b.dataset.i === undefined ? { slot: b.dataset.slot } : { slot: b.dataset.slot, i: +b.dataset.i }); return; }
+    if (a === 'pickcomp') { openPicker({ comp: true }); return; }
     if (a === 'pickadv') { openPicker({ adv: true }); return; }
     if (a === 'pickup') { openPicker({ path: b.dataset.path, kind: b.dataset.kind }); return; }
     if (a === 'addw') d.weapons.push({ name: '', tier: '', note: '', hands: +b.dataset.h, dice: [], upg: Array(+b.dataset.h).fill(''), pierce: 0, sym: { shield: 0, burst: 0, book: 0 } });
@@ -1133,7 +1161,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     else if (a === 'adddie') d.weapons[+b.dataset.i].dice.push(b.dataset.c);
     else if (a === 'rmdie') d.weapons[+b.dataset.i].dice.splice(+b.dataset.k, 1);
     pg.deck = SAN(d);
-    drawDeck(); update();
+    drawDeck(); drawDDodge(); update();
   });
   $('deckBody').addEventListener('toggle', (e) => { const m = e.target.dataset && e.target.dataset.mods; if (m) { if (e.target.open) openMods.add(m); else openMods.delete(m); } }, true);
   $('deckBody').addEventListener('input', (e) => {
@@ -1445,7 +1473,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       + rollBtn('data-dgroll="dodge"', T('Lancer le dé noir (Roll)'));
   }
   function drawDDodge() {
-    $('dDodge').innerHTML = '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + T('">Aucune</button>')
+    $('dDodge').innerHTML = (MD.cantDodge(pg.deck) ? '<p class="note" style="margin:0 0 6px;flex-basis:100%;grid-column:1/-1">' + T('Votre compagnon Bound Aisling vous empêche d\'esquiver.') + '</p>' : '') + '<button type="button" class="face none" data-ddg="" aria-pressed="' + (pg.dDodge === null) + T('">Aucune</button>')
       + M.FACES.black.map((_, i) => faceHtml('black', pg.dDodge, i, pg.dDodge === i, 'data-ddg="' + i + '"')).join('')
       + rollBtn('data-dgroll="dDodge"', T('Lancer le dé noir (Roll)'));
   }
@@ -1644,9 +1672,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   const SYMI2 = (c) => ['shield', 'book', 'burst'].map((k) => IC[k].repeat(c[k] || 0)).join('');
   const EFFN = { phys: T('physique'), magic: T('magique'), pierce: T('perce-armure'), roll: T('au jet') };
   // Attaque de l'ennemi de l'onglet Défense, pour une réserve de dés et une esquive données.
+  // Bound Aisling (compagnon) : « you can not DODGE » ; la face choisie et NIMBLE sont alors ignorées.
+  const noDg = () => MD.cantDodge(pg.deck);
   function defCalc(pool, dodge) {
+    if (noDg()) dodge = null;
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
-    return M.enemyAttack({ pool, abilities, dodge, nimble: pg.dNimble, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
+    return M.enemyAttack({ pool, abilities, dodge, nimble: pg.dNimble && !noDg(), dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
   }
   function defView() {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
@@ -1660,7 +1691,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const verdict = none ? T('Aucun dé') : r.autoMiss ? T('Raté (crâne)') : r.hit ? (r.final ? T('Touché — vous subissez ') + pl(r.final, T('dégât')) : T('Touché — aucun dégât')) : (R.dodge ? T('Esquivé') : T('Raté'));
     let note = none ? T('Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.') : missing ? T('Choisissez la face de chaque dé.')
       : r.autoMiss ? T('Le crâne du dé noir de l\'ennemi rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre votre Défense ') + r.def + '.' : r.final ? T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur votre carte.') : T('Votre armure absorbe tout.');
-    if (!none && !missing && pg.dNimble && pg.dDodge === null && !fe('t_darkness')) note += T(' NIMBLE : choisissez la face du dé noir d\'esquive.');
+    if (!none && !missing && pg.dNimble && pg.dDodge === null && !noDg() && !fe('t_darkness')) note += T(' NIMBLE : choisissez la face du dé noir d\'esquive.');
     if (!none && !missing && r.counter) note += T(' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).');
     // Une ligne par capacité de symbole dépensée, à sa place dans le calcul, comme les sources de l'onglet Attaque.
     const symRows = (eff, f) => R.used.filter((a) => a.eff === eff).map((a) => li(T('Symboles ') + (a.times > 1 ? a.times + ' × ' : '') + '<span class="sy">' + SYMI2(a.cost) + '</span>', f(a.times * n0(a.v)))).join('');
@@ -1671,7 +1702,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const arm = num('dArmor') + (fe('barrier') ? 1 : 0);
     let rows = li(T('Dés de ') + esc(who), p.sum) + (fe('courage') ? li(T('Courage (ennemi)'), fe('courage').t) : '') + symRows('roll', sg)
       + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li(T('Autre bonus / malus'), sg(num('dRollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (ennemi)'), '− 1') : '') + li(T('Jet de l\'ennemi'), r.total, 'tot')
-      + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge + (pg.dNimble ? T(' (dont NIMBLE + 1)') : '') : '') + (fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
+      + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge + (pg.dNimble ? T(' (dont NIMBLE + 1)') : '') : '') + (noDg() ? ' (Bound Aisling' + T(' : esquive impossible)') : fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
     if (r.hit) {
       rows += li(T('Écart'), '+ ' + r.margin) + symRows('phys', (v) => '+ ' + v) + symRows('pierce', (v) => '+ ' + v + T(' perce-armure')) + (num('dPhys') ? li(T('Dégâts physiques en plus'), sg(num('dPhys'))) : '')
         + li(T('Votre armure ') + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure ') + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
@@ -1821,10 +1852,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       $('reset').textContent = T('Nouvelle attaque');
     } else if (pg.view === 'def') {
       ({ big, cls, verdict, note, rows } = defView());
-      const dodging = pg.dNimble || (pg.dDodge !== null && pg.dDodge !== undefined), dc = pg.defPool.map((d) => d.c), nd = dc.length;
+      const dodging = !noDg() && (pg.dNimble || (pg.dDodge !== null && pg.dDodge !== undefined)), dc = pg.defPool.map((d) => d.c), nd = dc.length;
       od = M.odds(dodging ? dc.concat('black') : dc, (f) => { const X = defCalc(pg.defPool.map((d, i) => ({ ...d, f: f[i] })), dodging ? f[nd] : null); return { hit: X.atk.hit, dmg: X.atk.final }; });
       odT = [T('L\'ennemi vous touche'), T('Vous subissez au moins 1 dégât'), T('Dégâts subis en moyenne')]; odX = dodging ? T(' + votre dé d\'esquive') : '';
-      gain = pg.defPool.length && !unset('defPool') && !(pg.dNimble && pg.dDodge === null && !pg.dfx.includes('t_darkness')) ? big : null;
+      gain = pg.defPool.length && !unset('defPool') && !(pg.dNimble && !noDg() && pg.dDodge === null && !pg.dfx.includes('t_darkness')) ? big : null;
       $('reset').textContent = T('Nouvelle attaque ennemie');
     } else if (pg.view === 'foe') {
       ({ big, cls, verdict, note, rows } = foeView());

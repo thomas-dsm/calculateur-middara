@@ -42,7 +42,8 @@
     accessory: item,
     // Familier (p. 24 : 1 au plus) : carte du catalogue possible ; ses icônes comptent comme celles d'un objet équipé.
     familiar: (o) => { const it = item(o); return { name: it.name, note: it.note, card: it.card, bonus: it.bonus }; },
-    companion: (o) => ({ name: str(o.name), note: note(o.note) })
+    // Compagnon (p. 71 : 1 au plus, hors limite d'objets) : carte de companions.js possible.
+    companion: (o) => ({ name: str(o.name), note: note(o.note), card: cardId(o.card) })
   };
 
   // Objets qui donnent un emplacement de relique en plus.
@@ -64,7 +65,11 @@
   // an additional Relic » (un compagnon nommé sur la fiche, ou Pupper Supplies : « You gain […] Adlet Pup »).
   const BYON = 'tp-004', HARNESS = 'pb-001', BAG_HOLDING = 'pb-012', HEDONIST = 'ksr-011', GARB_MINI = 'ksr-002', RINGS = 'ks1-004';
   const hasRelic = (d, id) => arr(d.relics).some((r) => r && r.card === id);
-  const hasCompanion = (d) => !!(d.companion && d.companion.name) || hasRelic(d, 'pb-011');
+  const hasCompanion = (d) => !!(d.companion && (d.companion.name || d.companion.card)) || hasRelic(d, 'pb-011');
+  const companionToSlot = (c) => ({ name: c.name, note: '', card: c.id });
+  // Bound Aisling (Trail of a Princess) : « PASSIVE Gain -2 [Movement] and you can not DODGE or make Jump Checks ».
+  const BOUND_AISLING = 'comp-bound-aisling';
+  const cantDodge = (d) => !!(d && d.companion && d.companion.card === BOUND_AISLING);
   const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0) + (hasRelic(d, BYON) ? 1 : 0) + (hasRelic(d, HARNESS) && hasCompanion(d) ? 1 : 0);
   // Sac : Companion Harness « Your Pack size increases by 2 », Ye Olde Bag of Holding « Increase your Pack Size by 3 »,
   // Hedonist's Potion Bag « 3 additional Items in your Pack so long as they contain the POTION, ALCOHOL, DRUG, or TOBACCO Tag ».
@@ -145,6 +150,7 @@
     // Obscene Rings : « Any Armor Value printed on your equipped Armor is reduced to 0 ».
     const rings = d.accessory && d.accessory.card === RINGS;
     put(named(d.armor, T('Armure')), rings ? { ...d.armor.bonus, armor: 0 } : d.armor.bonus); put(named(d.core, T('Cœur')), d.core.bonus); put(named(d.accessory, T('Accessoire')), d.accessory.bonus); put(named(d.familiar, T('Familier')), d.familiar.bonus);
+    if (cantDodge(d)) put(named(d.companion, T('Compagnon')), { mov: -2 });
     d.relics.forEach((r, i) => put(named(r, T('Relique ') + (i + 1)), r.bonus));
     const UP = Object.fromEntries(arr(items).filter((i) => i.type === 'upgrade').map((i) => [i.name.toLowerCase(), i]));
     for (const u of d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg)) { const c = UP[u.trim().toLowerCase()]; if (c) put(c.name, c); }
@@ -477,6 +483,10 @@
     // L'emplacement en plus ne prend qu'une ARROW (Quiver) ou une arme (Swashbuckler's Garb).
     const fits = free === QUIVER ? arrows > 0 : free === GARB ? arms.length > 0 : false;
     if (d.relics.length > base && !fits) out.push(free === QUIVER ? T('Quiver : la relique en plus doit être une ARROW') : T('Swashbuckler\'s Garb : la relique en plus doit être une arme à 1 main'));
+    // Gage : « COMPANION : REMI ONLY ». Pupper Supplies fait gagner Adlet Pup, et « limited to having only 1 Companion » (p. 71).
+    const cp = d.companion || {};
+    if (cp.card === 'comp-gage' && (d.hero.adv || d.hero.name) && d.hero.adv !== 'remi' && !/^remi\b/i.test(d.hero.name)) out.push(T('Gage : compagnon réservé à Remi'));
+    if (cp.name && hasRelic(d, 'pb-011') && !/adlet pup/i.test(cp.name)) out.push(T('Un seul compagnon (p. 71) : Pupper Supplies donne déjà Adlet Pup'));
     const gigas = hasGigas(sel), hands = handsUsed(d, gigas);
     if (hands > LIMITS.hands) out.push(T('Armes : ') + hands + T(' mains sur 2') + (handsUsed(d, true) <= LIMITS.hands ? T(' — deux armes à 2 mains demandent Gigas Grip (Martial, p. 75)') : ' (p. 24)'));
     // « Weapons with the Melee Icon may not be paired with Weapons with the Ranged Icon » (p. 89)
@@ -525,7 +535,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, hasCompanion, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, hasCompanion, companionToSlot, cantDodge, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

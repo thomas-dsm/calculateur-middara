@@ -1066,7 +1066,7 @@ window.MiddaraEN = {
   "Marron": "Brown",
   "Une catégorie par fichier de cartes (Large Cards V1.2, et la bounty The Pit Boss). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.": "One category per card file (Large Cards V1.2, plus The Pit Boss bounty). Tap a card to see its values and use it as the target of an attack or spell.",
   "Companion Harness : +1 relique (vous avez un compagnon) et +2 places dans le sac.": "Companion Harness: +1 Relic (you have a Companion) and +2 Pack slots.",
-  "Companion Harness : +2 places dans le sac. Pour la relique en plus (COMBO: COMPANION), notez votre compagnon plus haut ou équipez Pupper Supplies.": "Companion Harness: +2 Pack slots. For the additional Relic (COMBO: COMPANION), enter your Companion above or equip Pupper Supplies.",
+  "Companion Harness : +2 places dans le sac. Pour la relique en plus (COMBO: COMPANION), choisissez votre compagnon plus haut ou équipez Pupper Supplies.": "Companion Harness: +2 Pack slots. For the additional Relic (COMBO: COMPANION), enter your Companion above or equip Pupper Supplies.",
   "\" aria-label=\"Agrandir la carte\">": "\" aria-label=\"Enlarge the card\">",
   "Figurines 1-2": "Figures 1-2",
   "Figurines 1-3. Hive Mind, selon le nombre d'autres Cave Sickles dans la SOI : 1 → [to] ; 2 → [tt] ; 3 → [ttk] et +1 Défense ; 4 → [trk] et +2 Défense. Sans voisin : [oo]": "Figures 1-3. Hive Mind, by the number of other Cave Sickles in the SOI: 1 → [to]; 2 → [tt]; 3 → [ttk] and +1 Defense; 4 → [trk] and +2 Defense. With none: [oo]",
@@ -1090,5 +1090,17 @@ window.MiddaraEN = {
   "Figurine 1. Résistance magique tant que Whimsie est sur sa carte": "Figure 1. MAGIC Resistance while the Whimsie is on its card",
   "Figurine 1. Pas de PV : ses dégâts vont à Lure Bear": "Figure 1. No HP: its Damage goes to the Lure Bear",
   "NIMBLE et EMPOWER seulement si un autre allié de type Adlet est dans sa SOI": "NIMBLE and EMPOWER only if another Adlet Type ally is within its SOI",
-  "Figurine 1. NIMBLE et EMPOWER seulement si un autre allié de type Adlet est dans sa SOI": "Figure 1. NIMBLE and EMPOWER only if another Adlet Type ally is within its SOI"
+  "Figurine 1. NIMBLE et EMPOWER seulement si un autre allié de type Adlet est dans sa SOI": "Figure 1. NIMBLE and EMPOWER only if another Adlet Type ally is within its SOI",
+  "Compté : Mouvement −2, esquive impossible": "Counted: Movement −2, cannot Dodge",
+  "Histoire (Acte 1)": "Story (Act 1)",
+  "Choisir un compagnon": "Choose a companion",
+  "Remi seulement": "Remi only",
+  "Compagnons": "Companions",
+  "\" aria-label=\"Compagnon caché : toucher pour révéler\">": "\" aria-label=\"Hidden companion: tap to reveal\">",
+  "<span>Compagnon caché</span>": "<span>Hidden companion</span>",
+  "Un seul compagnon par aventurier, en plus des objets (p. 71). Touchez une carte cachée pour la révéler, puis touchez-la à nouveau pour la choisir.": "One companion per Adventurer, on top of Items (p. 71). Tap a hidden card to reveal it, then tap it again to choose it.",
+  " : esquive impossible)": ": cannot Dodge)",
+  "Votre compagnon Bound Aisling vous empêche d'esquiver.": "Your companion Bound Aisling prevents you from Dodging.",
+  "Gage : compagnon réservé à Remi": "Gage: companion for Remi only",
+  "Un seul compagnon (p. 71) : Pupper Supplies donne déjà Adlet Pup": "Only one companion (p. 71): Pupper Supplies already gives you Adlet Pup"
 };
