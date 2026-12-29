@@ -56,12 +56,12 @@ test('libellé court : nom, rang de butin, stats', () => {
   assert.equal(F.label({ ...sickle, loot: '', def: '*' }), 'Cave Sickle · Déf * · Arm 0');
 });
 
-test('quatre catégories, une par fichier de cartes', () => {
-  assert.deepEqual(F.CATS.map((c) => c[0]), ['ic', 'as', 'co', 'hd']);
+test('cinq catégories, une par fichier de cartes', () => {
+  assert.deepEqual(F.CATS.map((c) => c[0]), ['ic', 'as', 'co', 'hd', 'pb']);
 });
 
 test('niveaux de butin dans l\'ordre du jeu, « Any » et vide à la fin', () => {
-  assert.deepEqual(F.LEVELS.map((l) => l[0]), ['Mundane', 'Common', 'Uncommon', 'Rare', 'Any', '']);
+  assert.deepEqual(F.LEVELS.map((l) => l[0]), ['Mundane', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Any', '']);
   const list = [{ id: 'a', loot: 'Rare' }, { id: 'b', loot: 'Mundane' }, { id: 'c', loot: '' }, { id: 'd', loot: 'Mundane' }];
   assert.deepEqual(F.byLevel(list).map(([k, l]) => k + ':' + l.map((e) => e.id).join('')), ['Mundane:bd', 'Rare:a', ':c']);
   assert.deepEqual(F.filter(list, 'all', '', 'Mundane').map((e) => e.id), ['b', 'd']);
@@ -102,4 +102,24 @@ test('thresholds : Gatekeeper gagne +3 Armure à 20 dégâts', () => {
   assert.equal(t.length, 1);
   assert.equal(t[0].at, 20); assert.equal(t[0].armor, 3); assert.equal(t[0].name, 'Keys on Keys');
   assert.deepEqual(F.thresholds({ pass: [['X', 'Any time she is dealt **3** or more Damage from a single source, she Gains a Vow token.']] }), []);
+});
+
+test('NIMBLE repris de la carte : toujours actif, ou sous condition', () => {
+  assert.equal(F.target({ ...sickle, kw: 'NIMBLE, FLIGHT' }).nimble, true);
+  const c = F.target({ ...sickle, kw: 'ELUSIVE, NIMBLE (cond), EMPOWER (cond)' });
+  assert.deepEqual([c.nimble, c.nimbleCond], [false, true]);
+  assert.deepEqual([F.target(sickle).nimble, F.target(sickle).nimbleCond], [false, false]);
+});
+
+test('cartes The Pit Boss : 47 cartes, toutes complètes', () => {
+  const E = require('./enemies.js').filter((e) => e.cat === 'pb');
+  const { FACES } = require('./calc.js');
+  assert.equal(E.length, 47);
+  for (const e of E) {
+    assert.ok(e.pass.length && e.pass.every((p) => p[0] && p[1]), e.id);
+    for (const c of F.parseDice(e.dice + e.conv + e.cast)) assert.ok(c === '*' || FACES[c], e.id + ' ' + c);
+    assert.ok(require('fs').existsSync(__dirname + '/' + e.img.split('#')[0]), e.img);
+  }
+  const b = E.find((e) => e.name === 'The Pit Boss');
+  assert.deepEqual([b.hp, b.def, b.mov, b.armor, F.parseDice(b.dice), b.kw.includes('NIMBLE (cond)')], [300, 14, 8, 3, ['green', 'grey'], true]);
 });

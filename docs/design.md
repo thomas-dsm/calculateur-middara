@@ -92,6 +92,9 @@ Sorts : seuls Wilt, Nemesis et Vow changent le calcul.
 - Passifs extraits des PDF par `tools/passifs.py` (`tools/ennemis_passifs.json`) : nom en gras, description avec les mots-clés en gras. Les icônes au milieu du texte ne sont pas reprises (voir l'image).
 - Dans les notes, les dés s'écrivent entre crochets (`[wk]`) et s'affichent en carrés de couleur ; la barre de symboles s'affiche avec les icônes bouclier, livre, éclat.
 
+- The Pit Boss (`pb`, 47 cartes) : 43 cartes 5x6 et 4 cartes 10x6 (The Pit Boss, Abyssal Adlet). PDF sans texte : relevé à l'oeil dans `tools/pit_boss.py`, qui écrit les lignes `pb-` d'`ennemis.txt`, les passifs (`ennemis_passifs_pb.json`) et les images. Niveaux Epic et Legendary ; dés Fire, Yellow, Sky et Brown des Actes 2 et 3 (New Rules, p. 60, « Dice Breakdown »), affichés mais pas proposés dans les palettes. Adlet Priest Epic : Défense 6 telle qu'imprimée. Non modélisé : l'Armure des Adlet Priests qui réduit aussi les dégâts magiques (note).
+- NIMBLE (p. 93) : « The first time each turn this figure can Dodge an Attack, they DODGE. During this Dodge, if this figure doesn't roll [crâne], add +1 to the result ». Bascule « Cible NIMBLE » (Attaque), cochée toute seule si la carte le donne sans condition ; « (cond) » dans les mots-clés = signalé seulement. Bascule « Vous avez NIMBLE » (Défense). Le +1 s'ajoute aux boucliers du dé noir, rien sur un crâne ni sous Darkness.
+
 ### Défense (onglet Défense)
 Un ennemi attaque le personnage de la page (`enemyAttack` de calc.js, mêmes étapes que l'attaque, p. 41).
 - Choisir l'ennemi reprend ses dés de combat (faces à choisir) et sa barre de symboles (`symAbilities` de foes.js : S bouclier, K livre, B éclat ; « K+S » = les deux ensemble ; « S(4) » = 4 boucliers). Le bouton « Attaque contre vous » de l'onglet Ennemis fait de même. Un dé étoile (invocation) s'ajoute à la main.

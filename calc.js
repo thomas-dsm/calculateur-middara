@@ -46,7 +46,9 @@
   const FACES = {
     black: [F(0, 2, 2), F(0, 1, 3), F(0, 3, 1), F(0, 4, 0), F(0, 0, 4), F(0, 0, 0, 0, true)],
     white: famA(2), teal: famA(3), green: famA(4), blue: famA(5),
-    purple: famB(1), orange: famB(2), red: famB(3), grey: famB(4)
+    purple: famB(1), orange: famB(2), red: famB(3), grey: famB(4),
+    // Dés des Actes 2 et 3 (New Rules, p. 60), sur les cartes Epic et Legendary.
+    fire: famA(6), yellow: famA(7), sky: famB(5), brown: famB(6)
   };
 
   function readPool(pool) {
@@ -332,9 +334,10 @@
       for (const e of m.symDmg) { const v = dmgSyms * e.v; if (v) { m.phys += v; m.by.phys.push({ name: e.name, v }); } }
     }
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
+    // NIMBLE (p. 93) : « During this Dodge, if this figure doesn't roll [crâne], add +1 to the result ».
     // Darkness sur la cible (p. 95) : « You may not DODGE ».
     if (fx.has('t_darkness') && dodgeFace && !dodgeFace.skull && dodgeFace.shield) used.push({ id: 't_darkness', t: T('esquive annulée') });
-    const dodge = m.ignoreDodge || fx.has('t_darkness') || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield;
+    const dodge = m.ignoreDodge || fx.has('t_darkness') || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield + (inp.nimble ? 1 : 0);
     // Darkness sur l'attaquant (p. 95) : « You have -1 to Attack rolls ». Barrier sur la cible : « +1 [Armure] ».
     const sit = situationRoll(inp.sit), sitV = sit.reduce((t, s) => t + s.v, 0);
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
@@ -473,7 +476,7 @@
     const dodgeFace = inp.dodge === null || inp.dodge === undefined ? null : FACES.black[inp.dodge];
     const noDodge = fx.has('t_darkness');
     if (noDodge && dodgeFace) used.push({ id: 't_darkness', t: T('esquive impossible') });
-    const dodge = noDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield + Math.max(0, n(inp.dodgeUp));
+    const dodge = noDodge || !dodgeFace || dodgeFace.skull ? 0 : dodgeFace.shield + Math.max(0, n(inp.dodgeUp)) + (inp.nimble ? 1 : 0);
     const sit = situationRoll(inp.sit), sitV = sit.reduce((t, s) => t + s.v, 0);
     const dark = fx.has('darkness') ? -1 : 0, barrier = fx.has('barrier') ? 1 : 0;
     if (dark) used.push({ id: 'darkness', t: T('− 1 au jet') });

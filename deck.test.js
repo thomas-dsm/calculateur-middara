@@ -771,3 +771,23 @@ test('Sort : Wand of Coiled Fragments (COMBO WAND côté arme, sans COMBO côté
   const rel = D.itemEffects(D.sanitizeDeck({ relics: [D.cardToItem(ITEMS.find((i) => i.id === 'uncommon-049'), 'relics')] }), ITEMS, [], 'spl');
   assert.equal(rel.length, 1); assert.equal(rel[0].ok, true);
 });
+
+test('Companion Harness, Byon Byon : la relique en plus reste sur la fiche (la limite se calcule avec les reliques équipées)', () => {
+  const rel = (n) => D.cardToItem(card(n), 'relics');
+  const more = ['a', 'b', 'c', 'e'].map((name) => ({ name }));
+  const pup = { name: 'Adlet Pup' };
+  const d = D.sanitizeDeck({ relics: [rel('Companion Harness')].concat(more), companion: pup });
+  assert.deepEqual(d.relics.map((r) => r.name), ['Companion Harness', 'a', 'b', 'c']);
+  assert.deepEqual(D.deckIssues(d, [], DISCIPLINES, ITEMS), []);
+  // La place du sac dans la liste ne compte pas.
+  assert.equal(D.sanitizeDeck({ relics: more.slice(0, 3).concat(rel('Companion Harness')), companion: pup }).relics.length, 4);
+  // Sans compagnon, pas de relique en plus.
+  assert.equal(D.sanitizeDeck({ relics: [rel('Companion Harness')].concat(more) }).relics.length, 3);
+  // Pupper Supplies donne le compagnon Adlet Pup.
+  assert.equal(D.sanitizeDeck({ relics: [rel('Companion Harness'), rel('Pupper Supplies')].concat(more) }).relics.length, 4);
+  assert.equal(D.sanitizeDeck({ relics: [rel('Byon Byon Bōto Keys')].concat(more) }).relics.length, 4);
+  // Quiver avec le Harness : l'emplacement réservé à une ARROW reste réservé.
+  const q = D.sanitizeDeck({ relics: [rel('Companion Harness')].concat(more), companion: pup, accessory: D.cardToItem(card('Quiver'), 'accessory') });
+  assert.equal(q.relics.length, 5);
+  assert.match(D.deckIssues(q, [], DISCIPLINES, ITEMS).join(), /Quiver/);
+});

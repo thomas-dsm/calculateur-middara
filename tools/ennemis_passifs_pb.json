@@ -1,0 +1,492 @@
+{
+ "pb-01": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ],
+  [
+   "Itlum Animate",
+   "The Earth Loa has **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. When the Earth Loa is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent figures are Dealt a **WHITE** [w] of **IRREDUCIBLE DMG**."
+  ]
+ ],
+ "pb-02": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ],
+  [
+   "Itlum Animate",
+   "The Earth Loa has **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. When the Earth Loa is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent figures are Dealt a **WHITE** [w] of **IRREDUCIBLE DMG**."
+  ]
+ ],
+ "pb-03": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 9**."
+  ]
+ ],
+ "pb-04": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 9**."
+  ]
+ ],
+ "pb-05": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 10**."
+  ]
+ ],
+ "pb-06": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 10**."
+  ]
+ ],
+ "pb-07": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-08": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-09": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-10": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-11": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-12": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Drudge has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "When the Adlet Drudge is Spawned it Gains **1** Itlum Shard token (Limit **3**). If another Adlet Type ally is within **SOI** the Adlet Drudge Gains **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-13": [
+  [
+   "Miasmic Evolution",
+   "You have **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignore the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Collective Toil",
+   "You treat Obstructing Terrain as a gridded space for targeting purposes. If another ally is within **SOI** you Gain **NIMBLE** and **EMPOWER**."
+  ]
+ ],
+ "pb-14": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ],
+  [
+   "Itlum Animate",
+   "The Earth Loa has **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. When the Earth Loa is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent figures are Dealt a **WHITE** [w] of **IRREDUCIBLE DMG**."
+  ]
+ ],
+ "pb-15": [
+  [
+   "Imposing",
+   "The Earth Loa has **HULKING**."
+  ],
+  [
+   "Itlum Animate",
+   "The Earth Loa has **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. When the Earth Loa is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent figures are Dealt a **WHITE** [w] of **IRREDUCIBLE DMG**."
+  ]
+ ],
+ "pb-16": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Overseer has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Toil Bound",
+   "The first attack each round the Adlet Overseer can **COUNTER** at will with a ranged **6 ATK** and while another Adlet Type ally is within **SOI** the Adlet Overseer Gains Courage. Adlet Drudges within **SOI** Gain **1** additional Itlum Shard token when Gaining Itlum Shard tokens and their Limit increases to **5**."
+  ]
+ ],
+ "pb-17": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Overseer has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Toil Bound",
+   "The first attack each round the Adlet Overseer can **COUNTER** at will with a ranged **6 ATK** and while another Adlet Type ally is within **SOI** the Adlet Overseer Gains Courage. Adlet Drudges within **SOI** Gain **1** additional Itlum Shard token when Gaining Itlum Shard tokens and their Limit increases to **5**."
+  ]
+ ],
+ "pb-18": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Overseer has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Toil Bound",
+   "The first attack each round the Adlet Overseer can **COUNTER** at will with a ranged **6 ATK** and while another Adlet Type ally is within **SOI** the Adlet Overseer Gains Courage. Adlet Drudges within **SOI** Gain **1** additional Itlum Shard token when Gaining Itlum Shard tokens and their Limit increases to **5**."
+  ]
+ ],
+ "pb-19": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Overseer has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Command the Weak",
+   "At the start of your turn if another Ally is within **SOI** you Gain Courage. You can mine Itlum Deposits as an Encounter Action; when you do, Gain **1** Itlum Shard token (Limit **4**)."
+  ]
+ ],
+ "pb-20": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-21": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-22": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-23": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-24": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-25": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Preservation Presage",
+   "The Adlet Priest has an **SOI** of **6**, and at the start of their Activation the Adlet Priest Gains **2** Itlum Shard tokens (Limit **3**). The Armor value for Adlet Priests and Adlet Type allies in their **SOI** reduces **MAGIC DMG** in addition to **PHYSICAL DMG**. When the last Adlet Priest on this card is Defeated, the nearest closed Miasma Geyser is opened."
+  ]
+ ],
+ "pb-26": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Arcane Adlet",
+   "You have an **SOI** of **6**. While an ally is within your **SOI**, you Gain **PROTECTION**. If you are Defeated, all adjacent opponents are Inflicted with Sedate."
+  ]
+ ],
+ "pb-27": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 11**."
+  ]
+ ],
+ "pb-28": [
+  [
+   "Sickle Anatomy",
+   "The Cave Sickle has **IMMUNITY: POISON** and movement point cost is not increased by Terrain or allies."
+  ],
+  [
+   "Hive Mind",
+   "The Cave Sickle's Combat Dice and Defense change depending on how many other Cave Sickles are within **SOI**."
+  ],
+  [
+   "Feasted on Itlum",
+   "The Cave Sickle has **IMMUNITY: SEDATE** and when the Cave Sickle is Defeated roll the **BLACK** [k], if the result is a skull, all adjacent opponents are Inflicted with Sedate **FORCE 11**."
+  ]
+ ],
+ "pb-29": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 GREEN** [g] of **MAGIC DMG**, **FORCE 11**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-30": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 GREEN** [g] of **MAGIC DMG**, **FORCE 11**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-31": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 BLUE** [b] of **MAGIC DMG**, **FORCE 12**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-32": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 BLUE** [b] of **MAGIC DMG**, **FORCE 12**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-33": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 FIRE** [f] of **MAGIC DMG**, **FORCE 13**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-34": [
+  [
+   "Miasmic Evolution",
+   "The Adlet Priest has **ELUSIVE**, **IMMUNITY: DARKNESS**, **POISON** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens."
+  ],
+  [
+   "Combustion Charm",
+   "The Adlet Priest has an **SOI** of **6**, and while another Adlet Type ally is within **SOI**, the Adlet Priest Gains **PROTECTION**. When the last Adlet Priest on this card is Defeated, all adjacent opponents Inflicted with Sedate are Dealt **2 FIRE** [f] of **MAGIC DMG**, **FORCE 13**, and Adlet Type allies in a space with a Miasma token, or adjacent to an Itlum Deposit, roll a **WHITE** [w] and **HEAL X** where **X** equals the number rolled."
+  ]
+ ],
+ "pb-35": [
+  [
+   "Miasma Incarnate",
+   "Eizzof has **HULKING**, **COLOSSAL** and **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. While occupying a space with a Miasma token Eizzof Gains **STATUS: HEAL 4**. If Eizzof is Defeated any Item Cards on this card are returned to the Adventurer who placed them."
+  ],
+  [
+   "Whimsie Tether",
+   "When Ozzir is dealt Damage, redistribute it to Eizzof. When Ozzir would **HEAL** or receive an Effect token, Eizzof **HEALS** or receives that Effect token instead. Eizzof and Ozzir can draw **LOS** and **SOI** from the spaces either figure occupies."
+  ]
+ ],
+ "pb-36": [
+  [
+   "Cute Tethered Bunny Thing",
+   "Ozzir has **RESISTANCE: PHYSICAL DMG** and **MAGIC DMG**, **IMMUNITY: DARKNESS** and **MIASMA**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. If Eizzof is Defeated, Ozzir is also Defeated. Eizzof and Ozzir can draw **LOS** and **SOI** from the spaces either figure occupies."
+  ],
+  [
+   "Shackled",
+   "When Ozzir is Spawned, place its figure on this card. While Ozzir is on this card, Ozzir is untargetable, won't Activate, and Eizzof Gains **RESISTANCE: MAGIC DMG**. If Ozzir isn't on this card and hasn't Activated this turn, Activate Ozzir after Eizzof."
+  ]
+ ],
+ "pb-37": [
+  [
+   "Miasma Rupture",
+   "Eizzof has **HULKING**, **COLOSSAL** and **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. When Eizzof **LEAPS**, if an opponent is **DISPLACED** and a shield rolled when dealing Damage, Inflict Paralyze, **FORCE 13**. If Eizzof is Defeated, any Item Cards on this card are returned to the Adventurer who placed them."
+  ]
+ ],
+ "pb-38": [
+  [
+   "Miasma Incarnate",
+   "The Lure Bear has **HULKING**, **COLOSSAL** and **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. If the Lure Bear is Defeated, any Item Cards on this card are returned to the Adventurer who placed them."
+  ],
+  [
+   "Whimsie Tether",
+   "When the Whimsie is dealt Damage, redistribute it to the Lure Bear. When the Whimsie would **HEAL** or receive an Effect token, the Lure Bear **HEALS** or receives that Effect token instead. The Lure Bear and the Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies."
+  ]
+ ],
+ "pb-39": [
+  [
+   "Cute Tethered Bunny Thing",
+   "The Whimsie has **RESISTANCE: PHYSICAL DMG** and **MAGIC DMG**, **IMMUNITY: DARKNESS** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. The Lure Bear and Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies. If the Lure Bear is Defeated, the Whimsie is also Defeated."
+  ],
+  [
+   "Shackled",
+   "When the Whimsie is Spawned, place its figure on this card. While it is on this card, the Whimsie is untargetable, won't Activate and the Lure Bear Gains **RESISTANCE: MAGIC DMG**. If the Whimsie isn't on this card and hasn't Activated this round, Activate the Whimsie after the Lure Bear."
+  ]
+ ],
+ "pb-40": [
+  [
+   "Miasma Incarnate",
+   "The Lure Bear has **HULKING**, **COLOSSAL** and **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. If the Lure Bear is Defeated, any Item Cards on this card are returned to the Adventurer who placed them."
+  ],
+  [
+   "Whimsie Tether",
+   "When the Whimsie is dealt Damage, redistribute it to the Lure Bear. When the Whimsie would **HEAL** or receive an Effect token, the Lure Bear **HEALS** or receives that Effect token instead. The Lure Bear and the Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies."
+  ]
+ ],
+ "pb-41": [
+  [
+   "Cute Tethered Bunny Thing",
+   "The Whimsie has **RESISTANCE: PHYSICAL DMG** and **MAGIC DMG**, **IMMUNITY: DARKNESS** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. The Lure Bear and Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies. If the Lure Bear is Defeated, the Whimsie is also Defeated."
+  ],
+  [
+   "Shackled",
+   "When the Whimsie is Spawned, place its figure on this card. While it is on this card, the Whimsie is untargetable, won't Activate and the Lure Bear Gains **RESISTANCE: MAGIC DMG**. If the Whimsie isn't on this card and hasn't Activated this round, Activate the Whimsie after the Lure Bear."
+  ]
+ ],
+ "pb-42": [
+  [
+   "Miasma Incarnate",
+   "The Lure Bear has **HULKING**, **COLOSSAL** and **IMMUNITY: DARKNESS** and **SEDATE** and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. If the Lure Bear is Defeated, any Item Cards on this card are returned to the Adventurer who placed them."
+  ],
+  [
+   "Whimsie Tether",
+   "When the Whimsie is dealt Damage, redistribute it to the Lure Bear. When the Whimsie would **HEAL** or receive an Effect token, the Lure Bear **HEALS** or receives that Effect token instead. The Lure Bear and the Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies."
+  ]
+ ],
+ "pb-43": [
+  [
+   "Cute Tethered Bunny Thing",
+   "The Whimsie has **RESISTANCE: PHYSICAL DMG** and **MAGIC DMG**, **IMMUNITY: DARKNESS** and **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. The Lure Bear and Whimsie can draw **LOS** and **SOI** from the spaces either figure occupies. If the Lure Bear is Defeated, the Whimsie is also Defeated."
+  ],
+  [
+   "Shackled",
+   "When the Whimsie is Spawned, place its figure on this card. While it is on this card, the Whimsie is untargetable, won't Activate and the Lure Bear Gains **RESISTANCE: MAGIC DMG**. If the Whimsie isn't on this card and hasn't Activated this round, Activate the Whimsie after the Lure Bear."
+  ]
+ ],
+ "pb-44": [
+  [
+   "Miasma Master",
+   "The Pit Boss has **COLOSSAL**, **HULKING**, **RELENTLESS** and **IMMUNITY: CONDEMN**, **DARKNESS**, **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. While another Adlet Type ally is within **SOI**, they both Gain **EMPOWER** and The Pit Boss Gains **NIMBLE**. Any other Adlet that starts its turn adjacent to The Pit Boss immediately resolves the Huge Bag passive as if they were on this card. All other Adlet Type allies on the board increase their **SOI** by **2**. In addition, all other Adlet Type allies that start their turn adjacent to The Pit Boss, Gain **1** Itlum Shard token."
+  ],
+  [
+   "Huge Bag",
+   "During its turn, if no figure is on this card, the first non-**COLOSSAL** figure The Pit Boss moves onto is **WARPED** onto this card. Opponents who start their turn on this card must pass a **Perception 12** or **Strength 12** Check to escape the bag and avoid being tossed by The Pit Boss. Pass the Check: place the opponent adjacent to The Pit Boss and continue their turn as normal. Fail the Check: place the opponent within The Pit Boss's **SOI** adjacent to the most opponents and deal them and all opponents they are adjacent to a **TEAL** [t] of **PHYSICAL DMG**. Then, end their turn. Allies who start their turn on this card are placed within The Pit Boss's **SOI** adjacent to the most opponents. Then, deal the ally and all opponents adjacent to the ally a **TEAL** [t] of **PHYSICAL DMG**. Allies placed in this way aren't dealt Damage and Adlet Type allies Gain an Itlum Shard token."
+  ]
+ ],
+ "pb-45": [
+  [
+   "Miasma Master",
+   "The Abyssal Adlet has **COLOSSAL**, **HULKING**, **RELENTLESS** and **IMMUNITY: CONDEMN**, **DARKNESS**, **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. While another Adlet Type ally is within **SOI**, they both Gain **EMPOWER** and the Abyssal Adlet Gains **NIMBLE**. Any other Adlet that starts its turn adjacent to the Abyssal Adlet immediately resolves the Huge Bag passive as if they were on this card."
+  ],
+  [
+   "Huge Bag",
+   "During its turn, if no figure is on this card, the first non-**COLOSSAL** figure the Abyssal Adlet moves onto is **WARPED** onto this sheet. Opponents who start their turn on this card must pass a **Perception 12** or **Strength 12** Check to escape the bag and avoid being tossed by the Abyssal Adlet. Pass the Check: place the opponent adjacent to the Abyssal Adlet and continue their turn as normal. Fail the Check: place the opponent within the Abyssal Adlet's **SOI** adjacent to the most opponents and deal them and all opponents they are adjacent to a **TEAL** [t] of **PHYSICAL DMG**. Then, end their turn. Allies who start their turn on this card are placed within the Abyssal Adlet's **SOI** adjacent to the most opponents. Then, deal the ally and all opponents adjacent to the ally a **TEAL** [t] of **PHYSICAL DMG**. Allies placed in this way aren't dealt Damage and Adlet Type allies Gain an Itlum Shard token."
+  ]
+ ],
+ "pb-46": [
+  [
+   "Miasma Master",
+   "The Abyssal Adlet has **COLOSSAL**, **HULKING**, **RELENTLESS** and **IMMUNITY: CONDEMN**, **DARKNESS**, **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. While another Adlet Type ally is within **SOI**, they both Gain **EMPOWER** and the Abyssal Adlet Gains **NIMBLE**. Any other Adlet that starts its turn adjacent to the Abyssal Adlet immediately resolves the Huge Bag passive as if they were on this card."
+  ],
+  [
+   "Huge Bag",
+   "During its turn, if no figure is on this card, the first non-**COLOSSAL** figure the Abyssal Adlet moves onto is **WARPED** onto this sheet. Opponents who start their turn on this card must pass a **Perception 12** or **Strength 12** Check to escape the bag and avoid being tossed by the Abyssal Adlet. Pass the Check: place the opponent adjacent to the Abyssal Adlet and continue their turn as normal. Fail the Check: place the opponent within the Abyssal Adlet's **SOI** adjacent to the most opponents and deal them and all opponents they are adjacent to a **TEAL** [t] of **PHYSICAL DMG**. Then, end their turn. Allies who start their turn on this card are placed within the Abyssal Adlet's **SOI** adjacent to the most opponents. Then, deal the ally and all opponents adjacent to the ally a **TEAL** [t] of **PHYSICAL DMG**. Allies placed in this way aren't dealt Damage and Adlet Type allies Gain an Itlum Shard token."
+  ]
+ ],
+ "pb-47": [
+  [
+   "Miasma Master",
+   "The Abyssal Adlet has **COLOSSAL**, **HULKING**, **RELENTLESS** and **IMMUNITY: CONDEMN**, **DARKNESS**, **SEDATE**, and ignores the **LOS** effects of Obscuring tokens and the added effects of Miasma tokens. While another Adlet Type ally is within **SOI**, they both Gain **EMPOWER** and the Abyssal Adlet Gains **NIMBLE**. Any other Adlet that starts its turn adjacent to the Abyssal Adlet immediately resolves the Huge Bag passive as if they were on this card."
+  ],
+  [
+   "Huge Bag",
+   "During its turn, if no figure is on this card, the first non-**COLOSSAL** figure the Abyssal Adlet moves onto is **WARPED** onto this sheet. Opponents who start their turn on this card must pass a **Perception 12** or **Strength 12** Check to escape the bag and avoid being tossed by the Abyssal Adlet. Pass the Check: place the opponent adjacent to the Abyssal Adlet and continue their turn as normal. Fail the Check: place the opponent within the Abyssal Adlet's **SOI** adjacent to the most opponents and deal them and all opponents they are adjacent to a **TEAL** [t] of **PHYSICAL DMG**. Then, end their turn. Allies who start their turn on this card are placed within the Abyssal Adlet's **SOI** adjacent to the most opponents. Then, deal the ally and all opponents adjacent to the ally a **TEAL** [t] of **PHYSICAL DMG**. Allies placed in this way aren't dealt Damage and Adlet Type allies Gain an Itlum Shard token."
+  ]
+ ]
+}

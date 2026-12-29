@@ -61,10 +61,11 @@
   // Rook Lars, Grand Physique : « Rook may equip an additional Consumable ».
   const consumableLimit = (d) => LIMITS.consumables + (d.hero && /^rook$/.test(d.hero.adv) ? 1 : 0) + (seraphim(d) ? 1 : 0) - consMinus(d);
   // Byon Byon Bōto Keys : « You may Equip an additional Relic ». Companion Harness : « COMBO: COMPANION — You may equip
-  // an additional Relic » (un compagnon nommé sur la fiche).
+  // an additional Relic » (un compagnon nommé sur la fiche, ou Pupper Supplies : « You gain […] Adlet Pup »).
   const BYON = 'tp-004', HARNESS = 'pb-001', BAG_HOLDING = 'pb-012', HEDONIST = 'ksr-011', GARB_MINI = 'ksr-002', RINGS = 'ks1-004';
   const hasRelic = (d, id) => arr(d.relics).some((r) => r && r.card === id);
-  const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0) + (hasRelic(d, BYON) ? 1 : 0) + (hasRelic(d, HARNESS) && d.companion && d.companion.name ? 1 : 0);
+  const hasCompanion = (d) => !!(d.companion && d.companion.name) || hasRelic(d, 'pb-011');
+  const relicLimit = (d) => LIMITS.relics + (seraphim(d) ? 1 : 0) + (freeSlot(d) ? 1 : 0) + (hasRelic(d, BYON) ? 1 : 0) + (hasRelic(d, HARNESS) && hasCompanion(d) ? 1 : 0);
   // Sac : Companion Harness « Your Pack size increases by 2 », Ye Olde Bag of Holding « Increase your Pack Size by 3 »,
   // Hedonist's Potion Bag « 3 additional Items in your Pack so long as they contain the POTION, ALCOHOL, DRUG, or TOBACCO Tag ».
   const packLimit = (d) => LIMITS.pack + (hasRelic(d, HARNESS) ? 2 : 0) + (d.accessory && d.accessory.card === BAG_HOLDING ? 3 : 0) + (hasRelic(d, HEDONIST) ? 3 : 0);
@@ -91,7 +92,9 @@
       // pierce : perce-armure ; sym / symRoll : dégâts physiques / bonus au jet par symbole. Repris par l'onglet Attaque.
       d.weapons.push({ ...item(w), hands, dice: arr(w.dice).filter((c) => COLORS.includes(c)).slice(0, 8), upg: arr(w.upg).map((u) => str(u)).slice(0, hands), atk, pierce: int(w.pierce), sym: syms(w.sym), symRoll: syms(w.symRoll) });
     }
-    d.relics = arr(r.relics).map(obj).map(item).slice(0, relicLimit(d));
+    // La limite dépend des reliques elles-mêmes (Companion Harness, Byon Byon, Minimalist Quiver) : la recalculer après chaque coupe.
+    d.relics = arr(r.relics).map(obj).map(item);
+    while (d.relics.length > relicLimit(d)) d.relics = d.relics.slice(0, relicLimit(d));
     d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: cardId(c.card) })).slice(0, consumableLimit(d));
     d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, packLimit(d));
     d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
@@ -457,7 +460,7 @@
     const C = Object.fromEntries(arr(items).map((i) => [i.id, i]));
     const isArrow = (r) => !!(C[r.card] && C[r.card].tags.split(' • ').includes('ARROWS'));
     const isWeapon = (r) => !!(C[r.card] && C[r.card].type === 'weapon');
-    const free = freeSlot(d), base = LIMITS.relics + (seraphim(d) ? 1 : 0);
+    const free = freeSlot(d), base = relicLimit(d) - (free ? 1 : 0);
     const arrows = d.relics.filter(isArrow).length, arms = d.relics.filter(isWeapon);
     // « You are limited to having 1 ARROW Item Equipped » (2 avec Quiver).
     const arrowMax = free === QUIVER ? 2 : 1;
@@ -522,7 +525,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, hasCompanion, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

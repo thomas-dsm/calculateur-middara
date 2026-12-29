@@ -7,9 +7,10 @@
     ['ic', T('Combattants intelligents'), 'Intelligent Combatant Cards'],
     ['as', 'Assemblage', 'Assemblage Command Cards'],
     ['co', T('Conduits'), 'Conduit Cards'],
-    ['hd', T('Cartes cachées'), 'Hidden Large Cards']
+    ['hd', T('Cartes cachées'), 'Hidden Large Cards'],
+    ['pb', 'The Pit Boss', 'The Pit Boss']
   ];
-  const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'orange', r: 'red', k: 'black', y: 'grey', '*': '*' };
+  const DIE = { w: 'white', p: 'purple', t: 'teal', g: 'green', b: 'blue', o: 'orange', r: 'red', k: 'black', y: 'grey', f: 'fire', j: 'yellow', s: 'sky', n: 'brown', '*': '*' };
   const parseDice = (s) => String(s || '').split('').map((c) => DIE[c]).filter(Boolean);
   const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -31,12 +32,15 @@
       resCond,
       resOther: !!res && !/PHYSICAL|MAGIC/.test(res),
       conv: conv.includes('*') ? [] : conv,
+      // NIMBLE (p. 93) : « (cond) » quand la carte ne le donne que sous condition.
+      nimble: /\bNIMBLE\b(?! \(cond\))/.test(String(e.kw || '')),
+      nimbleCond: /\bNIMBLE \(cond\)/.test(String(e.kw || '')),
       vary
     };
   }
 
   // Niveaux de butin (LOOT LVL) dans l'ordre du jeu ; « Any » = invocation, vide = sans niveau imprimé.
-  const LEVELS = [['Mundane', 'Mundane'], ['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Any', T('Tout niveau (Any)')], ['', T('Sans niveau')]];
+  const LEVELS = [['Mundane', 'Mundane'], ['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Epic', 'Epic'], ['Legendary', 'Legendary'], ['Any', T('Tout niveau (Any)')], ['', T('Sans niveau')]];
   const lvl = (e) => { const i = LEVELS.findIndex((l) => l[0] === (e.loot || '')); return i < 0 ? LEVELS.length : i; };
 
   function filter(list, cat, q, level) {
@@ -52,7 +56,7 @@
 
   // Texte de carte en HTML : échappé, **gras**, dés entre crochets [wk] rendus par sq(couleur).
   const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const rich = (t, sq) => escH(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([wptgbokry*]+)\]/g, (m, d) => parseDice(d).map(sq).join(''));
+  const rich = (t, sq) => escH(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([wptgbokryfjsn*]+)\]/g, (m, d) => parseDice(d).map(sq).join(''));
 
   const label = (e) => e.name + (e.loot ? ' (' + e.loot + ')' : '') + T(' · Déf ') + e.def + T(' · Arm ') + e.armor;
 

@@ -86,7 +86,7 @@ test("Faces des dés : dé blanc et dé violet conformes au tableau V1.2 p. 102"
   assert.deepEqual(FACES.purple[4], { v: 6, shield: 1, book: 2, burst: 0, skull: false });
   assert.deepEqual(FACES.grey.map(f => f.v), [4, 5, 6, 8, 9, 10]);
   assert.equal(FACES.black[5].skull, true);
-  assert.equal(Object.keys(FACES).length, 9);
+  assert.equal(Object.keys(FACES).length, 13); // 9 du livre V1.2 + Fire, Yellow, Sky, Brown (Actes 2 et 3)
 });
 
 test("Lecture du jet de Remi : blanc 6, blanc 7, noir 2 boucliers 2 livres", () => {
@@ -698,4 +698,31 @@ test('Sort : deux Otherworldly → +1 Force seulement avec 2 livres', () => {
   const M = require('./calc.js'), it = [{ name: 'Otherworldly', bookForce: 2 }, { name: 'Otherworldly', bookForce: 2 }];
   const a = M.spellWithDisciplines({ force: 6, castPool: [{ c: 'purple', f: 4 }], convPool: [], items: it }, []);
   assert.equal(a.spell.power, 13); assert.equal(a.m.by.force.length, 1);
+});
+
+// NIMBLE (p. 93) : « The first time each turn this figure can Dodge an Attack, they DODGE. During this Dodge,
+// if this figure doesn't roll [crâne], add +1 to the result. »
+test('NIMBLE de la cible : +1 à l\'esquive sans crâne (onglet Attaque)', () => {
+  const C = require('./calc.js'), base = { pool: [{ c: 'white', f: 5 }], defense: 5, armor: 0 };
+  const at = (x) => C.attackWithDisciplines({ ...base, ...x }, []);
+  assert.equal(at({ dodge: 0 }).atk.def, 7);
+  assert.equal(at({ dodge: 0, nimble: true }).atk.def, 8);
+  assert.equal(at({ dodge: 4, nimble: true }).atk.def, 6); // aucun bouclier : +1 quand même
+  assert.equal(at({ dodge: 5, nimble: true }).atk.def, 5); // crâne
+  assert.equal(at({ dodge: null, nimble: true }).atk.def, 5); // dé pas encore lancé
+  assert.equal(at({ dodge: 0, nimble: true, fx: ['t_darkness'] }).atk.def, 5);
+});
+test('NIMBLE du personnage : +1 à l\'esquive sans crâne (onglet Défense)', () => {
+  const C = require('./calc.js'), at = (x) => C.enemyAttack({ pool: [{ c: 'white', f: 5 }], abilities: [], defense: 5, armor: 0, ...x }).atk.def;
+  assert.equal(at({ dodge: 0, nimble: true }), 8);
+  assert.equal(at({ dodge: 0, nimble: true, dodgeUp: 1 }), 9);
+  assert.equal(at({ dodge: 5, nimble: true, dodgeUp: 1 }), 5);
+  assert.equal(at({ dodge: 0, nimble: true, fx: ['t_darkness'] }), 5);
+});
+test('dés des Actes 2 et 3 présents sur les cartes Pit Boss (Dice Breakdown, New Rules p. 60)', () => {
+  const F = require('./calc.js').FACES, v = (c) => F[c].map((f) => f.v);
+  assert.deepEqual(v('fire'), [6, 7, 8, 9, 10, 11]);
+  assert.deepEqual(v('yellow'), [7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(v('sky'), [5, 6, 7, 9, 10, 11]);
+  assert.deepEqual(v('brown'), [6, 7, 8, 10, 11, 12]);
 });

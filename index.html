@@ -269,6 +269,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .cards .ctw .card{flex:1;padding-right:44px}
 .isheet{aspect-ratio:360/556;object-fit:cover}
 .zoom img.isheet{width:min(360px,100%);aspect-ratio:360/556;height:auto;object-fit:cover}
+.fsheet{aspect-ratio:900/756}
+.zoom img.fsheet{width:min(900px,100%,calc((100vh - 40px)*1.19));max-width:none;aspect-ratio:900/756}
+.ct.foe img.xl{object-position:top}
 .zoom img.dsheet{width:min(480px,100%);aspect-ratio:480/330;height:auto;object-fit:cover}
 .zm.dz{top:auto;bottom:7px;right:7px;width:30px;height:30px}
 .zm.dz svg{width:15px;height:15px}
@@ -421,6 +424,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><button type="button" class="btn2 foepickb" data-foepick="A" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi">Choisir l'ennemi</button></div>
         <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
+        <div class="row"><span style="flex:1">Cible NIMBLE<small>elle esquive la première attaque de chaque tour ; +1 en Défense si le dé noir n'est pas un crâne (livre p. 93) ; coché tout seul si l'ennemi choisi l'a</small></span><button type="button" class="tg" data-res="nimble" aria-pressed="false">Non</button></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
         <div class="row"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
         <div class="row"><span style="flex:1">Cible ARCANE<small>les boucliers, livres et éclats de vos dés ne comptent pas (livre p. 92) ; coché tout seul si l'ennemi choisi l'a (Water Loa…)</small></span><button type="button" class="tg" data-res="arcane" aria-pressed="false">Non</button></div>
@@ -473,6 +477,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="link" id="defLink" hidden></div>
         <div class="row"><label for="dDefense">Votre Défense (Defense)</label><span class="step" data-for="dDefense"></span></div>
         <div class="row" style="display:block"><label>Esquive (Dodge) : face de votre dé noir<small>coûte 1 SP (p. 52) ; chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dDodge"></div></div>
+        <div class="row"><span style="flex:1">Vous avez NIMBLE<small>vous esquivez la première attaque de chaque tour ; +1 en Défense si le dé noir n'est pas un crâne (livre p. 93)</small></span><button type="button" class="tg" data-res="dNimble" aria-pressed="false">Non</button></div>
         <div class="row"><label for="dDodgeUp">Boucliers en plus à l'esquive<small>carte « if you don't roll a skull, add +1 shield » ; rien sur un crâne</small></label><span class="step" data-for="dDodgeUp"></span></div>
         <div class="row"><label for="dArmor">Votre Armure (Armor)</label><span class="step" data-for="dArmor"></span></div>
         <div class="row"><label for="dReduce">Réduction des dégâts physiques<small>carte « Reduce PHYSICAL DMG dealt to you by X », après l'armure</small></label><span class="step" data-for="dReduce"></span></div>
@@ -505,7 +510,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     <section class="view" id="v-foe" hidden>
       <fieldset id="foeBox" hidden><legend>Carte choisie</legend><div id="foeBody"></div></fieldset>
       <fieldset><legend>Ennemis</legend>
-        <p class="note" style="margin:0 0 6px">Une catégorie par fichier de cartes (Large Cards V1.2). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.</p>
+        <p class="note" style="margin:0 0 6px">Une catégorie par fichier de cartes (Large Cards V1.2, et la bounty The Pit Boss). Touchez une carte pour voir ses valeurs et la prendre comme cible d'une attaque ou d'un sort.</p>
         <div class="pages foecats" id="foeCats" aria-label="Catégorie d'ennemis"></div>
         <div class="pages foecats" id="foeLvl" aria-label="Niveau de butin"></div>
         <input class="tx" id="foeQ" placeholder="Chercher un nom, un type, un mot-clé…" aria-label="Chercher un ennemi" autocomplete="off">
@@ -561,8 +566,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div id="pfGrid" class="pfgrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261220i"></script>
-<script src="i18n-en.js?v=20261220i"></script>
+<script src="i18n.js?v=20261229a"></script>
+<script src="i18n-en.js?v=20261229a"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -582,13 +587,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261220i"></script>
-<script src="items.js?v=20261220i"></script>
-<script src="adventurers.js?v=20261220i"></script>
-<script src="deck.js?v=20261220i"></script>
-<script src="enemies.js?v=20261220i"></script>
-<script src="foes.js?v=20261220i"></script>
-<script src="glossary.js?v=20261220i"></script>
+<script src="calc.js?v=20261229a"></script>
+<script src="items.js?v=20261229a"></script>
+<script src="adventurers.js?v=20261229a"></script>
+<script src="deck.js?v=20261229a"></script>
+<script src="enemies.js?v=20261229a"></script>
+<script src="foes.js?v=20261229a"></script>
+<script src="glossary.js?v=20261229a"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -605,7 +610,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     ['purple', T('Violet'), '#6f5fb0', '#fff'], ['white', T('Blanc'), '#ffffff', '#1d1a17'], ['orange', 'Orange', '#f06a1c', '#fff'],
     ['teal', T('Sarcelle'), '#17b0b0', '#0d2b2b'], ['red', T('Rouge'), '#ae2050', '#fff'], ['green', T('Vert'), '#8cc63f', '#1f2d0c'],
     ['grey', T('Gris'), '#5d6e78', '#fff'], ['blue', T('Bleu'), '#2f63b5', '#0d1a33'], ['black', T('Noir'), '#2c2a27', '#fff']];
-  const CI = Object.fromEntries(COLORS.map((c) => [c[0], c]));
+  // Dés des Actes 2 et 3 (cartes Epic et Legendary de The Pit Boss) : affichés, mais pas proposés dans les palettes.
+  const COLORS2 = [['fire', T('Feu (Fire)'), '#f5a81c', '#1d1a17'], ['yellow', T('Jaune'), '#f0e868', '#1d1a17'], ['sky', T('Ciel (Sky)'), '#35b3e6', '#0d1a33'], ['brown', T('Marron'), '#6f3a1c', '#fff']];
+  const CI = Object.fromEntries(COLORS.concat(COLORS2).map((c) => [c[0], c]));
   const IC = {
     shield: '<svg viewBox="0 0 16 16"><path d="M2 1h12v8c0 3-3 5-6 6.5C5 14 2 12 2 9z"/></svg>',
     book: '<svg viewBox="0 0 16 16"><path d="M1 1h13v12H1z"/><path d="M2 14h13V2h1v13H2z" opacity=".55"/></svg>',
@@ -619,7 +626,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   const blank = (name) => ({
     name, view: 'atk', deck: MD.blankDeck(), ifx: {}, pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
-    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, arcane: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
+    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, arcane: false, nimble: false, dNimble: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
     // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
     // Suivi des dégâts : t = la cible des onglets Attaque et Sort, s = vous (onglet Défense).
     trk: { t: { foe: '', hp: 0, log: [], arm: 0 }, s: { hp: 0, log: [] } },
@@ -747,7 +754,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   // Objets d'extension : une planche par extension (tools/build_sheets.py), img = cards/x-<code>.jpg#<rang>-<nombre>.
   const SHEET_RE = /#(\d+)-(\d+)$/;
   const sheetPos = (m) => '0 ' + (+m[2] > 1 ? (100 * +m[1]) / (+m[2] - 1) : 0) + '%';
-  const imgAt = (src) => { const m = String(src).match(SHEET_RE); return ' src="' + src + '"' + (m ? ' class="isheet" style="object-position:' + sheetPos(m) + '"' : ''); };
+  const imgAt = (src) => { const m = String(src).match(SHEET_RE); return ' src="' + src + '"' + (m ? ' class="isheet' + (/^enemies/.test(src) ? ' fsheet' : '') + '" style="object-position:' + sheetPos(m) + '"' : ''); };
   const LOUPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
   const dzm = (d, cls) => '<button type="button" class="' + cls + '" data-zoomsrc="cards/disc-' + d.school + '.jpg" data-disc="' + d.id + '" data-zoomalt="' + d.name + T('" aria-label="Lire la carte ') + d.name + T('" title="Lire la carte">') + LOUPE + '</button>';
   function zoomDisc(b) {
@@ -759,7 +766,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
   // Les autres loupes (objets, ennemis) remettent l'image entière.
   new MutationObserver(() => { const im = $('zoomImg'), src = im.getAttribute('src') || '', sh = src.match(SHEET_RE);
-    im.classList.toggle('isheet', !!sh);
+    im.classList.toggle('isheet', !!sh); im.classList.toggle('fsheet', !!sh && /^enemies/.test(src));
     if (sh) im.style.objectPosition = sheetPos(sh);
     else if (!/cards\/disc-/.test(src)) { im.classList.remove('dsheet'); im.style.objectPosition = ''; } }).observe($('zoomImg'), { attributes: true, attributeFilter: ['src'] });
   let school = null;
@@ -964,7 +971,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     // Emplacement de relique en plus : Seraphim Sidekick, Quiver, Swashbuckler's Garb (deck.js, relicLimit).
     const acc = d.accessory.card, xr = [d.core.card === 'rare-053' && T('Seraphim Sidekick : +1 relique et +1 consommable.'),
       acc === 'accessory-003' && T('Quiver : +1 relique, réservée à une ARROW ; 2 ARROW au plus, du même nom possible.'),
-      acc === 'accessory-004' && T('Swashbuckler\'s Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.')].filter(Boolean);
+      acc === 'accessory-004' && T('Swashbuckler\'s Garb : +1 relique, réservée à une arme à 1 main. Son texte ne compte plus ; elle donne une amélioration de Conviction de la couleur de son dé.'),
+      d.relics.some((r) => r.card === 'pb-001') && (MD.hasCompanion(d) ? T('Companion Harness : +1 relique (vous avez un compagnon) et +2 places dans le sac.') : T('Companion Harness : +2 places dans le sac. Pour la relique en plus (COMBO: COMPANION), notez votre compagnon plus haut ou équipez Pupper Supplies.'))].filter(Boolean);
     h += list('relics', T('Reliques (Relics)'), T('Relique'), MD.relicLimit(d), xr.length ? '<p class="note" style="margin:0">' + xr.join(' ') + '</p>' : '');
     h += list('consumables', T('Consommables (Consumables)'), T('Consommable'), MD.consumableLimit(d));
     h += list('pack', T('Sac (Pack)'), 'Objet', MD.packLimit(d), T('<p class="note" style="margin:0">Objets rangés : ils ne comptent pas tant qu\'ils ne sont pas équipés.</p>'));
@@ -1130,7 +1138,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   $('deckBody').addEventListener('toggle', (e) => { const m = e.target.dataset && e.target.dataset.mods; if (m) { if (e.target.open) openMods.add(m); else openMods.delete(m); } }, true);
   $('deckBody').addEventListener('input', (e) => {
     const t = e.target, path = t.dataset.dk; if (!path) return;
+    const had = MD.hasCompanion(pg.deck);
     setP(path, t.type === 'number' ? Math.max(0, parseInt(t.value, 10) || 0) : t.value); modsSum(t);
+    // Un compagnon noté ou effacé change la limite de reliques (Companion Harness) : redessiner en gardant le curseur.
+    if (path === 'companion.name' && had !== MD.hasCompanion(pg.deck)) {
+      const at = t.selectionStart; drawDeck();
+      const n = $('deckBody').querySelector('[data-dk="companion.name"]'); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(at, at); }
+    }
   });
   // Met à jour la ligne de stats d'un bloc replié quand on change un réglage dedans.
   function modsSum(el) {
@@ -1213,13 +1227,15 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   const stv = (v) => (v === '' || v === undefined ? '–' : esc(v));
   // Ligne d'info sous le sélecteur de cible : ce qui a été repris et ce qu'il faut régler à la main.
   // Miniature de la carte de l'ennemi choisi (touchez pour l'agrandir), à gauche de sa ligne d'info.
-  const foeShot = (e, txt) => '<span class="foechosen"><button type="button" class="thumb fmini" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte de ') + esc(e.name) + '"><img src="' + e.img + '" alt="' + esc(e.name) + '" loading="lazy"></button><span>' + txt + '</span></span>';
+  const foeShot = (e, txt) => '<span class="foechosen"><button type="button" class="thumb fmini" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte de ') + esc(e.name) + '"><img' + imgAt(e.img) + ' alt="' + esc(e.name) + '" loading="lazy"></button><span>' + txt + '</span></span>';
   function foeInfo(e, spell) {
     if (!e) return '';
     const t = FO.target(e), w = [];
     if (t.vary.length) w.push(t.vary.join(', ') + T(' : valeur de l\'aventurier invocateur, à régler (p. 72)'));
     if (t.resCond) w.push(T('Résistance ') + esc(e.resist.replace(/\s*\(cond\)/i, '')) + T(' sous condition : voir la carte'));
     if (t.resOther) w.push(T('Résistance aux attaques à distance : cochez Physique et Magique si l\'attaque est à distance (p. 93)'));
+    if (!spell && t.nimble) w.push(T('NIMBLE : il esquive la première attaque de chaque tour, choisissez la face du dé noir (p. 93)'));
+    if (!spell && t.nimbleCond) w.push(T('NIMBLE sous condition (voir la carte) : cochez « Cible NIMBLE » si elle est remplie'));
     const base = spell ? T('Conviction ') + (t.conv.length ? t.conv.map(dsq).join('') : '?') + (t.resMagic ? T(' · Résistance magique') : '')
       : T('Défense ') + (t.defense ?? '?') + T(' · Armure ') + (t.armor ?? '?') + (t.resPhys ? T(' · Résistance physique') : '') + (t.resMagic ? T(' · Résistance magique') : '');
     return foeShot(e, T('Choisi : <b>') + esc(e.name) + '</b>' + (e.loot ? ' (' + esc(e.loot) + ')' : '') + ' · ' + base + (w.length ? '<br>⚠ ' + w.join('<br>⚠ ') : ''));
@@ -1230,7 +1246,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     if (t.defense !== null) $('defense').value = t.defense;
     if (t.armor !== null) $('armor').value = t.armor;
     // ARCANE (p. 92) : mot-clé de la carte (Water Loa…).
-    pg.resPhys = t.resPhys; pg.resMagic = t.resMagic; pg.arcane = /\bARCANE\b/.test(String(e.kw || '')); pg.foeA = id; drawRes(); drawLinks(); update();
+    pg.resPhys = t.resPhys; pg.resMagic = t.resMagic; pg.arcane = /\bARCANE\b/.test(String(e.kw || '')); pg.nimble = t.nimble; pg.foeA = id; drawRes(); drawLinks(); update();
   }
   // Cible d'un sort : dés de Conviction (faces à choisir) et Résistance magique.
   function foeToSpl(id) {
@@ -1267,7 +1283,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       return '<span class="bar1">' + ic + (m[2] ? ' ' + esc(m[2]) : '') + '</span>'; }).join('') + '</span>';
   }
   const LVN = Object.fromEntries(FO.LEVELS);
-  const foeCard = (e, cur = pg.foe) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (cur === e.id) + '"><img src="' + e.img + '" alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + T('</small><small>PV ') + stv(e.hp) + T(' · Déf ') + stv(e.def) + T(' · Arm ') + stv(e.armor) + '</small></button>';
+  const foeCard = (e, cur = pg.foe) => '<button type="button" class="ct foe" data-foe="' + e.id + '" aria-pressed="' + (cur === e.id) + '"><img' + imgAt(e.img) + (e.xl ? ' class="xl"' : '') + ' alt="" loading="lazy"><span>' + esc(e.name) + '</span><small>' + [e.loot, e.role].filter(Boolean).map(esc).join(' · ') + T('</small><small>PV ') + stv(e.hp) + T(' · Déf ') + stv(e.def) + T(' · Arm ') + stv(e.armor) + '</small></button>';
   let lastQ = '';
   function drawFoes() {
     // Garde les groupes ouverts à la main (pas ceux ouverts par une recherche).
@@ -1291,8 +1307,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const rich = (x) => FO.rich(x, (c) => (c === '*' ? '*' : dsq(c)));
     const sib = FO.levels(EN, e);
     // Étiquette d'un niveau : le niveau (ou la catégorie si la carte n'en a pas), puis les figurines si deux cartes ont le même niveau.
-    const sibLab = (o, all) => (o.loot ? LVN[o.loot] : FO.CATS.find((c) => c[0] === o.cat)[1]) + (o.loot && all.filter((x) => x.loot === o.loot && x.cat === o.cat).length > 1 ? T(' · fig. ') + ((String(o.notes).match(/[Ff]igurines? (\d+(?:-\d+)?)/) || [])[1] || o.id.slice(3)) : '') + (o.loot && o.cat !== e.cat ? ' · ' + FO.CATS.find((c) => c[0] === o.cat)[1] : '');
-    $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte"><img src="') + e.img + '" alt="' + esc(e.name) + '"></button><div class="ctext">'
+    const sibLab = (o, all) => (o.loot ? LVN[o.loot] : FO.CATS.find((c) => c[0] === o.cat)[1]) + (o.loot && all.filter((x) => x.loot === o.loot && x.cat === o.cat).length > 1 ? T(' · fig. ') + ((String(o.notes).match(/[Ff]igurines? (\d+(?:-\d+)?)/) || [])[1] || o.id.slice(3)) : '') + (o.loot && o.cat !== e.cat ? ' · ' + FO.CATS.find((c) => c[0] === o.cat)[1] : '') + (o.cat === 'pb' && o.sub && o.sub !== e.sub ? ' · ' + o.sub : '');
+    $('foeBody').innerHTML = '<div class="cbox foe"><button type="button" class="thumb foe" data-zoomsrc="' + e.img + T('" aria-label="Agrandir la carte">') + '<img' + imgAt(e.img) + ' alt="' + esc(e.name) + '"></button><div class="ctext">'
       + '<b>' + esc(e.name) + '</b><small>' + [e.sub, e.role, e.type && T('Type : ') + e.type, e.loot && T('Niveau : ') + LVN[e.loot], FO.CATS.find((c) => c[0] === e.cat)[2]].filter(Boolean).map(esc).join(' · ') + '</small>'
       + (sib.length > 1 ? T('<div class="flv"><span>Niveaux</span>') + sib.map((o) => '<button type="button" class="pg" data-foe="' + o.id + '" aria-current="' + (o.id === e.id) + '">' + esc(sibLab(o, sib)) + '</button>').join('') + '</div>' : '')
       + T('<div class="fst"><div><small>PV</small><b>') + stv(e.hp) + T('</b></div><div><small>Défense</small><b>') + stv(e.def) + T('</b></div><div><small>Mouvement</small><b>') + stv(e.mov) + T('</b></div><div><small>Armure</small><b>') + stv(e.armor) + '</b></div></div>'
@@ -1630,7 +1646,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   // Attaque de l'ennemi de l'onglet Défense, pour une réserve de dés et une esquive données.
   function defCalc(pool, dodge) {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
-    return M.enemyAttack({ pool, abilities, dodge, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
+    return M.enemyAttack({ pool, abilities, dodge, nimble: pg.dNimble, dodgeUp: num('dDodgeUp'), rollBonus: num('dRollBonus'), sit: pg.dsit, defense: num('dDefense'), armor: num('dArmor'), reduce: num('dReduce'), physBonus: num('dPhys'), pierce: num('dPierce'), magic: num('dMagic'), irr: num('dIrr'), resPhys: pg.dResPhys, resMagic: pg.dResMagic, fx: pg.dfx, items: ifxItems('def') });
   }
   function defView() {
     const e = END[pg.dFoe], abilities = e ? FO.symAbilities(e.bar) : [];
@@ -1644,6 +1660,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const verdict = none ? T('Aucun dé') : r.autoMiss ? T('Raté (crâne)') : r.hit ? (r.final ? T('Touché — vous subissez ') + pl(r.final, T('dégât')) : T('Touché — aucun dégât')) : (R.dodge ? T('Esquivé') : T('Raté'));
     let note = none ? T('Choisissez l\'ennemi qui attaque, ou ajoutez ses dés de combat.') : missing ? T('Choisissez la face de chaque dé.')
       : r.autoMiss ? T('Le crâne du dé noir de l\'ennemi rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre votre Défense ') + r.def + '.' : r.final ? T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur votre carte.') : T('Votre armure absorbe tout.');
+    if (!none && !missing && pg.dNimble && pg.dDodge === null && !fe('t_darkness')) note += T(' NIMBLE : choisissez la face du dé noir d\'esquive.');
     if (!none && !missing && r.counter) note += T(' Vous pouvez contre-attaquer si vous avez COUNTER (p. 49).');
     // Une ligne par capacité de symbole dépensée, à sa place dans le calcul, comme les sources de l'onglet Attaque.
     const symRows = (eff, f) => R.used.filter((a) => a.eff === eff).map((a) => li(T('Symboles ') + (a.times > 1 ? a.times + ' × ' : '') + '<span class="sy">' + SYMI2(a.cost) + '</span>', f(a.times * n0(a.v)))).join('');
@@ -1654,7 +1671,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const arm = num('dArmor') + (fe('barrier') ? 1 : 0);
     let rows = li(T('Dés de ') + esc(who), p.sum) + (fe('courage') ? li(T('Courage (ennemi)'), fe('courage').t) : '') + symRows('roll', sg)
       + R.sit.map((x) => li(x.name, sg(x.v))).join('') + (num('dRollBonus') ? li(T('Autre bonus / malus'), sg(num('dRollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (ennemi)'), '− 1') : '') + li(T('Jet de l\'ennemi'), r.total, 'tot')
-      + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
+      + li(T('Votre Défense') + (R.dodge ? T(' + esquive ') + R.dodge + (pg.dNimble ? T(' (dont NIMBLE + 1)') : '') : '') + (fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
     if (r.hit) {
       rows += li(T('Écart'), '+ ' + r.margin) + symRows('phys', (v) => '+ ' + v) + symRows('pierce', (v) => '+ ' + v + T(' perce-armure')) + (num('dPhys') ? li(T('Dégâts physiques en plus'), sg(num('dPhys'))) : '')
         + li(T('Votre armure ') + num('dArmor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure ') + (arm - r.armorEff) + ' → ' + r.armorEff : ''), '− ' + r.blocked)
@@ -1761,10 +1778,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       if (!want && has) { pg.castPool = pg.castPool.filter((d) => !d.cw); drawPool('castPool'); }
     }
     if (pg.view === 'atk') {
-      const inA = { pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, arcane: pg.arcane, fx: pg.fx, items: ifxItems('atk') };
+      const inA = { pool: pg.pool, cfg: pg.cfg, dodge: pg.dodge, nimble: pg.nimble, rollBonus: num('rollBonus'), sit: pg.sit, defense: num('defense'), armor: num('armor'), physBonus: num('physBonus'), pierce: num('pierce'), magic: num('magic'), irr: num('irr'), resPhys: pg.resPhys, resMagic: pg.resMagic, arcane: pg.arcane, fx: pg.fx, items: ifxItems('atk') };
       const R = M.attackWithDisciplines(inA, pg.disc);
       // Chances : toutes les faces de vos dés, et du dé noir d'esquive si la cible esquive.
-      const dodging = pg.dodge !== null && pg.dodge !== undefined, ac = pg.pool.map((d) => d.c), na = ac.length;
+      const dodging = pg.nimble || (pg.dodge !== null && pg.dodge !== undefined), ac = pg.pool.map((d) => d.c), na = ac.length;
       od = M.odds(dodging ? ac.concat('black') : ac, (f) => { const X = M.attackWithDisciplines({ ...inA, pool: pg.pool.map((d, i) => ({ ...d, f: f[i] })), dodge: dodging ? f[na] : null }, pg.disc); return { hit: X.atk.hit, dmg: X.atk.final + (X.after ? X.after.final : 0) }; });
       odT = [T('Toucher'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = dodging ? T(' + le dé d\'esquive de la cible') : '';
 
@@ -1778,6 +1795,9 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       cls = (r.hit || af) && pg.pool.length ? '' : 'miss';
       verdict = !pg.pool.length ? T('Aucun dé') : r.autoMiss ? T('Raté (crâne)') : r.hit ? T('Touché — ') + pl(r.final, T('dégât')) : T('Raté');
       note = !pg.pool.length ? T('Ajoutez les dés de combat de votre arme.') : missing ? T('Choisissez la face de chaque dé.') : r.autoMiss ? T('Le crâne du dé noir rate automatiquement.') : !r.hit ? T('Jet ') + r.total + T(' contre Défense ') + r.def + '.' : T('Ajoutez ') + pl(r.final, T('jeton')) + T(' Dégâts sur la cible.');
+      // NIMBLE : l'esquive est obligatoire, sa face doit être choisie avant de compter le résultat.
+      const nimMiss = pg.nimble && pg.dodge === null && !m.ignoreDodge && !fe('t_darkness');
+      if (nimMiss && pg.pool.length && !missing) note += T(' NIMBLE : choisissez la face du dé noir d\'esquive.');
       if (r.counter && !missing && pg.pool.length && !m.used.includes('Blade Distortion')) note += T(' La cible peut contre-attaquer (Counter).');
       if (m.self) note += T(' Vous subissez ') + m.self + T(' dégâts irréductibles.');
       const selfIt = ifxList('atk').filter((e) => e.self && e.ok).reduce((t, e) => t + Math.min(e.max, +pg.ifx[e.id] || 0), 0);
@@ -1785,7 +1805,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       if (af) note += T(' Blot out the Sun : ') + pl(af.final, T('dégât')) + T(' à part après l\'attaque, aussi sur chaque figure adjacente à la cible (armure de chacune à appliquer).');
       const arc = R.arcane && R.arcane.shield + R.arcane.book + R.arcane.burst ? li(T('ARCANE (cible) : symboles des dés ignorés'), '<span class="sy">' + ['shield', 'book', 'burst'].map((k) => IC[k].repeat(R.arcane[k])).join('') + '</span>') : '';
       rows = li(T('Dés') + (p.sum !== R.rolled ? ' (Kill the Messenger)' : ''), p.sum) + arc + (fe('courage') ? li(T('Courage (vous)'), fe('courage').t) : '') + (sb.roll ? li(T('Symboles au jet'), sg(sb.roll)) : '') + m.by.roll.map((e) => li(e.name, sg(e.v))).join('') + R.sit.map((s) => li(s.name, sg(s.v))).join('') + (num('rollBonus') ? li(T('Autre bonus / malus'), sg(num('rollBonus'))) : '') + (fe('darkness') ? li(T('Darkness (vous)'), '− 1') : '') + li(T('Jet'), r.total, 'tot')
-        + li(T('Défense') + (R.dodge ? T(' + esquive ') + R.dodge : '') + (m.ignoreDodge ? T(' (esquive impossible)') : fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
+        + li(T('Défense') + (R.dodge ? T(' + esquive ') + R.dodge + (pg.nimble ? T(' (dont NIMBLE + 1)') : '') : '') + (m.ignoreDodge ? T(' (esquive impossible)') : fe('t_darkness') ? T(' (Darkness : esquive impossible)') : ''), r.def);
       if (r.hit) {
         rows += li(T('Écart'), '+ ' + r.margin) + (sb.dmg ? li(T('Symboles aux dégâts'), '+ ' + sb.dmg) : '') + m.by.phys.map((e) => li(e.name, sg(e.v))).join('') + (num('physBonus') ? li(T('Dégâts physiques en plus'), sg(num('physBonus'))) : '')
           + li(m.ignoreArmor ? T('Armure ignorée') : T('Armure ') + num('armor') + (fe('barrier') ? ' + 1 (Barrier) = ' + arm : '') + (r.armorEff !== arm ? T(' − perce-armure → ') + r.armorEff : ''), '− ' + r.blocked)
@@ -1797,14 +1817,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       if (af) rows += li(T('Blot out the Sun : X dégâts physiques après l\'attaque'), '+ ' + af.raw) + li(T('Armure ') + (num('armor') + (fe('barrier') ? 1 : 0)) + T(' (sans perce-armure)'), '− ' + af.blocked)
         + (af.raw - af.blocked !== af.final ? li(T('Résistance (moitié, arrondi au-dessus)'), '− ' + (af.raw - af.blocked - af.final)) : '') + li(T('Dégâts finaux (attaque + après)'), big, 'tot');
       if (m.used.length) rows += li(T('Disciplines appliquées'), m.used.join(', '));
-      gain = pg.pool.length && !missing ? big : null;
+      gain = pg.pool.length && !missing && !nimMiss ? big : null;
       $('reset').textContent = T('Nouvelle attaque');
     } else if (pg.view === 'def') {
       ({ big, cls, verdict, note, rows } = defView());
-      const dodging = pg.dDodge !== null && pg.dDodge !== undefined, dc = pg.defPool.map((d) => d.c), nd = dc.length;
+      const dodging = pg.dNimble || (pg.dDodge !== null && pg.dDodge !== undefined), dc = pg.defPool.map((d) => d.c), nd = dc.length;
       od = M.odds(dodging ? dc.concat('black') : dc, (f) => { const X = defCalc(pg.defPool.map((d, i) => ({ ...d, f: f[i] })), dodging ? f[nd] : null); return { hit: X.atk.hit, dmg: X.atk.final }; });
       odT = [T('L\'ennemi vous touche'), T('Vous subissez au moins 1 dégât'), T('Dégâts subis en moyenne')]; odX = dodging ? T(' + votre dé d\'esquive') : '';
-      gain = pg.defPool.length && !unset('defPool') ? big : null;
+      gain = pg.defPool.length && !unset('defPool') && !(pg.dNimble && pg.dDodge === null && !pg.dfx.includes('t_darkness')) ? big : null;
       $('reset').textContent = T('Nouvelle attaque ennemie');
     } else if (pg.view === 'foe') {
       ({ big, cls, verdict, note, rows } = foeView());
