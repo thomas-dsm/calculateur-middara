@@ -79,6 +79,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .sum li.tot{border-bottom:0;font-size:18px}
 .odds{margin:12px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
 .odds h3,.trk h3{margin:0 0 6px;font:700 15px Cinzel,serif;color:var(--red)}
+.pas{border-top:1px solid color-mix(in srgb,var(--edge) 60%,transparent)}
+.pas summary{list-style:none;cursor:pointer;padding:10px 0;font-size:15px;color:var(--soft)}
+.pas summary::-webkit-details-marker{display:none}
+.pas summary::before{content:"▸ ";color:var(--gold)}
+.pas[open] summary::before{content:"▾ "}
 .fold{display:block;width:100%;min-height:36px;margin:-4px 0 0;padding:0;border:0;background:none;text-align:left;font:700 15px Cinzel,serif;color:var(--red);cursor:pointer}
 .fold::before{content:"▾ ";color:var(--gold)}
 .fold[aria-expanded=false]{margin-bottom:-4px}
@@ -413,6 +418,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="row"><label for="rollBonus">Autre bonus / malus au jet<small>capacité d'une carte non gérée ailleurs (par exemple Master Work) ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rollBonus" data-neg="1"></span></div>
         <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>appliqués au calcul (livre p. 95) ; gardés d'une attaque à l'autre, touchez un effet pour le retirer ; jetons Vow : 5 au plus, +2 dégâts chacun</small></span><div class="fxbox" data-fx="atk" data-side="self"></div></div>
       </fieldset>
+      <fieldset><legend>Relances (Re-roll)</legend>
+        <p class="note" style="margin:0 0 4px">Comptées dans les chances de toucher : si l'attaque rate, vous relancez les dés qui donnent la meilleure chance (livre p. 71). Les relances de vos objets et disciplines s'activent sur leur carte.</p>
+        <div class="row"><label for="rrInt">Jetons Intervention<small>défaussez-en un pour relancer tous les dés (livre p. 95) ; 1 au plus, +1 avec Ascension, +1 avec The Only Truth ; gardés d'une attaque à l'autre</small></label><span class="step" data-for="rrInt"></span></div>
+        <div class="row"><label for="rrOne">Relancer 1 dé<small>autre capacité, par exemple d'un allié ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rrOne"></span></div>
+        <div class="row"><label for="rrAny">Relancer les dés de votre choix<small>autre capacité, par exemple d'un allié ; remis à 0 à chaque attaque</small></label><span class="step" data-for="rrAny"></span></div>
+        <p class="note" id="rrOn" style="margin:4px 0 0"></p>
+      </fieldset>
       <fieldset><legend>Valeur des symboles</legend>
         <p class="note" style="margin:0 0 4px">Dégâts ou bonus au jet pour chaque symbole obtenu. Réglez-les selon les capacités de votre arme.</p>
         <div id="syms"></div>
@@ -425,10 +437,13 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="link"><span>Cible : un ennemi<small class="foeinfo" id="foeInfoA"></small></span><button type="button" class="btn2 foepickb" data-foepick="A" aria-label="Prendre la Défense, l'Armure et les Résistances d'un ennemi">Choisir l'ennemi</button></div>
         <div class="row"><label for="defense">Défense (Defense)</label><span class="step" data-for="defense"></span></div>
         <div class="row" style="display:block"><label>Esquive : face du dé noir de la cible<small>chaque bouclier ajoute +1 en Défense ; crâne : rien</small></label><div class="dodge" id="dodge"></div></div>
-        <div class="row"><span style="flex:1">Cible NIMBLE<small>elle esquive la première attaque de chaque tour ; +1 en Défense si le dé noir n'est pas un crâne (livre p. 93) ; coché tout seul si l'ennemi choisi l'a</small></span><button type="button" class="tg" data-res="nimble" aria-pressed="false">Non</button></div>
         <div class="row"><label for="armor">Armure (Armor)</label><span class="step" data-for="armor"></span></div>
-        <div class="row"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
-        <div class="row"><span style="flex:1">Cible ARCANE<small>les boucliers, livres et éclats de vos dés ne comptent pas (livre p. 92) ; coché tout seul si l'ennemi choisi l'a (Water Loa…)</small></span><button type="button" class="tg" data-res="arcane" aria-pressed="false">Non</button></div>
+        <div id="pasAOn"></div>
+        <details class="pas" id="pasAOff"><summary></summary>
+          <div class="row" data-pas="nimble"><span style="flex:1">Cible NIMBLE<small>elle esquive la première attaque de chaque tour ; +1 en Défense si le dé noir n'est pas un crâne (livre p. 93) ; coché tout seul si l'ennemi choisi l'a</small></span><button type="button" class="tg" data-res="nimble" aria-pressed="false">Non</button></div>
+          <div class="row" data-pas="res"><span style="flex:1">Résistance (Resistance)<small>dégâts de ce type divisés par 2, arrondi au-dessus (livre p. 93)</small></span><span class="res-tg"><button type="button" class="tg" data-res="resPhys" aria-pressed="false">Physique</button> <button type="button" class="tg" data-res="resMagic" aria-pressed="false">Magique</button></span></div>
+          <div class="row" data-pas="arcane"><span style="flex:1">Cible ARCANE<small>les boucliers, livres et éclats de vos dés ne comptent pas (livre p. 92) ; coché tout seul si l'ennemi choisi l'a (Water Loa…)</small></span><button type="button" class="tg" data-res="arcane" aria-pressed="false">Non</button></div>
+        </details>
         <div class="row" style="display:block"><span>Effets sur la cible (Effects)<small>appliqués au calcul (livre p. 95) ; Poison et Condemn agissent au début de son tour, rappelés dans le détail ; touchez un effet pour le retirer</small></span><div class="fxbox" data-fx="atk" data-side="target"></div></div>
       </fieldset>
       <fieldset><legend>Autres dégâts</legend>
@@ -446,6 +461,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
         <div class="add" id="addCast" data-p="castPool"><span>Dé d'incantation : touchez sa couleur, puis la face. Un seul dé : le violet, ou le dé de votre amélioration qui le remplace. Ajoutez le noir si vous renforcez (Empower) : chaque livre donne +1 Force.</span></div>
         <div class="tally" id="castTally"></div>
       </fieldset>
+      <fieldset><legend>Relances (Re-roll)</legend>
+        <p class="note" style="margin:0 0 4px">Comptées dans les chances du sort : vous relancez votre incantation avant de connaître la Conviction de la cible, puis sa Conviction si le sort échoue (livre p. 53 et 71). Les relances de vos objets et disciplines s'activent sur leur carte.</p>
+        <div class="row"><label for="srInt">Jetons Intervention<small>défaussez-en un pour relancer tous vos dés d'incantation (livre p. 95) ; les mêmes jetons que dans l'onglet Attaque</small></label><span class="step" data-for="srInt"></span></div>
+        <div class="row"><label for="srOne">Relancer 1 dé<small>autre capacité, sur vos dés d'incantation ; remis à 0 à chaque sort</small></label><span class="step" data-for="srOne"></span></div>
+        <div class="row"><label for="srAny">Relancer les dés de votre choix<small>autre capacité, sur vos dés d'incantation ; remis à 0 à chaque sort</small></label><span class="step" data-for="srAny"></span></div>
+        <div class="row"><label for="srConv">Relancer la Conviction de la cible<small>autre capacité, par exemple d'un allié ; remis à 0 à chaque sort</small></label><span class="step" data-for="srConv"></span></div>
+        <p class="note" id="srOn" style="margin:4px 0 0"></p>
+      </fieldset>
       <fieldset id="ifxSplF" hidden><legend>Capacités des objets équipés</legend>
         <p class="note" style="margin:0 0 4px">Objets et améliorations de la fiche qui changent la Force (Imbued, Runa's Poppet, baguettes de l'eau, jetons Energy des bâtons, Otherworldly) ou ajoutent un dé de dégâts magiques. Activez ceux que vous utilisez pour ce sort.</p>
         <div id="ifxSpl"></div>
@@ -459,7 +482,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       </fieldset>
       <fieldset><legend>Effet</legend>
         <div class="row"><label for="spellDmg">Dégâts magiques du sort<small>ignorent l'armure ; laissez 0 si le sort n'en fait pas</small></label><span class="step" data-for="spellDmg"></span></div>
-        <div class="row"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
+        <div id="pasSOn"></div>
+        <details class="pas" id="pasSOff"><summary></summary>
+          <div class="row" data-pas="mag"><span style="flex:1">Résistance magique de la cible<small>dégâts divisés par 2, arrondi au-dessus (livre p. 93)</small></span><button type="button" class="tg" data-res="resMagic" aria-pressed="false">Non</button></div>
+        </details>
         <div class="row" style="display:block"><span>Effets sur vous (Effects)<small>chaque jeton Vow ajoute +2 dégâts au sort, 5 jetons au plus (livre p. 95)</small></span><div class="fxbox" data-fx="spl" data-side="self"></div></div>
       </fieldset>
     </section>
@@ -567,8 +593,8 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   <div id="pfGrid" class="pfgrid"></div>
 </div></div>
 <div class="ov zoom" id="zoomOv" hidden role="dialog" aria-label="Carte agrandie"><img id="zoomImg" alt=""></div>
-<script src="i18n.js?v=20261229b"></script>
-<script src="i18n-en.js?v=20261229b"></script>
+<script src="i18n.js?v=20261229e"></script>
+<script src="i18n-en.js?v=20261229e"></script>
 <script>
 {
   // Langue : HTML fixe traduit, puis tout ce que la page ajoute ensuite (filet de sécurité).
@@ -588,14 +614,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   }
 }
 </script>
-<script src="calc.js?v=20261229b"></script>
-<script src="items.js?v=20261229b"></script>
-<script src="adventurers.js?v=20261229b"></script>
-<script src="companions.js?v=20261229b"></script>
-<script src="deck.js?v=20261229b"></script>
-<script src="enemies.js?v=20261229b"></script>
-<script src="foes.js?v=20261229b"></script>
-<script src="glossary.js?v=20261229b"></script>
+<script src="calc.js?v=20261229e"></script>
+<script src="items.js?v=20261229e"></script>
+<script src="adventurers.js?v=20261229e"></script>
+<script src="companions.js?v=20261229e"></script>
+<script src="deck.js?v=20261229e"></script>
+<script src="enemies.js?v=20261229e"></script>
+<script src="foes.js?v=20261229e"></script>
+<script src="glossary.js?v=20261229e"></script>
 <script>
 {
   const M = MiddaraCalc;
@@ -623,12 +649,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   };
   const SYM = [['shield', 'Bouclier'], ['burst', T('Éclat')], ['book', 'Livre']];
 
-  const FIELDS = ['rollBonus', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg', 'dRollBonus', 'dDefense', 'dDodgeUp', 'dArmor', 'dReduce', 'dPhys', 'dPierce', 'dMagic', 'dIrr'];
+  const FIELDS = ['rollBonus', 'rrInt', 'rrOne', 'rrAny', 'srInt', 'srOne', 'srAny', 'srConv', 'defense', 'armor', 'physBonus', 'pierce', 'magic', 'irr', 'force', 'spellDmg', 'dRollBonus', 'dDefense', 'dDodgeUp', 'dArmor', 'dReduce', 'dPhys', 'dPierce', 'dMagic', 'dIrr'];
   const POOLS = { pool: 'add', castPool: 'addCast', convPool: 'addConv', defPool: 'addDef' };
   const blank = (name) => ({
     name, view: 'atk', deck: MD.blankDeck(), ifx: {}, pool: [], dodge: null, castPool: [], convPool: [], disc: [], fx: [], sit: [],
     cfg: { shield: { val: 0, to: 'dmg' }, burst: { val: 0, to: 'dmg' }, book: { val: 0, to: 'dmg' } },
-    rollMod: 0, rollBonus: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, arcane: false, nimble: false, dNimble: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
+    rollMod: 0, rollBonus: 0, rrInt: 0, rrOne: 0, rrAny: 0, srInt: 0, srOne: 0, srAny: 0, srConv: 0, defense: 0, armor: 0, resPhys: false, resMagic: false, arcane: false, nimble: false, dNimble: false, physBonus: 0, pierce: 0, magic: 0, irr: 0, force: 6, spellDmg: 0,
     // Onglet Défense : l'ennemi dFoe attaque le personnage de la page.
     // Suivi des dégâts : t = la cible des onglets Attaque et Sort, s = vous (onglet Défense).
     trk: { t: { foe: '', hp: 0, log: [], arm: 0 }, s: { hp: 0, log: [] } },
@@ -647,6 +673,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     o.cfg = { ...b.cfg, ...(o.cfg || {}) };
     if (o.rollMod) { o.rollBonus = (parseInt(o.rollBonus, 10) || 0) + (parseInt(o.rollMod, 10) || 0); }
     delete o.rollMod;
+    o.srInt = o.rrInt; // mêmes jetons Intervention dans les onglets Attaque et Sort
     for (const k of Object.keys(POOLS).concat('disc', 'fx', 'sit', 'dsit', 'dfx')) if (!Array.isArray(o[k])) o[k] = [];
     if (typeof o.name !== 'string' || !o.name.trim()) o.name = b.name;
     if (!o.ifx || typeof o.ifx !== 'object' || Array.isArray(o.ifx)) o.ifx = {};
@@ -750,7 +777,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     physically_perfected: T('Fiche : +X PV (Health), X = votre plus haut niveau Martial.'),
     ninjutsu: T('Fiche : +1 Défense, sauf si une autre capacité (hors armure et cœur) ajoute de la Défense.') };
   const DD = Object.fromEntries(M.DISCIPLINES.map((d) => [d.id, d]));
-  const kind = (d) => d.id === 'the_joining' ? T('Défense · passif') : !d.tab ? (DNOTE[d.id] ? T('Fiche · passif') : T('sans effet')) : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
+  const kind = (d) => d.id === 'the_joining' ? T('Défense · passif') : !d.tab ? (DNOTE[d.id] ? T('Fiche · passif') : T('sans effet')) : (d.tab === 'atk' ? T('Attaque') : T('Sort')) + (d.tab2 ? ' / ' + T('Sort') : '') + ' · ' + [d.p && T('passif'), (d.x || d.spell) && 'exhaust'].filter(Boolean).join(' + ');
   // Loupe : lire une carte avant de la choisir. Une planche par école (cards/disc-<école>.jpg, tools/extract_disc.py) :
   // cartes de 480 x 330 empilées dans l'ordre de M.DISCIPLINES ; l'image agrandie est recadrée en CSS (object-position).
   // Objets d'extension : une planche par extension (tools/build_sheets.py), img = cards/x-<code>.jpg#<rang>-<nombre>.
@@ -814,10 +841,10 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     $('dlvl').textContent = pg.disc.length ? T('Niveau le plus haut : ') + Object.entries(SCH).filter(([k]) => lv[k]).map(([k, v]) => v[0] + ' ' + lv[k]).join(' · ') : T('Aucune discipline : touchez les cartes de votre personnage.');
     $('dlist').innerHTML = pg.disc.map((s, k) => {
       const d = DD[s.id]; if (!d) return '';
-      const here = d.tab === tab || tab === 'deck';
+      const here = d.tab === tab || d.tab2 === tab || tab === 'deck';
       let body = '';
       if (!d.tab) body = DNOTE[d.id] ? '<div class="muted">' + DNOTE[d.id] + '</div>' : T('<div class="muted">Sans effet sur le calcul des dégâts.</div>');
-      else if (!here || tab === 'deck') body = T('<div class="muted">Agit dans l\'onglet ') + (d.tab === 'atk' ? T('Attaque') : T('Sort')) + '.</div>';
+      else if (!here || tab === 'deck') body = T('<div class="muted">Agit dans l\'onglet ') + (d.tab === 'atk' ? T('Attaque') : T('Sort')) + (d.tab2 ? ' / ' + T('Sort') : '') + '.</div>';
       else {
         if (d.x) body += '<div class="fx"><span><span class="badge">Exhaust</span>' + d.x.t + '</span><button type="button" class="tg" data-tg="' + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? T('Activé') : T('Activer')) + '</button></div>';
         if (d.spell) body += T('<div class="fx"><span><span class="badge">Exhaust</span>Lancer ce sort (Force 6)</span><button type="button" class="tg" data-tg="') + k + '" aria-pressed="' + !!s.on + '">' + (s.on ? T('Lancé') : T('Lancer')) + '</button></div>';
@@ -1573,6 +1600,23 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     const id = b.dataset.sit; pg.sit = pg.sit.includes(id) ? pg.sit.filter((x) => x !== id) : pg.sit.concat(id);
     drawSit(); update();
   });
+  // NIMBLE, Résistance, ARCANE : ligne visible si l'ennemi choisi a le passif (même sous condition) ou si elle est
+  // activée à la main ; sinon elle est rangée dans un repli.
+  const PAS = { nimble: ['NIMBLE', (e, t) => pg.nimble || t.nimble || t.nimbleCond], res: [T('Résistance'), (e) => pg.resPhys || pg.resMagic || /PHYSICAL|MAGIC/.test(String(e.resist || ''))],
+    arcane: ['ARCANE', (e) => pg.arcane || /\bARCANE\b/.test(String(e.kw || ''))], mag: [T('Résistance magique'), (e) => pg.resMagic || /MAGIC/.test(String(e.resist || ''))] };
+  function drawPas() {
+    for (const [id, foe] of [['pasA', pg.foeA], ['pasS', pg.foeS]]) {
+      const e = END[foe] || {}, t = END[foe] ? FO.target(e) : {}, off = $(id + 'Off'), hid = [], foc = document.activeElement;
+      for (const k of Object.keys(PAS)) {
+        const r = document.querySelector('#' + id + 'On [data-pas="' + k + '"],#' + id + 'Off [data-pas="' + k + '"]'); if (!r) continue;
+        const on = !!PAS[k][1](e, t), to = on ? $(id + 'On') : off;
+        if (!on) hid.push(PAS[k][0]);
+        if (r.parentNode !== to) { to.insertBefore(r, [...to.querySelectorAll('[data-pas]')].find((x) => Object.keys(PAS).indexOf(x.dataset.pas) > Object.keys(PAS).indexOf(k)) || null); if (r.contains(foc)) foc.focus({ preventScroll: true }); }
+      }
+      off.hidden = !hid.length;
+      const tx = T('Autres passifs : ') + hid.join(' · '), s = off.querySelector('summary'); if (s.textContent !== tx) s.textContent = tx;
+    }
+  }
   function drawRes() {
     for (const b of document.querySelectorAll('[data-res]')) {
       const on = !!pg[b.dataset.res];
@@ -1735,7 +1779,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     $('oddsMini').innerHTML = esc(t[0]) + ' : <b>' + pct(o.pHit) + '</b> · ' + esc(t[2].toLowerCase()) + ' <b>' + dec(o.mean) + '</b>';
     const left = trkLeft(), keys = Object.keys(o.dist).map(Number), mx = Math.max(...keys, 1), top = Math.max(...keys.filter((k) => k > 0).map((k) => o.dist[k]), 0) || 1; // la barre « 0 dégât » plafonne : les autres restent lisibles
     const bar = (lab, p) => '<div class="ob"><span>' + lab + '</span><b>' + pct(p) + '</b></div><div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>';
-    box.innerHTML = foldH('odds', T('Chances avant le jet')) + bar(t[0], o.pHit) + bar(t[1], o.pDmg)
+    box.innerHTML = foldH('odds', T('Chances avant le jet')) + bar(t[0], o.pHit) + (o.base === undefined ? '' : '<div class="ob"><span>' + T('Sans relance') + '</span><b>' + pct(o.base) + '</b></div>') + bar(t[1], o.pDmg)
       + '<div class="ob"><span>' + t[2] + '</span><b>' + dec(o.mean) + '</b></div>'
       + (left > 0 && pg.view !== 'def' ? bar(T('Vaincre la cible (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
       + (left > 0 && pg.view === 'def' ? bar(T('Vous êtes vaincu (reste ') + left + T(' PV)'), o.atLeast(left)) : '')
@@ -1794,7 +1838,11 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
   });
   $('trk').addEventListener('change', (ev) => { if (ev.target.id === 'trkHp') { trkCur().hp = Math.max(0, parseInt(ev.target.value, 10) || 0); update(); } });
 
+  // Compteurs de relances (3 au plus) : liste de { name, k } pour calc.js oddsReroll.
+  const rrN = (id, name, k) => Array.from({ length: Math.min(3, Math.max(0, num(id))) }, () => ({ name, k }));
   function update() {
+    drawPas();
+    if (pg.view === 'spl') $('rrInt').value = $('srInt').value; else $('srInt').value = $('rrInt').value;
     if (['atk', 'spl', 'def'].includes(pg.view)) trkSync();
     for (const [k] of SYM) pg.cfg[k] = { val: num('sv-' + k), to: $('st-' + k).value };
     if (pg.view === 'gls') { save(); return; }
@@ -1813,8 +1861,14 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       const R = M.attackWithDisciplines(inA, pg.disc);
       // Chances : toutes les faces de vos dés, et du dé noir d'esquive si la cible esquive.
       const dodging = pg.nimble || (pg.dodge !== null && pg.dodge !== undefined), ac = pg.pool.map((d) => d.c), na = ac.length;
-      od = M.odds(dodging ? ac.concat('black') : ac, (f) => { const X = M.attackWithDisciplines({ ...inA, pool: pg.pool.map((d, i) => ({ ...d, f: f[i] })), dodge: dodging ? f[na] : null }, pg.disc); return { hit: X.atk.hit, dmg: X.atk.final + (X.after ? X.after.final : 0) }; });
-      odT = [T('Toucher'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = dodging ? T(' + le dé d\'esquive de la cible') : '';
+      const odF = (f) => { const X = M.attackWithDisciplines({ ...inA, pool: pg.pool.map((d, i) => ({ ...d, f: f[i] })), dodge: dodging ? f[na] : null }, pg.disc); return { hit: X.atk.hit, dmg: X.atk.final + (X.after ? X.after.final : 0) }; };
+      // Relances : jetons et compteurs du bloc Relances, disciplines activées (m.reroll), objets activés.
+      const rrNo = inA.items.find((e) => e.noReroll), rrL = rrNo ? [] : rrN('rrInt', 'Intervention', 'all').concat(rrN('rrOne', T('1 dé'), 'one'), rrN('rrAny', T('dés de votre choix'), 'any'), R.m.reroll,
+        inA.items.filter((e) => e.reroll && (e.when !== 'flank' || pg.sit.includes('flank'))).map((e) => ({ name: e.name, k: e.reroll })));
+      const oc = dodging ? ac.concat('black') : ac, odR = M.oddsReroll(oc, na, odF, rrL);
+      od = odR || M.odds(oc, odF);
+      $('rrOn').textContent = rrNo ? rrNo.name + T(' : pas de relance sur cette attaque.') : rrL.length ? T('Relances comptées : ') + rrL.map((r) => r.name).join(', ') + (na && !odR ? T(' (trop de dés : relances non comptées)') : '') : T('Aucune relance active.');
+      odT = [odR ? T('Toucher avec relances') : T('Toucher'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = (dodging ? T(' + le dé d\'esquive de la cible') : '') + (odR ? T(', relances : ') + esc(rrL.map((r) => r.name).join(', ')) : '');
 
       const r = R.atk, p = R.pool, sb = R.sb, m = R.m;
       const fe = (id) => R.fx.find((e) => e.id === id), fl = (id) => { const e = fe(id); return e ? li(T('dont ') + e.name + ' (' + (id === 'vow' ? T('vous') : T('cible')) + ')', e.t) : ''; };
@@ -1868,8 +1922,12 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       const R = M.spellWithDisciplines(inS, pg.disc);
       // Chances : faces du dé d'incantation (et du noir si Empower) et des dés de Conviction de la cible.
       const nc = pg.castPool.length;
-      od = M.odds(pg.castPool.concat(pg.convPool).map((d) => d.c), (f) => { const X = M.spellWithDisciplines({ ...inS, castPool: pg.castPool.map((d, i) => ({ ...d, f: f[i] })), convPool: pg.convPool.map((d, i) => ({ ...d, f: f[nc + i] })) }, pg.disc); const xs = X.staff || null; return { hit: X.spell.success, dmg: (X.spell.success ? X.damage : 0) + (xs ? xs.final : 0) }; });
-      odT = [T('Le sort passe'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = '';
+      const sc = pg.castPool.concat(pg.convPool).map((d) => d.c), sdF = (f) => { const X = M.spellWithDisciplines({ ...inS, castPool: pg.castPool.map((d, i) => ({ ...d, f: f[i] })), convPool: pg.convPool.map((d, i) => ({ ...d, f: f[nc + i] })) }, pg.disc); const xs = X.staff || null; return { hit: X.spell.success, dmg: (X.spell.success ? X.damage : 0) + (xs ? xs.final : 0) }; };
+      const srL = rrN('srInt', 'Intervention', 'all').concat(rrN('srOne', T('1 dé'), 'one'), rrN('srAny', T('dés de votre choix'), 'any'), rrN('srConv', T('Conviction de la cible'), 'conv'), R.m.reroll, inS.items.filter((e) => e.reroll).map((e) => ({ name: e.name, k: e.reroll })));
+      const odR = M.oddsReroll(sc, nc, sdF, srL, sc.length - nc), srT = srL.map((r) => r.name).join(', ');
+      od = odR || M.odds(sc, sdF);
+      $('srOn').textContent = srL.length ? T('Relances comptées : ') + srT + (nc && !odR ? T(' (trop de dés : relances non comptées)') : '') : T('Aucune relance active.');
+      odT = [odR ? T('Le sort passe avec relances') : T('Le sort passe'), T('Au moins 1 dégât'), T('Dégâts moyens')]; odX = odR ? T(', relances : ') + esc(srT) : '';
       const r = R.spell, st = R.staff && !(unset('castPool') + unset('convPool')) ? R.staff : null, dmg = R.damage + (st ? st.final : 0);
       const mc = unset('castPool'), mv = unset('convPool');
       $('force').disabled = !!R.spellName; $('spellDmg').disabled = !!R.spellName;
@@ -1946,7 +2004,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     if (pg.view === 'atk') {
       for (const d of pg.pool) d.f = null;
       pg.dodge = null;
-      for (const id of ['rollBonus', 'physBonus', 'magic', 'irr']) $(id).value = 0;
+      for (const id of ['rollBonus', 'rrOne', 'rrAny', 'physBonus', 'magic', 'irr']) $(id).value = 0;
       pg.sit = []; drawSit();
       for (const e of ifxList('atk')) delete pg.ifx[e.id];
       drawIfx(true);
@@ -1955,10 +2013,11 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
       drawDisc();
     } else {
       for (const d of pg.castPool.concat(pg.convPool)) d.f = null;
+      for (const id of ['srOne', 'srAny', 'srConv']) $(id).value = 0;
       for (const e of ifxList('spl')) delete pg.ifx[e.id];
       drawIfx(true);
       drawPool('castPool'); drawPool('convPool');
-      for (const d of pg.disc) if (DD[d.id] && DD[d.id].tab === 'spl') d.on = false;
+      for (const d of pg.disc) if (DD[d.id] && (DD[d.id].tab === 'spl' || DD[d.id].tab2 === 'spl')) d.on = false;
       drawDisc();
     }
     update();
@@ -1969,7 +2028,7 @@ b.kw{font-weight:700;cursor:help;text-decoration:underline dotted color-mix(in s
     if (!GL || !GL.matcher) return;
     const KM = GL.matcher(GL.ENTRIES), KD = Object.fromEntries(GL.ENTRIES.map((e) => [e.id, e]));
     const CNk = Object.fromEntries(GL.CATS.map((c) => [c[0], c[1]]));
-    const SKIP = 'input,textarea,select,option,button,a,script,style,svg,b.kw,#kwTip,.gl h3,[contenteditable],noscript';
+    const SKIP = 'input,textarea,select,option,button,a,script,style,svg,b.kw,.pas summary,#kwTip,.gl h3,[contenteditable],noscript';
     const wrap = (tn) => {
       const s = tn.nodeValue; if (!s || s.length < 2) return;
       const hits = GL.findTerms(s, KM); if (!hits.length) return;

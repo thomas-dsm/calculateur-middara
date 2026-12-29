@@ -328,7 +328,8 @@
       zanbato: DIE(T('blanc (EXHAUST)'), 2, 7), 'the bfs': DIE(T('sarcelle (EXHAUST)'), 3, 8), 'zanbato of the damned': DIE(T('vert (EXHAUST)'), 4, 9),
       'oversized club': CLUB, 'soul cleaver': CLUB,
       'privateer crossbow': XBOW, 'repeating crossbow': XBOW,
-      'the joy wrecker': XBOW.concat([{ mode: 'amt', t: T('jetons Energy dépensés : +2 dégâts physiques chacun'), max: 9, per: { phys: 2 } }]),
+      // « Adventurers may not use Abilities that re-roll, change, or add to this Attack roll » : pas de relance si on dépense des jetons.
+      'the joy wrecker': XBOW.concat([{ mode: 'amt', t: T('jetons Energy dépensés : +2 dégâts physiques chacun'), max: 9, f: (x) => (x ? { phys: 2 * x, noReroll: true } : {}) }]),
       longbow: BOW, "assassin's longbow": BOW, 'cave bow': BOW, 'the subjugator': BOW, "hadrum's lost bow": BOW,
       'bearer of justice': BOW.concat([{ mode: 'tog', t: T('La cible a blessé un allié depuis votre dernier tour : +2 dégâts physiques'), eff: { phys: 2 } }]),
       'ocean cleaver': [{ mode: 'amt', t: T('adversaires adjacents : +1 dégât physique chacun'), max: 8, per: { phys: 1 } }],
@@ -383,6 +384,37 @@
       'carapace defender': IGNORE('FLIP'), 'jeong heirloom zanbato': IGNORE('FLIP')
     }
   };
+  // Relances du jet d'attaque (texte des cartes ; calc.js oddsReroll) : à activer, elles changent les chances, pas le jet saisi.
+  // reroll : 'one' 1 dé, 'one-nb' 1 dé sauf le noir, 'low' 1 dé sur sa face la plus basse, 'black' le dé noir,
+  // 'any' les dés de votre choix, 'any-nb' de votre choix sauf le noir. Les cartes limitées à la Conviction ou à l'esquive n'y sont pas.
+  const RR = (t, k, combo) => [{ mode: 'tog', t, eff: { reroll: k }, ...(combo ? { combo } : {}) }];
+  const RR1 = (tag) => RR('COMBO ' + tag + T(', EXHAUST : relancez 1 dé de combat'), 'one', [tag]);
+  const RRC = RR(T('COMBO SHIELD ou BLUNT, EXHAUST, attaque de riposte (Counter) : relancez les dés de votre choix'), 'any', ['SHIELD', 'BLUNT']);
+  const RRNB = (w) => RR(w + T(' : relancez les dés de votre choix, sauf le noir'), 'any-nb');
+  const RRD = RR(T('DISCARD : relancez les dés de votre choix'), 'any');
+  const REROLL_FX = { atk: {
+    'short sword': RR1('LIGHT'), 'ocean cleaver': RR1('LIGHT'), "dweller's short sword": RR1('LIGHT'), 'sword of sorrow': RR1('LIGHT'), 'boiling shortblade': RR1('LIGHT'), 'sword of dominions': RR1('SWORD'),
+    'morning star': RRC, 'figurehead of rhamsted': RRC, 'ball of the mountain': RRC, "gravedigger's mistress": RRC,
+    "assassin's punchdagger": RR(T('EXHAUST, attaque renforcée (Empower) en prise en tenaille (Flanking) : relancez le dé noir'), 'black').map((e) => ({ ...e, eff: { ...e.eff, when: 'flank' } })),
+    'arsen heirloom scythe': RR(T('EXHAUST : relancez 1 dé tombé sur sa face la plus basse'), 'low'),
+    quiver: RR(T('COMBO ARCHERY, EXHAUST : relancez 1 dé, sauf le noir'), 'one-nb', ['ARCHERY']),
+    'enchanted piercings': RR(T('PER ENCOUNTER : relancez les dés de votre choix'), 'any'),
+    'wand of hindsight': RR(T('COMBO WAND, EXHAUST : relancez les dés de votre choix, sauf le noir'), 'any-nb', ['WAND']),
+    'wand of hindsight (côté relique)': RR(T('COMBO SPELLCRAFT, PER ENCOUNTER : relancez les dés de votre choix, sauf le noir'), 'any-nb', ['SPELLCRAFT']),
+    'ubiquitous barrier': RRNB('EXHAUST'), 'blackhand nightgown': RRNB('EXHAUST'), 'etherium couture': RRNB('PER ENCOUNTER'),
+    'bottled blessing': RRD, 'demon voucher': RRD, "baphomet's blessing": RRD
+  } };
+  // Onglet Sort : 'cast' = le dé d'incantation, 'conv' = la Conviction de la cible, 'fig' = les dés au choix d'une figure (vous ou la cible).
+  const RRFIG = RR(T('DISCARD : relancez les dés de votre choix, les vôtres ou ceux de la cible'), 'fig');
+  const RRCV = (w, combo) => RR(w + T(' : la cible relance sa Conviction'), 'conv', combo);
+  REROLL_FX.spl = {
+    ...Object.fromEntries(['arsen heirloom scythe', 'enchanted piercings', 'wand of hindsight', 'wand of hindsight (côté relique)', 'ubiquitous barrier', 'blackhand nightgown', 'etherium couture', 'bottled blessing'].map((k) => [k, REROLL_FX.atk[k]])),
+    'demon voucher': RRFIG, "baphomet's blessing": RRFIG, 'magical leather dress': RRNB('EXHAUST'),
+    'tachyon strand': RR(T('EXHAUST : relancez le dé d\'incantation'), 'cast'),
+    'soothsaying mp3 player': RRCV('EXHAUST'),
+    'wand of manipulation': RRCV('COMBO WAND, EXHAUST', ['WAND']), 'wand of manipulation (côté retourné)': RRCV('COMBO SPELLCRAFT, PER ENCOUNTER', ['SPELLCRAFT'])
+  };
+  for (const tab of ['atk', 'spl']) for (const [k, l] of Object.entries(REROLL_FX[tab])) ITEM_FX[tab][k] = (ITEM_FX[tab][k] || []).concat(l);
   const baseName = (s) => String(s || '').replace(/ \(côté retourné\)$/, '').trim().toLowerCase();
   // Capacités des objets équipés pour un onglet ('atk', 'spl' ou 'def') : [{ id, card, t, mode, ok, why, eff, max, per, f }].
   // ok = false : condition COMBO non remplie (montrée, sans effet). Les améliorations nommées comptent aussi.
@@ -397,11 +429,16 @@
     const src = eq.filter((x) => x.c).map((x) => ({ x, name: x.c.name, key: baseName(x.c.name), id: x.c.id }));
     const ups = d.weapons.flatMap((w) => w.upg).concat(d.armor.upg, d.core.upg).map(baseName).filter(Boolean);
     for (const u of ups) src.push({ x: null, name: u.replace(/\b\w/g, (c) => c.toUpperCase()), key: u, id: 'upg-' + u });
+    // Consommables : seulement ceux qui relancent un jet.
+    if (tab === 'atk' || tab === 'spl') { const C = Object.fromEntries(arr(items).map((i) => [i.id, i])); for (const o of d.consumables) { const c = C[o.card]; if (c && c.type === 'consumable') src.push({ x: null, name: c.name, key: baseName(c.name), id: c.id }); } }
+    // Jack of All Blades : l'autre arme à 1 main gagne LIGHT, ce qui remplit aussi « COMBO: LIGHT ».
+    const jackL = arr(sel).some((x) => x && x.id === 'jack_all_blades') && eq.some((y) => d.weapons.includes(y.o) && y.o.hands === 1 && tagsOf(y).includes('LIGHT'));
+    const has = (y, tags) => tagsOf(y).some((t) => tags.includes(t)) || (jackL && tags.includes('LIGHT') && d.weapons.includes(y.o));
     for (const s of src) {
-      const list = FXT[s.key]; if (!list) continue;
+      const list = FXT[s.name.toLowerCase()] || FXT[s.key]; if (!list) continue;
       seen[s.id] = (seen[s.id] || 0) + 1;
       list.forEach((e, k) => {
-        const by = e.combo ? eq.find((y) => s.x && y !== s.x && tagsOf(y).some((t) => e.combo.includes(t))) : true;
+        const by = e.combo ? eq.find((y) => s.x && y !== s.x && has(y, e.combo)) : true;
         let eff = e.eff ? { ...e.eff } : null;
         if (e.backstab && s.x && d.weapons.includes(s.x.o) && eq.some((y) => y !== s.x && d.weapons.includes(y.o) && y.c && /BACKSTAB/.test(y.c.text))) eff = { ...eff, phys: e.backstab };
         out.push({ id: s.id + '#' + seen[s.id] + ':' + k, card: s.name, t: e.t, mode: e.mode || 'auto', ok: !!by, eff, max: e.max, per: e.per, f: e.f, self: e.self });
@@ -535,7 +572,7 @@
     return { name: str(o.name) || deck.hero.name, deck, disc, unknown };
   }
 
-  const api = { passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, hasCompanion, companionToSlot, cantDodge, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
+  const api = { REROLL_FX, passiveOf, itemFamily, itemTags, FORMAT, VERSION, TIERS, PACK_TYPES, LIMITS, COLORS, blankDeck, sanitizeDeck, handsUsed, hasGigas, deckStats, statSources, deckDice, adventurerToHero, consumableLimit, relicLimit, hasCompanion, companionToSlot, cantDodge, packLimit, SKILLS, cardToItem, weaponLoadout, weaponFinesse: finesseDice, itemEffects, itemEffect, deckIssues, exportDeck, importDeck };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraDeck = api;
 })(this);

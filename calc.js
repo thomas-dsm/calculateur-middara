@@ -160,7 +160,7 @@
       ['master_of_the_vessel', 'Master of the Vessel', 4, { tab: 'atk', x: { t: T('+1 éclat, et +1 dégât à chaque symbole dont la capacité fait des dégâts'), f: (m, c) => { m.burst += 1; m.symDmg.push({ name: c.name, v: 1 }); } } }],
       ['will_to_live', 'Will to Live', 4], ['relentless_feign', 'Relentless Feign', 3], ['critical_defense', 'Critical Defense', 1],
       ['fortuitous_homicide', 'Fortuitous Homicide', 1], ['blood_rage', 'Blood Rage', 2], ['physically_perfected', 'Physically Perfected', 2],
-      ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: T('+1 dégât physique'), f: (m) => { m.phys += 1; } } }],
+      ['hammer_helm', 'Hammer Helm', 1, { tab: 'atk', p: { t: T('+1 dégât physique'), f: (m) => { m.phys += 1; } }, x: { t: T('Attaque de mêlée, arme à 2 mains : relancez les dés de votre choix (compté dans les chances)'), f: (m, c) => { m.reroll.push({ name: c.name, k: 'any' }); } } }],
       ['living_bulwark', 'Living Bulwark', 1], ['onslaught', 'Onslaught', 2],
       ['dead_end', 'Dead End', 2, { tab: 'atk', x: { t: T('+X boucliers, X = votre niveau Martial le plus haut'), f: (m, c) => { m.shield += c.lvl.martial; } } }],
       ['promise', 'Promise', 2, { tab: 'atk', amt: { l: T('X : attaques déjà résolues contre la cible ce tour'), max: 9 }, x: { t: T('+X au jet d\'attaque'), f: (m, c, a) => { m.roll += a; } } }],
@@ -193,7 +193,9 @@
       ['fortune_telling', 'Fortune Telling', 2], ['the_pessimist', 'The Pessimist', 3],
       ['felled_afterlife', 'Felled Afterlife', 4, { tab: 'spl', amt: { l: T('Jetons Énergie sur la carte (0 à 2)'), max: 2 }, p: { t: T('+1 à la Force avec 2 jetons Énergie'), f: (m, c, a) => { if (a >= 2) m.force += 1; } } }],
       ['ruination', 'Ruination', 2, { tab: 'spl', spell: (c) => c.castBest }], ['exalted_summoning', 'Exalted Summoning', 3],
-      ['friends_with_benefits', 'Friends with Benefits', 3], ['last_laugh', 'Last Laugh', 1], ['forebode', 'Forebode', 1],
+      ['friends_with_benefits', 'Friends with Benefits', 3], ['last_laugh', 'Last Laugh', 1], 
+      // « re-roll a roll you made […] LVL 2+: Spell Casting rolls, LVL 3+: Conviction rolls or Attack rolls » : tout le jet, selon le niveau Assemblage le plus haut.
+      ['forebode', 'Forebode', 1, { tab: 'atk', tab2: 'spl', x: { t: T('Niveau Assemblage 2 ou plus : relancez votre jet d\'incantation ; 3 ou plus : votre jet d\'attaque (compté dans les chances)'), f: (m, c) => { if (c.lvl.assemblage >= (c.tab === 'spl' ? 2 : 3)) m.reroll.push({ name: c.name, k: 'all' }); } } }],
       ['euthanasia', 'Euthanasia', 1, { tab: 'spl', spell: () => 4 }], ['imposed_paradigm', 'Imposed Paradigm', 2, { tab: 'spl', spell: () => 0 }],
       ['bff', 'BFF', 2], ['banished_knowledge', 'Banished Knowledge', 1], ['familiar', 'Familiar', 1], ['perfect_love', 'Perfect Love', 1],
       ['sanctuary', 'Sanctuary', 1]
@@ -219,15 +221,15 @@
 
   // Additionne les effets des disciplines choisies pour un onglet ('atk' ou 'spl').
   function disciplineMods(sel, tab, ctx) {
-    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, after: 0, spell: null, symDmg: [], used: [] };
+    const m = { roll: 0, phys: 0, shield: 0, burst: 0, margin4: 0, ignoreArmor: false, ignoreDodge: false, killMessenger: false, force: 0, conv: 0, self: 0, after: 0, spell: null, symDmg: [], reroll: [], used: [] };
     // Part de chaque carte, pour le détail du calcul : m.by.roll = [{ name, v }], etc.
     const BY = ['roll', 'phys', 'shield', 'burst', 'force', 'conv', 'self'];
     m.by = Object.fromEntries(BY.map((k) => [k, []]));
     const c0 = { ...(ctx || {}), lvl: schoolLevels(sel) };
     for (const s of sel || []) {
       const d = DI[s && s.id];
-      if (!d || d.tab !== tab) continue;
-      const c = { ...c0, name: d.name };
+      if (!d || (d.tab !== tab && d.tab2 !== tab)) continue;
+      const c = { ...c0, name: d.name, tab };
       const a = s.amt === undefined || s.amt === null ? (d.amt && d.amt.def) || 0 : n(s.amt);
       const b = s.amt2 === undefined || s.amt2 === null ? (d.amt2 && d.amt2.def) || 0 : n(s.amt2);
       const before = BY.map((k) => m[k]);
@@ -551,7 +553,75 @@
     return { exact, count, pHit: hits / count, pDmg: some / count, mean: sum / count, dist, atLeast };
   }
 
-  const api = { odds, computeAttack, computeSpell, FACES, readPool, rollDie, rollPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
+  // Relances (p. 71) : on relance au moment du jet d'attaque, donc après l'esquive (p. 41) ; le nouveau résultat est
+  // gardé ; pas de limite au nombre de relances d'un même dé. rerolls : [{ k }], chacune utilisable une fois :
+  //   'one' = 1 dé au choix, 'one-nb' = 1 dé sauf le noir, 'low' = 1 dé tombé sur sa face la plus basse (hors noir),
+  //   'black' = le dé noir, 'any' = les dés de votre choix, 'any-nb' = de votre choix sauf le noir, 'all' = tous (Intervention).
+  // Sort (nConv = nombre de dés de Conviction, placés après ceux d'incantation) : deux moments (tableau 13). D'abord le jet
+  // d'incantation, relancé sans connaître la Conviction ; puis la Conviction de la cible. En plus : 'cast' = le dé
+  // d'incantation, 'conv' = toute la Conviction de la cible, 'fig' = des dés au choix d'une seule figure (vous ou la cible).
+  // On ne relance que si l'attaque rate, et toujours ce qui donne la meilleure chance de toucher, en comptant les
+  // relances qui restent. Les nAtk premiers dés sont ceux de l'attaque ; les suivants (esquive) ne se relancent pas.
+  // Résultat : comme odds, calculé exactement, avec base = chance de toucher sans relance ; null au-delà de max combinaisons.
+  const RRK = ['low', 'black', 'cast', 'one-nb', 'one', 'all', 'conv', 'any-nb', 'any', 'fig'];
+  function oddsReroll(colors, nAtk, fn, rerolls, nConv, max) {
+    const nd = (colors || []).length, N = Math.pow(6, nd), rr = (rerolls || []).map((r) => r.k).filter((k) => RRK.includes(k)).sort((a, b) => RRK.indexOf(a) - RRK.indexOf(b));
+    if (!nd || !nAtk || !rr.length || N > (max || 46656)) return null;
+    const P = Array.from({ length: nd }, (_, i) => Math.pow(6, i)), face = (s, i) => Math.floor(s / P[i]) % 6;
+    const hit = new Uint8Array(N), dmg = new Array(N);
+    for (let s = 0; s < N; s++) { const r = fn(P.map((_, i) => face(s, i))) || {}; hit[s] = r.hit ? 1 : 0; dmg[s] = r.hit ? Math.max(0, n(r.dmg)) : 0; }
+    // Moyenne d'un tableau sur les 6 faces du dé i : valeur attendue si on relance ce dé.
+    const avg = (A, i) => { const B = new Float64Array(N); for (let s = 0; s < N; s++) if (face(s, i) === 0) { let t = 0; for (let f = 0; f < 6; f++) t += A[s + f * P[i]]; t /= 6; for (let f = 0; f < 6; f++) B[s + f * P[i]] = t; } return B; };
+    const nv = n(nConv), full = (1 << nAtk) - 1, conv = ((1 << nv) - 1) << nAtk, cd = colors.slice(0, nAtk).findIndex((c) => c !== 'black');
+    // Moments du jet : dés que l'on peut relancer à chacun.
+    const stages = nv ? [full, conv] : [full], nb = colors.slice(0, nAtk).reduce((t, c, i) => t | (c === 'black' ? 0 : 1 << i), 0), solo = (S) => (S & (S - 1)) === 0;
+    // Groupes de dés permis par une relance ; 'low' dépend aussi de la face tombée.
+    const allowed = (k, S, st) => (st === 1 ? k === 'fig' || (k === 'conv' && S === conv) : k === 'conv' ? false : k === 'fig' ? true : k === 'cast' ? cd >= 0 && S === 1 << cd : k === 'all' ? S === full : k === 'any' ? true : k === 'any-nb' ? !(S & ~nb) : k === 'one' ? solo(S) : k === 'black' ? solo(S) && !(S & nb) : solo(S) && !!(S & nb));
+    const memo = {};
+    // plan(relances restantes) : chance de toucher de chaque état et meilleur choix (relance j, dés S ; -1 = garder).
+    const plan = (left, st) => {
+      const key = st + left.join(); if (memo[key]) return memo[key];
+      let V = Float64Array.from(hit);
+      if (st < stages.length - 1) { V = plan(left, st + 1).V.slice(); for (let i = nAtk; i < nAtk + nv; i++) V = avg(V, i); }
+      const J = new Int8Array(N).fill(-1), G = new Uint8Array(N);
+      left.forEach((k, j) => {
+        if (left.indexOf(k) !== j) return; // deux relances identiques : un seul choix à étudier
+        const next = plan(left.filter((_, x) => x !== j), st).V, A = [next];
+        for (let S = 1; S <= (full | conv); S++) {
+          if (S & ~stages[st]) continue;
+          const i = 31 - Math.clz32(S); A[S] = avg(A[S ^ (1 << i)], i);
+          if (!allowed(k, S, st)) continue;
+          for (let s = 0; s < N; s++) if (A[S][s] > V[s] + 1e-12 && (k !== 'low' || face(s, i) === 0)) { V[s] = A[S][s]; J[s] = j; G[s] = S; }
+        }
+      });
+      return (memo[key] = { V, J, G });
+    };
+    // Répartition des dégâts : on suit la part de chaque état à travers les relances choisies.
+    const dist = {}; let pHit = 0, pDmg = 0, mean = 0, base = 0;
+    for (let s = 0; s < N; s++) base += hit[s] / N;
+    const flow = (left, W, st) => {
+      const { J, G } = plan(left, st), out = {}; let keep = null;
+      for (let s = 0; s < N; s++) {
+        if (!W[s]) continue;
+        if (J[s] < 0 && st < stages.length - 1) { (keep = keep || new Float64Array(N))[s] = W[s]; continue; }
+        if (J[s] < 0) { const d = dmg[s]; dist[d] = (dist[d] || 0) + W[s]; if (hit[s]) pHit += W[s]; if (d > 0) pDmg += W[s]; mean += d * W[s]; continue; }
+        const g = J[s] + ':' + G[s]; (out[g] = out[g] || new Float64Array(N))[s] = W[s];
+      }
+      if (keep) flow(left, keep, st + 1);
+      const next = {};
+      for (const g of Object.keys(out)) {
+        const [j, S] = g.split(':').map(Number); let B = out[g];
+        for (let i = 0; i < nd; i++) if (S & (1 << i)) B = avg(B, i);
+        if (!next[j]) next[j] = B; else for (let s = 0; s < N; s++) next[j][s] += B[s];
+      }
+      for (const j of Object.keys(next)) flow(left.filter((_, x) => x !== +j), next[j], st);
+    };
+    flow(rr, new Float64Array(N).fill(1 / N), 0);
+    const atLeast = (x) => Object.keys(dist).reduce((t, k) => t + (+k >= x ? dist[k] : 0), 0);
+    return { exact: true, count: N, base, pHit, pDmg, mean, dist, atLeast };
+  }
+
+  const api = { odds, oddsReroll, computeAttack, computeSpell, FACES, readPool, rollDie, rollPool, symbolBonus, castValue, DISCIPLINES, EFFECTS, SITUATIONS, situationRoll, schoolLevels, disciplineMods, attackWithDisciplines, spellWithDisciplines, enemyAttack };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiddaraCalc = api;
 })(this);

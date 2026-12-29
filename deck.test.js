@@ -827,3 +827,36 @@ test('compagnons à vérifier : Gage pour Remi seulement, Pupper Supplies amène
   assert.equal(iss({ relics: [pup], companion: comp('Adlet Pup') }), 0);
   assert.equal(iss({ relics: [pup] }), 0);
 });
+
+// ---------- Relances du jet d'attaque ----------
+const rrOf = (d, sel) => D.itemEffects(D.sanitizeDeck(d), ITEMS, sel || [], 'atk').filter((e) => e.eff && e.eff.reroll);
+const byName = (n) => ITEMS.find((i) => i.name === n);
+test("relance : deux Short Sword (LIGHT) → chacune relance 1 dé ; seule, COMBO non rempli", () => {
+  const w = D.cardToItem(byName('Short Sword'), 'weapons');
+  const two = rrOf({ weapons: [w, { ...w }] });
+  assert.deepEqual(two.map((e) => [e.ok, e.eff.reroll]), [[true, 'one'], [true, 'one']]);
+  assert.notEqual(two[0].id, two[1].id);
+  assert.equal(rrOf({ weapons: [w] })[0].ok, false);
+  assert.deepEqual(D.itemEffect(two[0], true), { name: 'Short Sword', reroll: 'one' });
+  assert.equal(D.itemEffect(two[0], false), null);
+});
+test("relance : consommable équipé (Demon Voucher) → dés au choix", () => {
+  const e = rrOf({ consumables: [D.cardToItem(byName('Demon Voucher'), 'consumables')] });
+  assert.deepEqual(e.map((x) => [x.card, x.eff.reroll]), [['Demon Voucher', 'any']]);
+});
+test("relance : chaque carte de la liste existe et son texte parle bien de re-roll", () => {
+  for (const n of Object.keys(D.REROLL_FX.atk).concat(Object.keys(D.REROLL_FX.spl))) { const c = ITEMS.filter((i) => i.name.toLowerCase() === n); assert.ok(c.length, n); for (const x of c) assert.match(x.text, /re-roll/i, n); }
+});
+test("The Joy Wrecker : jetons dépensés → aucune relance", () => {
+  const w = D.cardToItem(byName('The Joy Wrecker'), 'weapons');
+  const e = D.itemEffects(D.sanitizeDeck({ weapons: [w] }), ITEMS, [], 'atk').find((x) => x.mode === 'amt');
+  assert.deepEqual(D.itemEffect(e, 2), { name: 'The Joy Wrecker', phys: 4, noReroll: true });
+});
+
+test("relance d'un sort : Wand of Manipulation, COMBO WAND côté arme, COMBO SPELLCRAFT côté retourné", () => {
+  const W = byName('Wand of Manipulation'), Rl = byName('Wand of Manipulation (côté retourné)');
+  const f = (d) => D.itemEffects(D.sanitizeDeck(d), ITEMS, [], 'spl').filter((e) => e.eff && e.eff.reroll);
+  assert.deepEqual(f({ weapons: [D.cardToItem(W, 'weapons')] }).map((e) => [e.ok, e.eff.reroll]), [[false, 'conv']]);
+  const two = f({ weapons: [D.cardToItem(byName('Wand of the Depths'), 'weapons')], relics: [D.cardToItem(Rl, 'relics')] });
+  assert.ok(two.some((e) => e.ok && e.eff.reroll === 'conv' && /SPELLCRAFT/.test(e.t)));
+});

@@ -726,3 +726,69 @@ test('dés des Actes 2 et 3 présents sur les cartes Pit Boss (Dice Breakdown, N
   assert.deepEqual(v('sky'), [5, 6, 7, 9, 10, 11]);
   assert.deepEqual(v('brown'), [6, 7, 8, 10, 11, 12]);
 });
+
+// ---------- Relances (p. 71) ----------
+const { oddsReroll } = require('./calc.js');
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' ≠ ' + b);
+const need = (cols, def) => (f) => { const r = attackWithDisciplines({ pool: cols.map((c, i) => ({ c, f: f[i] })), defense: def }, []); return { hit: r.atk.hit, dmg: r.atk.final }; };
+const RRL = (...k) => k.map((x) => ({ k: x }));
+test("relance : sans relance ou sans dé → null", () => {
+  assert.equal(oddsReroll(['white'], 1, need(['white'], 5), []), null);
+  assert.equal(oddsReroll([], 0, need([], 5), RRL('all')), null);
+});
+test("relance : Intervention sur un dé blanc, Défense 5 (3 faces sur 6) → 75 %, deux jetons → 87,5 %", () => {
+  const o = oddsReroll(['white'], 1, need(['white'], 5), RRL('all'));
+  near(o.base, 0.5); near(o.pHit, 0.75); near(Object.values(o.dist).reduce((a, b) => a + b, 0), 1);
+  near(oddsReroll(['white'], 1, need(['white'], 5), RRL('all', 'all')).pHit, 0.875);
+});
+test("relance : tous les dés → 1 − (raté)²", () => {
+  const c = ['white', 'red', 'black'], o = oddsReroll(c, 3, need(c, 12), RRL('all'));
+  near(o.pHit, 1 - (1 - o.base) ** 2);
+});
+test("relance d'un dé : même résultat qu'un calcul à la main (meilleur dé à chaque raté)", () => {
+  const c = ['white', 'green'], fn = need(c, 11); let t = 0;
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) {
+    if (fn([a, b]).hit) { t += 1; continue; }
+    let x = 0, y = 0; for (let k = 0; k < 6; k++) { x += fn([k, b]).hit / 6; y += fn([a, k]).hit / 6; }
+    t += Math.max(x, y);
+  }
+  near(oddsReroll(c, 2, fn, RRL('one')).pHit, t / 36);
+});
+test("relance : au choix ≥ tous et ≥ un seul ; sauf le noir ne sauve pas un crâne", () => {
+  const c = ['white', 'white', 'black'], fn = need(c, 9), p = (k) => oddsReroll(c, 3, fn, RRL(k)).pHit;
+  assert.ok(p('any') >= p('all') && p('any') >= p('one') && p('one') >= p('one-nb'));
+  const e = need(c, 0); near(oddsReroll(c, 3, e, RRL('any-nb')).pHit, 5 / 6); near(oddsReroll(c, 3, e, RRL('black')).pHit, 35 / 36);
+});
+test("relance : face la plus basse seulement", () => {
+  near(oddsReroll(['white'], 1, need(['white'], 5), RRL('low')).pHit, 0.5 + (1 / 6) * 0.5);
+});
+test("relance : le dé d'esquive de la cible n'est jamais relancé", () => {
+  const o = oddsReroll(['white', 'black'], 1, (f) => ({ hit: f[1] === 0, dmg: 1 }), RRL('any', 'all'));
+  near(o.pHit, 1 / 6);
+});
+test("Hammer Helm et Forebode : relance si activées, Forebode à partir du niveau 3 Assemblage", () => {
+  assert.deepEqual(disciplineMods([{ id: 'hammer_helm' }], 'atk', {}).reroll, []);
+  assert.deepEqual(disciplineMods([{ id: 'hammer_helm', on: true }], 'atk', {}).reroll, [{ name: 'Hammer Helm', k: 'any' }]);
+  assert.deepEqual(disciplineMods([{ id: 'forebode', on: true }], 'atk', {}).reroll, []);
+  assert.deepEqual(disciplineMods([{ id: 'forebode', on: true }, { id: 'resonance' }], 'atk', {}).reroll, [{ name: 'Forebode', k: 'all' }]);
+  assert.deepEqual(disciplineMods([{ id: 'forebode', on: true }, { id: 'summoning' }], 'spl', {}).reroll, [{ name: 'Forebode', k: 'all' }]);
+  assert.deepEqual(disciplineMods([{ id: 'forebode', on: true }, { id: 'summoning' }], 'atk', {}).reroll, []);
+});
+
+// Sort : 1 dé d'incantation, 1 dé de Conviction ; calculs refaits à la main, face par face.
+const spellFn = (f) => ({ hit: f[1] < f[0] + 1, dmg: 2 }); // réussite : (a + 1) faces de Conviction sur 6
+test("relance d'un sort : l'incantation se décide avant de voir la Conviction", () => {
+  const p = [1, 2, 3, 4, 5, 6].map((x) => x / 6), m = p.reduce((a, b) => a + b) / 6;
+  const o = oddsReroll(['white', 'white'], 1, spellFn, RRL('all'), 1);
+  near(o.base, m); near(o.pHit, p.reduce((t, x) => t + Math.max(x, m), 0) / 6);
+  near(Object.values(o.dist).reduce((a, b) => a + b, 0), 1); near(o.mean, 2 * o.pHit);
+});
+test("relance d'un sort : la Conviction se relance après un échec ; 'fig' au moins aussi bon que les deux", () => {
+  const p = [1, 2, 3, 4, 5, 6].map((x) => x / 6), q = (k) => oddsReroll(['white', 'white'], 1, spellFn, RRL(...k), 1).pHit;
+  near(q(['conv']), p.reduce((t, x) => t + x + (1 - x) * x, 0) / 6);
+  assert.ok(q(['fig']) >= q(['conv']) - 1e-9 && q(['fig']) >= q(['all']) - 1e-9 && q(['all', 'conv']) > q(['conv']));
+});
+test("relance d'un sort : 'cast' ne relance pas le dé noir", () => {
+  const o = (k) => oddsReroll(['white', 'black', 'white'], 2, (f) => ({ hit: f[1] !== 5, dmg: 1 }), RRL(k), 1).pHit;
+  near(o('cast'), 5 / 6); near(o('any'), 35 / 36);
+});
