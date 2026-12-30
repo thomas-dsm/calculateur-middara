@@ -64,6 +64,7 @@
   // Byon Byon Bōto Keys : « You may Equip an additional Relic ». Companion Harness : « COMBO: COMPANION — You may equip
   // an additional Relic » (un compagnon nommé sur la fiche, ou Pupper Supplies : « You gain […] Adlet Pup »).
   const BYON = 'tp-004', HARNESS = 'pb-001', BAG_HOLDING = 'pb-012', HEDONIST = 'ksr-011', GARB_MINI = 'ksr-002', RINGS = 'ks1-004';
+  const isHarness = (r) => r && r.card === HARNESS;
   const hasRelic = (d, id) => arr(d.relics).some((r) => r && r.card === id);
   const hasCompanion = (d) => !!(d.companion && (d.companion.name || d.companion.card)) || hasRelic(d, 'pb-011');
   const companionToSlot = (c) => ({ name: c.name, note: '', card: c.id });
@@ -99,7 +100,12 @@
     }
     // La limite dépend des reliques elles-mêmes (Companion Harness, Byon Byon, Minimalist Quiver) : la recalculer après chaque coupe.
     d.relics = arr(r.relics).map(obj).map(item);
-    while (d.relics.length > relicLimit(d)) d.relics = d.relics.slice(0, relicLimit(d));
+    const countRelics = (d) => d.relics.filter((r) => !isHarness(r)).length;
+    while (countRelics(d) > relicLimit(d)) {
+      const idx = d.relics.findIndex((r) => !isHarness(r));
+      if (idx >= 0) d.relics.splice(idx, 1);
+      else break;
+    }
     d.consumables = arr(r.consumables).map(obj).map((c) => ({ name: str(c.name), note: note(c.note), card: cardId(c.card) })).slice(0, consumableLimit(d));
     d.pack = arr(r.pack).map(obj).map((p) => ({ name: str(p.name), type: pick(p.type, PACK_TYPES), note: note(p.note), card: cardId(p.card) })).slice(0, packLimit(d));
     d.otherDisc = [...new Set(arr(r.otherDisc).map((s) => str(s)).filter(Boolean))].slice(0, 40);
