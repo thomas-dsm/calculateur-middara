@@ -177,7 +177,7 @@
       const on = p.if === 'combo' ? combo.includes(x) : p.if === 'noheavy' ? !heavy : p.if === 'noweaponarmor' ? !weaponArmor : p.if === 'cloth' ? cloth : true;
       if (on) put(x.c.name + T(' (passif)'), { armor: p.armor || 0, hp: p.hp === 'disc' ? nDisc : p.hp === 'lvl' ? topLvl : p.hp === 'heavy2' ? 2 * nHeavy : p.hp || 0 });
     }
-    const heavyMov = nHeavy - (d.accessory && d.accessory.card === GARB_MINI && nHeavy ? 1 : 0);
+    const heavyMov = Math.max(0, nHeavy - ((d.accessory && d.accessory.card === GARB_MINI) || (d.hero && /^rook$/.test(d.hero.adv)) ? 1 : 0));
     if (heavyMov) put('HEAVY (p. 93)', { mov: -heavyMov });
     // Passifs chiffrés des cartes Discipline : Aspect « PASSIVE +1 [Movement] », Nirvana's Mark « PASSIVE +2 [Health] »,
     // Physically Perfected « Gain +X [Health]. Where X is equal to your highest LVL MARTIAL Discipline », Ninjutsu
